@@ -3,11 +3,14 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
+use App\Notifications\FailedLoginLockout;
+use App\Services\AuditService;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -49,25 +52,25 @@ class LoginRequest extends FormRequest
 
         $user = User::where('username', $username)->first();
 
-        if (!$user) {
+        if (! $user) {
             RateLimiter::hit($this->throttleKey());
-            \App\Services\AuditService::activity('login_failed', "Failed login attempt for unknown username '{$username}' from IP {$this->ip()}", 'warning');
+            AuditService::activity('login_failed', "Failed login attempt for unknown username '{$username}' from IP {$this->ip()}", 'warning');
             throw ValidationException::withMessages([
                 'username' => 'Username is not valid, try again',
             ]);
         }
 
-        if (!Hash::check($password, $user->password)) {
+        if (! Hash::check($password, $user->password)) {
             RateLimiter::hit($this->throttleKey());
-            \App\Services\AuditService::activity('login_failed', "Failed login attempt for {$user->username} (wrong password)", 'warning', $user->id);
+            AuditService::activity('login_failed', "Failed login attempt for {$user->username} (wrong password)", 'warning', $user->id);
             throw ValidationException::withMessages([
                 'password' => 'Password is not correct, please try again',
             ]);
         }
 
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             RateLimiter::hit($this->throttleKey());
-            \App\Services\AuditService::activity('login_failed', "Login blocked for {$user->username} (account inactive)", 'warning', $user->id);
+            AuditService::activity('login_failed', "Login blocked for {$user->username} (account inactive)", 'warning', $user->id);
             throw ValidationException::withMessages([
                 'username' => 'Your account is inactive. Please contact support.',
             ]);
@@ -80,7 +83,7 @@ class LoginRequest extends FormRequest
         // is fail-open (a bad timestamp reads as "not expired"), so a corrupt
         // value can never take the login flow down.
         if ($user->isPasswordExpired()) {
-            \App\Services\AuditService::activity('password_expired_login', "Login blocked for {$user->username} (password expired)", 'warning', $user->id);
+            AuditService::activity('password_expired_login', "Login blocked for {$user->username} (password expired)", 'warning', $user->id);
 
             throw ValidationException::withMessages([
                 'username' => 'Your password has expired and can no longer be used to sign in. Please reset it using the "Reset password" link below.',
@@ -91,8 +94,8 @@ class LoginRequest extends FormRequest
 
         RateLimiter::clear($this->throttleKey());
 
-        \App\Services\AuditService::log('login', 'User', $user->id, null, ['method' => 'password'], $user->id);
-        \App\Services\AuditService::activity('login', "User {$user->name} logged in", 'info', $user->id);
+        AuditService::log('login', 'User', $user->id, null, ['method' => 'password'], $user->id);
+        AuditService::activity('login', "User {$user->name} logged in", 'info', $user->id);
     }
 
     /**
@@ -109,11 +112,11 @@ class LoginRequest extends FormRequest
         event(new Lockout($this));
 
         $username = $this->string('username')->toString();
-        \App\Services\AuditService::activity('login_lockout', "Account locked out after repeated failed attempts for '{$username}' from IP {$this->ip()}", 'error');
+        AuditService::activity('login_lockout', "Account locked out after repeated failed attempts for '{$username}' from IP {$this->ip()}", 'error');
 
-        $admins = \App\Models\User::role(['super-admin', 'admin'])->get();
+        $admins = User::role(['super-admin', 'admin'])->get();
         if ($admins->isNotEmpty()) {
-            \Illuminate\Support\Facades\Notification::send($admins, new \App\Notifications\FailedLoginLockout($username, $this->ip()));
+            Notification::send($admins, new FailedLoginLockout($username, $this->ip()));
         }
 
         $seconds = RateLimiter::availableIn($this->throttleKey());

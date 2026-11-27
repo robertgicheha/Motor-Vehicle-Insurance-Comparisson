@@ -54,7 +54,7 @@ class Sticker extends Model
         $registration = $this->vehicle_registration ?: $this->car_registration;
 
         if ($description !== '' && $registration) {
-            return $description . ' (' . $registration . ')';
+            return $description.' ('.$registration.')';
         }
 
         return $description !== '' ? $description : ($registration ?: 'Vehicle');
@@ -102,16 +102,17 @@ class Sticker extends Model
 
     public function hasEmailBeenSent(): bool
     {
-        return !is_null($this->email_sent_at);
+        return ! is_null($this->email_sent_at);
     }
 
     public function getTurnaroundMinutes(): ?int
     {
-        if (!$this->email_sent_at) {
+        if (! $this->email_sent_at) {
             return null;
         }
 
         $end = $this->response_received_at ?? now();
+
         return (int) $this->email_sent_at->diffInMinutes($end);
     }
 
@@ -119,6 +120,7 @@ class Sticker extends Model
     {
         $minutes = $this->getTurnaroundMinutes();
         $limit = (int) (config('services.sticker.turnaround_minutes', 30));
+
         return $minutes !== null && $minutes > $limit;
     }
 
@@ -128,7 +130,7 @@ class Sticker extends Model
             return 'completed';
         }
 
-        if (!$this->email_sent_at) {
+        if (! $this->email_sent_at) {
             return 'pending';
         }
 
@@ -156,8 +158,8 @@ class Sticker extends Model
         $seq = str_pad((string) (static::where('company_id', $company->id)->count() + 1), 2, '0', STR_PAD_LEFT);
 
         do {
-            $random = chr(rand(65, 90)) . chr(rand(65, 90)) . chr(rand(65, 90));
-            $candidate = 'STK-' . $random . $seq . '/' . $company->getInitials();
+            $random = chr(rand(65, 90)).chr(rand(65, 90)).chr(rand(65, 90));
+            $candidate = 'STK-'.$random.$seq.'/'.$company->getInitials();
         } while (static::where('sticker_number', $candidate)->exists());
 
         return $candidate;

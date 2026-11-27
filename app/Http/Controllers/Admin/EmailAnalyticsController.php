@@ -21,8 +21,8 @@ class EmailAnalyticsController extends Controller
         $stickerLogs = StickerEmailLog::with('sticker.company')->get();
 
         $totalSent = $claimLogs->count() + $stickerLogs->count();
-        $totalSuccessful = $claimLogs->filter(fn($l) => $this->isSuccessful($l->status))->count()
-            + $stickerLogs->filter(fn($l) => $this->isSuccessful($l->status))->count();
+        $totalSuccessful = $claimLogs->filter(fn ($l) => $this->isSuccessful($l->status))->count()
+            + $stickerLogs->filter(fn ($l) => $this->isSuccessful($l->status))->count();
         $totalFailed = $totalSent - $totalSuccessful;
         $successRate = $totalSent > 0 ? round(($totalSuccessful / $totalSent) * 100, 1) : 0;
 
@@ -48,6 +48,7 @@ class EmailAnalyticsController extends Controller
         $underwriterRows = collect($byUnderwriter)->map(function ($row, $name) {
             $claimsSent = $row['claims_sent'] ?? 0;
             $stickersSent = $row['stickers_sent'] ?? 0;
+
             return [
                 'name' => $name,
                 'claims_sent' => $claimsSent,
@@ -63,26 +64,26 @@ class EmailAnalyticsController extends Controller
         // Time-bucketed counts (combined claims + stickers), based on sent_at
         // when the send actually happened, falling back to created_at for
         // rows that never got a sent_at stamp (e.g. failed sends).
-        $allLogs = $claimLogs->map(fn($l) => ['at' => $l->sent_at ?? $l->created_at])
-            ->concat($stickerLogs->map(fn($l) => ['at' => $l->sent_at ?? $l->created_at]));
+        $allLogs = $claimLogs->map(fn ($l) => ['at' => $l->sent_at ?? $l->created_at])
+            ->concat($stickerLogs->map(fn ($l) => ['at' => $l->sent_at ?? $l->created_at]));
 
         $now = Carbon::now();
         $buckets = [
-            'today' => $allLogs->filter(fn($l) => $l['at'] && $l['at']->isToday())->count(),
-            'this_week' => $allLogs->filter(fn($l) => $l['at'] && $l['at']->greaterThanOrEqualTo($now->copy()->startOfWeek()))->count(),
-            'this_month' => $allLogs->filter(fn($l) => $l['at'] && $l['at']->greaterThanOrEqualTo($now->copy()->startOfMonth()))->count(),
-            'last_6_months' => $allLogs->filter(fn($l) => $l['at'] && $l['at']->greaterThanOrEqualTo($now->copy()->subMonths(6)))->count(),
-            'this_year' => $allLogs->filter(fn($l) => $l['at'] && $l['at']->greaterThanOrEqualTo($now->copy()->startOfYear()))->count(),
+            'today' => $allLogs->filter(fn ($l) => $l['at'] && $l['at']->isToday())->count(),
+            'this_week' => $allLogs->filter(fn ($l) => $l['at'] && $l['at']->greaterThanOrEqualTo($now->copy()->startOfWeek()))->count(),
+            'this_month' => $allLogs->filter(fn ($l) => $l['at'] && $l['at']->greaterThanOrEqualTo($now->copy()->startOfMonth()))->count(),
+            'last_6_months' => $allLogs->filter(fn ($l) => $l['at'] && $l['at']->greaterThanOrEqualTo($now->copy()->subMonths(6)))->count(),
+            'this_year' => $allLogs->filter(fn ($l) => $l['at'] && $l['at']->greaterThanOrEqualTo($now->copy()->startOfYear()))->count(),
         ];
 
-        $recentLogs = $claimLogs->map(fn($l) => [
-                'type' => 'Claim',
-                'recipient' => $l->recipient,
-                'subject' => $l->subject,
-                'status' => $l->status,
-                'at' => $l->sent_at ?? $l->created_at,
-            ])
-            ->concat($stickerLogs->map(fn($l) => [
+        $recentLogs = $claimLogs->map(fn ($l) => [
+            'type' => 'Claim',
+            'recipient' => $l->recipient,
+            'subject' => $l->subject,
+            'status' => $l->status,
+            'at' => $l->sent_at ?? $l->created_at,
+        ])
+            ->concat($stickerLogs->map(fn ($l) => [
                 'type' => 'Sticker',
                 'recipient' => $l->recipient,
                 'subject' => $l->subject,

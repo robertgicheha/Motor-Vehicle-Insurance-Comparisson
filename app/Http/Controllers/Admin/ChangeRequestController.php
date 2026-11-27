@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ChangeRequest;
-use App\Models\User;
+use App\Models\Company;
+use App\Models\Rate;
+use App\Models\Setting;
 use App\Notifications\ChangeRequestNotification;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
@@ -35,6 +37,7 @@ class ChangeRequestController extends Controller
     public function show(ChangeRequest $changeRequest)
     {
         $changeRequest->load(['user', 'reviewer']);
+
         return view('admin.change-requests.show', compact('changeRequest'));
     }
 
@@ -59,7 +62,7 @@ class ChangeRequestController extends Controller
             $request->review_notes
         ));
 
-        AuditService::activity('change_request_approved', "Change request #{$changeRequest->id} approved by " . auth()->user()->name);
+        AuditService::activity('change_request_approved', "Change request #{$changeRequest->id} approved by ".auth()->user()->name);
 
         return redirect()->route('admin.change-requests.index')
             ->with('success', 'Change request approved.');
@@ -84,7 +87,7 @@ class ChangeRequestController extends Controller
             $request->review_notes
         ));
 
-        AuditService::activity('change_request_declined', "Change request #{$changeRequest->id} declined by " . auth()->user()->name);
+        AuditService::activity('change_request_declined', "Change request #{$changeRequest->id} declined by ".auth()->user()->name);
 
         return redirect()->route('admin.change-requests.index')
             ->with('success', 'Change request declined.');
@@ -104,23 +107,23 @@ class ChangeRequestController extends Controller
         switch ($changeRequest->type) {
             case 'setting':
                 foreach ($data as $key => $value) {
-                    $group = \App\Models\Setting::where('key', $key)->value('group') ?? 'general';
-                    \App\Models\Setting::setValue($key, $value, $group);
+                    $group = Setting::where('key', $key)->value('group') ?? 'general';
+                    Setting::setValue($key, $value, $group);
                 }
                 break;
 
             case 'company':
                 if ($changeRequest->action === 'create') {
-                    \App\Models\Company::create($data);
+                    Company::create($data);
                 } elseif ($changeRequest->action === 'update') {
-                    $company = \App\Models\Company::find($data['company_id'] ?? null);
+                    $company = Company::find($data['company_id'] ?? null);
                     if ($company) {
                         $company->update(collect($data)->except(['company_id', 'company_name'])->all());
                     } else {
                         AuditService::activity('change_request_apply_failed', "Change request #{$changeRequest->id} could not be applied: company no longer exists.", 'warning');
                     }
                 } elseif (in_array($changeRequest->action, ['activate', 'deactivate'], true)) {
-                    $company = \App\Models\Company::find($data['company_id'] ?? null);
+                    $company = Company::find($data['company_id'] ?? null);
                     if ($company) {
                         $company->update(['is_active' => $data['is_active']]);
                     } else {
@@ -131,21 +134,21 @@ class ChangeRequestController extends Controller
 
             case 'rate':
                 if ($changeRequest->action === 'create') {
-                    $company = \App\Models\Company::find($data['company_id'] ?? null);
+                    $company = Company::find($data['company_id'] ?? null);
                     if ($company) {
                         $company->rates()->create(collect($data)->except(['company_id', 'company_name'])->all());
                     } else {
                         AuditService::activity('change_request_apply_failed', "Change request #{$changeRequest->id} could not be applied: company no longer exists.", 'warning');
                     }
                 } elseif ($changeRequest->action === 'update') {
-                    $rate = \App\Models\Rate::find($data['rate_id'] ?? null);
+                    $rate = Rate::find($data['rate_id'] ?? null);
                     if ($rate) {
                         $rate->update(collect($data)->except(['rate_id', 'rate_name', 'company_id', 'company_name'])->all());
                     } else {
                         AuditService::activity('change_request_apply_failed', "Change request #{$changeRequest->id} could not be applied: rate no longer exists.", 'warning');
                     }
                 } elseif ($changeRequest->action === 'delete') {
-                    $rate = \App\Models\Rate::find($data['rate_id'] ?? null);
+                    $rate = Rate::find($data['rate_id'] ?? null);
                     if ($rate) {
                         $rate->delete();
                     } else {

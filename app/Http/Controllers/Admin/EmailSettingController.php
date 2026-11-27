@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\EmailSetting;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Validator;
 
 class EmailSettingController extends Controller
@@ -13,6 +12,7 @@ class EmailSettingController extends Controller
     public function index()
     {
         $settings = EmailSetting::all()->keyBy('key');
+
         return view('admin.email-settings.index', compact('settings'));
     }
 

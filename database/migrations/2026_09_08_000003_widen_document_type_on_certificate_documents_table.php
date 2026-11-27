@@ -12,7 +12,9 @@ return new class extends Migration
         // Schema::table()->enum()->change() goes through Doctrine DBAL, which
         // doesn't understand MySQL's ENUM type, so the column is widened with
         // a raw ALTER TABLE instead (the standard approach for MySQL enums).
-        DB::statement("ALTER TABLE certificate_documents MODIFY document_type ENUM('id_copy','kra_pin','logbook','other') NOT NULL");
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement("ALTER TABLE certificate_documents MODIFY document_type ENUM('id_copy','kra_pin','logbook','other') NOT NULL");
+        }
 
         // The unique(sticker_id, document_type) index assumed one row per
         // type per sticker — true for the three fixed slots (a re-upload
@@ -44,6 +46,8 @@ return new class extends Migration
         Schema::table('certificate_documents', function ($table) {
             $table->dropIndex(['sticker_id']);
         });
-        DB::statement("ALTER TABLE certificate_documents MODIFY document_type ENUM('id_copy','kra_pin','logbook') NOT NULL");
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement("ALTER TABLE certificate_documents MODIFY document_type ENUM('id_copy','kra_pin','logbook') NOT NULL");
+        }
     }
 };

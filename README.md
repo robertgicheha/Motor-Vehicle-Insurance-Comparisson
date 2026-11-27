@@ -54,10 +54,10 @@ The system is built for the Kenyan market and is deliberately designed around th
 | Excel / CSV | `openspout` (users/stickers/report exports) |
 | Permissions | `spatie/laravel-permission` |
 | Malware scanning | **ESET Server Security for Linux** (`odscan` CLI) |
-| Outbound email | Laravel Mail, with a custom **NAV / Business Central SOAP+NTLM** transport and Mailtrap/Postmark/SMTP fallbacks |
+| Outbound email | Laravel Mail via Postmark, Mailtrap or SMTP |
 | reCAPTCHA | Google reCAPTCHA v3 (optional, disabled when keys are blank) |
 
-Composer requires `ext-soap`, `ext-curl`, `ext-gd`, `ext-zip`, `ext-intl`,
+Composer requires `ext-curl`, `ext-gd`, `ext-zip`, `ext-intl`,
 `ext-bcmath`, `ext-exif`.
 
 ---
@@ -87,7 +87,6 @@ app/Services/
   FileSecurityService        extension / MIME / magic-byte intake validation
   EsetScanService            ESET `odscan` wrapper
   AuditService               audit_logs + activity_logs writer
-  Nav/*                      NAV/Business Central SOAP mail transport
   WeatherService             dashboards weather widget
 ```
 
@@ -142,7 +141,7 @@ controllers.
 4. Failures are rate-limited (5 attempts per `username|ip`); a lockout fires a
    `FailedLoginLockout` **notification to every admin** and writes an audit entry.
 5. On success the session is regenerated; admin/super-admin logins also run
-   `runHealthChecks()` (DB, self-HTTP, disk, NAV WSDL).
+   `runHealthChecks()` (DB, self-HTTP, disk).
 
 ### Password expiry
 
@@ -346,14 +345,8 @@ details (Sensitive Personal Data) and share them with the underwriter.
 
 ## Email dispatch
 
-All app email goes through Laravel's Mailer, which can be routed through the
-NAV / Business Central codeunit (see `app/Services/Nav/README.md`):
-
-- `Mail::extend('nav', …)` registers `NavTransport`; `NavMailService` performs the
-  SOAP+NTLM call. If NAV is disabled or throws, `NavTransport` **falls back to
-  SMTP** automatically, so a NAV outage never fails a request.
-- Today the live mailer is configured to Mailtrap/Postmark/SMTP while the NAV
-  codeunit functions are not yet deployed (`NAV_MAIL_ENABLED=false`).
+All app email goes through Laravel's Mailer. `MAIL_MAILER` selects the transport
+(`postmark`, `mailtrap` or `smtp`).
 
 Email templates are **admin-editable** in `email_settings` (subject + body +
 letterhead), rendered through `App\Mail\Concerns\UsesEmailTemplate` and
@@ -453,7 +446,7 @@ DB_CONNECTION=mysql | sqlite
 QUEUE_CONNECTION=database
 CACHE_STORE=database
 
-MAIL_MAILER=postmark | mailtrap | smtp | nav
+MAIL_MAILER=postmark | mailtrap | smtp
 MAIL_FROM_ADDRESS=...
 MIC_CC_EMAIL=...
 
@@ -468,11 +461,6 @@ PRIVACY_POLICY_URL=/privacy-policy
 
 # Underwriter turnaround SLA (minutes)
 STICKER_TURNAROUND_MINUTES=30
-
-# NAV / Business Central mail codeunit (off until deployed)
-NAV_MAIL_ENABLED=false
-NAV_MAIL_WSDL=...
-NAV_NTLM_DOMAIN=... NAV_NTLM_USERNAME=... NAV_NTLM_PASSWORD=...
 
 # Optional reCAPTCHA v3 (blank disables it, rate limiting still applies)
 RECAPTCHA_SITE_KEY= RECAPTCHA_SECRET_KEY=
@@ -523,7 +511,7 @@ production if you enable queued scanning/mail.
 ## Production deployment
 
 The app ships a multi-stage `Dockerfile` (Node asset build → Composer install →
-PHP 8.4 CLI runtime with SOAP/PDO drivers) and a `render.yaml` blueprint:
+PHP 8.4 CLI runtime with PDO drivers) and a `render.yaml` blueprint:
 
 - Persistent disk **mounted at `/var/www/html/storage`** holding uploads **and**
   the SQLite database (`/var/www/html/storage/database.sqlite`).
@@ -531,7 +519,7 @@ PHP 8.4 CLI runtime with SOAP/PDO drivers) and a `render.yaml` blueprint:
   on first boot, generates `APP_KEY` if missing, runs `storage:link` + `migrate`,
   caches config/routes/views, and serves on `$PORT`.
 - Health check path: `/up`.
-- Fill in the `sync: false` secrets (APP_URL, mail, NAV, reCAPTCHA) on the first
+- Fill in the `sync: false` secrets (APP_URL, mail, reCAPTCHA) on the first
   deploy.
 
 ---

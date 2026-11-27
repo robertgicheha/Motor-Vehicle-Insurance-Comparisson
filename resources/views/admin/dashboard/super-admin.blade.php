@@ -761,10 +761,10 @@
       <div class="db-kpi-grid" style="margin-top:0">
         @php
             $healthChecks = $healthChecks ?? collect();
-            $healthTypes = ['database' => 'Database', 'site' => 'Website', 'server' => 'Server', 'email_server' => 'Email Server'];
-            $healthIcons = ['database' => 'database', 'site' => 'globe', 'server' => 'server', 'email_server' => 'mail'];
+            $healthTypes = ['database' => 'Database', 'site' => 'Website', 'server' => 'Server'];
+            $healthIcons = ['database' => 'database', 'site' => 'globe', 'server' => 'server'];
         @endphp
-        @foreach(['database', 'site', 'server', 'email_server'] as $type)
+        @foreach(['database', 'site', 'server'] as $type)
           @php
             $check = $healthChecks->firstWhere('type', $type);
             $isUp = $check && $check->status === 'up';

@@ -17,17 +17,12 @@ RUN npm run build
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
-# --ignore-platform-req=ext-soap: the composer:2 base image used only for
-# this dependency-resolution stage doesn't have ext-soap installed, but the
-# runtime image (stage 3, below) does — this just stops the platform check
-# from failing here over an extension the final image genuinely has.
 RUN composer install \
     --no-dev \
     --no-scripts \
     --no-autoloader \
     --prefer-dist \
-    --no-interaction \
-    --ignore-platform-req=ext-soap
+    --no-interaction
 COPY . .
 RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
 
@@ -40,8 +35,7 @@ RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
 FROM php:8.4-cli-bookworm AS runtime
 
 # System packages + PHP extensions this app actually needs:
-# - ext-soap / ext-curl: required by composer.json (NAV/Business Central SOAP
-#   integration and outbound HTTP calls)
+# - ext-curl: required by composer.json (outbound HTTP calls)
 # - pdo_pgsql: Render's managed database is PostgreSQL
 # - gd, zip, intl, bcmath, exif: dompdf / openspout (Excel) / general Laravel use
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -63,7 +57,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         bcmath \
         exif \
         pcntl \
-        soap \
         pdo_pgsql \
         pdo_mysql \
     && apt-get purge -y --auto-remove git \

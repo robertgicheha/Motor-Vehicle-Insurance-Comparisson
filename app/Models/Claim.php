@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Claim extends Model
 {
@@ -48,7 +49,6 @@ class Claim extends Model
     }
 
     public const STATUS_REPORTED = 'reported';
-    
 
     public static function statuses(): array
     {
@@ -91,12 +91,11 @@ class Claim extends Model
         return $this->belongsTo(User::class, 'on_behalf_of_user_id');
     }
 
-    public function documents(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function documents(): HasMany
     {
         return $this->hasMany(ClaimDocument::class);
     }
 
-   
     /**
      * Non-personal vehicle identity drawn from the stored registration number
      * and vehicle_details snapshot, used wherever the removed customer_name
@@ -109,7 +108,7 @@ class Claim extends Model
         $registration = $this->registration_number;
 
         if ($description !== '' && $registration) {
-            return $description . ' (' . $registration . ')';
+            return $description.' ('.$registration.')';
         }
 
         return $description !== '' ? $description : ($registration ?: 'Vehicle');
@@ -137,7 +136,8 @@ class Claim extends Model
         $month = now()->format('m');
         $day = now()->format('d');
         $seq = static::whereDate('created_at', today())->count() + 1;
-        $unique = chr(rand(65, 90)) . chr(rand(65, 90)) . chr(rand(65, 90)) . str_pad($seq, 3, '0', STR_PAD_LEFT);
-        return $prefix . '-' . $year . '/' . $day . '/' . $month . '-' . $unique;
+        $unique = chr(rand(65, 90)).chr(rand(65, 90)).chr(rand(65, 90)).str_pad($seq, 3, '0', STR_PAD_LEFT);
+
+        return $prefix.'-'.$year.'/'.$day.'/'.$month.'-'.$unique;
     }
 }

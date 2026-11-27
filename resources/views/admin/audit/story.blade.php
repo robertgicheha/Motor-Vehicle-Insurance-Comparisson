@@ -8,7 +8,10 @@
                 <h1 class="mt-0.5 text-xl font-bold text-white">User Story</h1>
                 <p class="mt-0.5 text-xs text-slate-400">Search a user and see everything they did, start to finish</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                @if($selectedUser)
+                    <x-export-toolbar dataset="user-story" hero />
+                @endif
                 <a href="{{ route('admin.audit.index') }}"
                    class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg transition border border-white/20 text-white/80 hover:bg-white/10">
                     Audit Logs

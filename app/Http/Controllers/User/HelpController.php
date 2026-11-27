@@ -13,6 +13,7 @@ class HelpController extends Controller
     public function index()
     {
         $enquiries = auth()->user()->enquiries()->latest()->get();
+
         return view('user.help.index', compact('enquiries'));
     }
 

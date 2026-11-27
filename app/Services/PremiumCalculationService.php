@@ -20,7 +20,7 @@ class PremiumCalculationService
             ->where('vehicle_type', $vehicleType)
             ->get()
             ->keyBy(function ($r) {
-                return $r->category . '::' . $r->item_name;
+                return $r->category.'::'.$r->item_name;
             });
 
         $premiumRate = $rates->get('Premium Rate::Premium Rate');
@@ -35,7 +35,7 @@ class PremiumCalculationService
         // total — treat the combined rate as the training levy component so
         // it still flows into total_premium and stays consistent with the
         // client-side quote display.
-        if (!$trainingLevyRate && !$policyHolderFundRate) {
+        if (! $trainingLevyRate && ! $policyHolderFundRate) {
             $trainingLevyRate = $rates->get('Premium Rate::Levis Rate');
         }
 
@@ -119,7 +119,7 @@ class PremiumCalculationService
                     $excessTheftAmount = (float) $excessTheft->min_value;
                 }
             }
-        } elseif (!$hasAntiTheft && $excessTheftNoDevice) {
+        } elseif (! $hasAntiTheft && $excessTheftNoDevice) {
             if ($excessTheftNoDevice->percentage) {
                 $excessTheftAmount = $valuation * ($excessTheftNoDevice->percentage / 100);
                 if ($excessTheftNoDevice->min_value && $excessTheftAmount < $excessTheftNoDevice->min_value) {

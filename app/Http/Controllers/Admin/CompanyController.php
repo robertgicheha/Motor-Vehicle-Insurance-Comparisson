@@ -8,6 +8,7 @@ use App\Imports\RatesImport;
 use App\Models\ChangeRequest;
 use App\Models\Company;
 use App\Models\Rate;
+use App\Models\User;
 use App\Notifications\NewChangeRequest;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class CompanyController extends Controller
     public function index()
     {
         $companies = Company::withCount('quotations')->with('rates')->get();
+
         return view('admin.companies.index', compact('companies'));
     }
 
@@ -77,11 +79,12 @@ class CompanyController extends Controller
                 'data' => $data,
                 'reason' => $request->input('reason', ''),
             ]);
-            $superAdmins = \App\Models\User::role('super-admin')->get();
+            $superAdmins = User::role('super-admin')->get();
             foreach ($superAdmins as $sa) {
                 $sa->notify(new NewChangeRequest($changeRequest));
             }
-            AuditService::activity('company_create_requested', "Company {$data['name']} creation requested by " . auth()->user()->name);
+            AuditService::activity('company_create_requested', "Company {$data['name']} creation requested by ".auth()->user()->name);
+
             return redirect()->route('admin.companies.index')->with('info', 'Your request to create a new company has been sent to the super-admin for approval.');
         }
 
@@ -105,7 +108,7 @@ class CompanyController extends Controller
     public function update(Request $request, Company $company)
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|unique:companies,name,' . $company->id,
+            'name' => 'required|string|unique:companies,name,'.$company->id,
             'description' => 'nullable|string',
             'is_active' => 'boolean',
             'company_type' => 'required|in:private,psv,both',
@@ -151,16 +154,17 @@ class CompanyController extends Controller
                 'data' => array_merge($data, ['company_id' => $company->id, 'company_name' => $company->name]),
                 'reason' => $request->input('reason', ''),
             ]);
-            $superAdmins = \App\Models\User::role('super-admin')->get();
+            $superAdmins = User::role('super-admin')->get();
             foreach ($superAdmins as $sa) {
                 $sa->notify(new NewChangeRequest($changeRequest));
             }
-            AuditService::activity('company_update_requested', "Company {$company->name} update requested by " . auth()->user()->name);
+            AuditService::activity('company_update_requested', "Company {$company->name} update requested by ".auth()->user()->name);
+
             return redirect()->route('admin.companies.index')->with('info', 'Your update request has been sent to the super-admin for approval.');
         }
 
         if ($request->filled('logo')) {
-            if ($company->logo && !str_starts_with($company->logo, 'images/')) {
+            if ($company->logo && ! str_starts_with($company->logo, 'images/')) {
                 Storage::disk('public')->delete($company->logo);
             }
             $data['logo'] = $request->logo;
@@ -182,20 +186,22 @@ class CompanyController extends Controller
                 'user_id' => auth()->id(),
                 'type' => 'company',
                 'action' => $company->is_active ? 'deactivate' : 'activate',
-                'data' => ['company_id' => $company->id, 'company_name' => $company->name, 'is_active' => !$company->is_active],
+                'data' => ['company_id' => $company->id, 'company_name' => $company->name, 'is_active' => ! $company->is_active],
                 'reason' => '',
             ]);
-            $superAdmins = \App\Models\User::role('super-admin')->get();
+            $superAdmins = User::role('super-admin')->get();
             foreach ($superAdmins as $sa) {
                 $sa->notify(new NewChangeRequest($changeRequest));
             }
-            AuditService::activity('company_toggle_requested', "Company {$company->name} status change requested by " . auth()->user()->name);
+            AuditService::activity('company_toggle_requested', "Company {$company->name} status change requested by ".auth()->user()->name);
+
             return back()->with('info', 'Your request to change the company status has been sent to the super-admin for approval.');
         }
 
-        $company->update(['is_active' => !$company->is_active]);
+        $company->update(['is_active' => ! $company->is_active]);
         AuditService::log($company->is_active ? 'activate' : 'deactivate', 'Company', $company->id);
-        AuditService::activity('company_toggled', "Company {$company->name} " . ($company->is_active ? 'activated' : 'deactivated'));
+        AuditService::activity('company_toggled', "Company {$company->name} ".($company->is_active ? 'activated' : 'deactivated'));
+
         return back()->with('success', 'Company status updated.');
     }
 
@@ -206,6 +212,7 @@ class CompanyController extends Controller
         $rates = $company->rates()->orderBy('category')->orderBy('item_name')->get();
         $privateRates = $rates->where('vehicle_type', 'private')->groupBy('category');
         $psvRates = $rates->where('vehicle_type', 'psv')->groupBy('category');
+
         return view('admin.companies.rates', compact('company', 'rates', 'privateRates', 'psvRates'));
     }
 
@@ -239,16 +246,18 @@ class CompanyController extends Controller
                 'data' => $changeData,
                 'reason' => $request->input('reason', ''),
             ]);
-            $superAdmins = \App\Models\User::role('super-admin')->get();
+            $superAdmins = User::role('super-admin')->get();
             foreach ($superAdmins as $sa) {
                 $sa->notify(new NewChangeRequest($changeRequest));
             }
-            AuditService::activity('rate_update_requested', "Rate {$rate->item_name} update for {$company->name} requested by " . auth()->user()->name);
+            AuditService::activity('rate_update_requested', "Rate {$rate->item_name} update for {$company->name} requested by ".auth()->user()->name);
+
             return back()->with('info', 'Your rate update request has been sent to the super-admin for approval.');
         }
 
         $rate->update($request->only(['value', 'percentage', 'min_value', 'max_value', 'min_premium', 'notes', 'value_type']));
         AuditService::activity('rate_updated', "Rate {$rate->item_name} updated for {$company->name}");
+
         return back()->with('success', "{$rate->item_name} rate updated.");
     }
 
@@ -279,16 +288,18 @@ class CompanyController extends Controller
                 'data' => $changeData,
                 'reason' => $request->input('reason', ''),
             ]);
-            $superAdmins = \App\Models\User::role('super-admin')->get();
+            $superAdmins = User::role('super-admin')->get();
             foreach ($superAdmins as $sa) {
                 $sa->notify(new NewChangeRequest($changeRequest));
             }
-            AuditService::activity('rate_create_requested', "New rate for {$company->name} requested by " . auth()->user()->name);
+            AuditService::activity('rate_create_requested', "New rate for {$company->name} requested by ".auth()->user()->name);
+
             return back()->with('info', 'Your rate creation request has been sent to the super-admin for approval.');
         }
 
         $company->rates()->create($request->only(['category', 'item_name', 'value', 'value_type', 'percentage', 'min_value']));
         AuditService::activity('rate_created', "Rate {$request->item_name} added for {$company->name}");
+
         return back()->with('success', 'Rate added.');
     }
 
@@ -302,16 +313,18 @@ class CompanyController extends Controller
                 'data' => ['rate_id' => $rate->id, 'rate_name' => $rate->item_name, 'company_id' => $company->id, 'company_name' => $company->name],
                 'reason' => '',
             ]);
-            $superAdmins = \App\Models\User::role('super-admin')->get();
+            $superAdmins = User::role('super-admin')->get();
             foreach ($superAdmins as $sa) {
                 $sa->notify(new NewChangeRequest($changeRequest));
             }
-            AuditService::activity('rate_delete_requested', "Rate {$rate->item_name} deletion for {$company->name} requested by " . auth()->user()->name);
+            AuditService::activity('rate_delete_requested', "Rate {$rate->item_name} deletion for {$company->name} requested by ".auth()->user()->name);
+
             return back()->with('info', 'Your rate deletion request has been sent to the super-admin for approval.');
         }
 
         $rate->delete();
         AuditService::activity('rate_deleted', "Rate {$rate->item_name} deleted for {$company->name}");
+
         return back()->with('success', 'Rate deleted.');
     }
 
@@ -328,11 +341,12 @@ class CompanyController extends Controller
         $result = $import->import($file->getPathname(), $company->id, $extension);
 
         $message = "Imported {$result['imported']} rates.";
-        if (!empty($result['errors'])) {
+        if (! empty($result['errors'])) {
             return back()->with('import_errors', $result['errors'])->with('success', $message);
         }
 
         AuditService::activity('rates_imported', "{$result['imported']} rates imported for {$company->name}");
+
         return back()->with('success', $message);
     }
 
@@ -349,15 +363,16 @@ class CompanyController extends Controller
         $result = $import->import($file->getPathname(), $extension);
 
         $message = "Imported {$result['imported']} rates across companies.";
-        if (!empty($result['companies_created'])) {
-            $message .= ' New companies: ' . implode(', ', $result['companies_created']) . '.';
+        if (! empty($result['companies_created'])) {
+            $message .= ' New companies: '.implode(', ', $result['companies_created']).'.';
         }
 
-        if (!empty($result['errors'])) {
+        if (! empty($result['errors'])) {
             return back()->with('import_errors', $result['errors'])->with('success', $message);
         }
 
         AuditService::activity('bulk_companies_imported', "Bulk companies import: {$result['imported']} rates");
+
         return back()->with('success', $message);
     }
 }

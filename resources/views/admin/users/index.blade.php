@@ -9,7 +9,8 @@
                 <h1 class="mt-0.5 text-xl font-bold text-white">User Management</h1>
                 <p class="mt-0.5 text-xs text-slate-400">Manage system accounts, roles and access.</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <x-export-toolbar dataset="users" hero />
                 @if(auth()->user()->hasRole('super-admin'))
                     <a href="{{ route('admin.users.trash') }}"
                        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-white/20 text-white/80 rounded-lg hover:bg-white/10 transition">

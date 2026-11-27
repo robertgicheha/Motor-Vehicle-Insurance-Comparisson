@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
 use App\Models\ActivityLog;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 

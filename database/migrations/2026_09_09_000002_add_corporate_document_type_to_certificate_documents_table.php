@@ -14,12 +14,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        DB::statement("ALTER TABLE certificate_documents MODIFY document_type ENUM('id_copy','kra_pin','logbook','certificate_of_incorporation','other') NOT NULL");
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement("ALTER TABLE certificate_documents MODIFY document_type ENUM('id_copy','kra_pin','logbook','certificate_of_incorporation','other') NOT NULL");
+        }
     }
 
     public function down(): void
     {
         DB::statement("DELETE FROM certificate_documents WHERE document_type = 'certificate_of_incorporation'");
-        DB::statement("ALTER TABLE certificate_documents MODIFY document_type ENUM('id_copy','kra_pin','logbook','other') NOT NULL");
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement("ALTER TABLE certificate_documents MODIFY document_type ENUM('id_copy','kra_pin','logbook','other') NOT NULL");
+        }
     }
 };

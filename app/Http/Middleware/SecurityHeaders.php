@@ -41,7 +41,7 @@ class SecurityHeaders
         // internet-exposed, so there's no real threat-model reason to
         // enforce this outside staging/production, where @vite() instead
         // emits same-origin built files already covered by 'self'.
-        if (!app()->environment('local')) {
+        if (! app()->environment('local')) {
             $response->headers->set('Content-Security-Policy', implode('; ', [
                 "default-src 'self'",
                 "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://www.google.com https://www.gstatic.com",
@@ -49,7 +49,7 @@ class SecurityHeaders
                 "font-src 'self' https://fonts.gstatic.com data:",
                 "img-src 'self' data: https:",
                 "connect-src 'self' https://cdn.jsdelivr.net https://www.google.com https://www.gstatic.com",
-                "frame-src https://www.google.com",
+                'frame-src https://www.google.com',
                 "object-src 'none'",
                 "base-uri 'self'",
                 "form-action 'self'",

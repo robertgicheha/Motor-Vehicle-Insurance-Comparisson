@@ -53,6 +53,7 @@ class Company extends Model
                 $initials .= $part[0];
             }
         }
+
         return substr($initials ?: 'IN', 0, 2);
     }
 
@@ -71,12 +72,14 @@ class Company extends Model
             if (str_starts_with($this->logo, 'images/')) {
                 return asset($this->logo);
             }
-            return asset('storage/' . $this->logo);
+
+            return asset('storage/'.$this->logo);
         }
         $map = static::hardcodedLogoMap();
         if (isset($map[$this->slug])) {
             return asset($map[$this->slug]);
         }
+
         return '';
     }
 
@@ -86,7 +89,7 @@ class Company extends Model
         if ($logo && $logo !== 'pending-upload') {
             $path = str_starts_with($logo, 'images/')
                 ? public_path($logo)
-                : public_path('storage/' . $logo);
+                : public_path('storage/'.$logo);
             if (file_exists($path)) {
                 return $path;
             }

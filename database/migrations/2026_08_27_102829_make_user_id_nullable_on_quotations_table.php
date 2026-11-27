@@ -32,7 +32,7 @@ return new class extends Migration
 
         if ($guestQuotes > 0) {
             echo "  Skipped: quotations.user_id left nullable — {$guestQuotes} guest "
-               . "quotation(s) have no user_id, so NOT NULL cannot be restored.\n";
+               ."quotation(s) have no user_id, so NOT NULL cannot be restored.\n";
 
             return;
         }

@@ -32,7 +32,8 @@
                 <h1 class="mt-0.5 text-xl font-bold text-white">Quotation Registry</h1>
                 <p class="mt-0.5 text-xs text-slate-400">{{ auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('admin') ? 'All motor insurance quotations across active underwriters' : 'Your motor insurance quotations across active underwriters' }}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <x-export-toolbar dataset="quotations" hero />
                 @if(auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('admin'))
                 <button onclick="openApplyModal()"
                     class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-white/20 text-white/80 rounded-lg hover:bg-white/10 transition">

@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Quotation;
-use App\Models\User;
-use App\Models\Company;
-use App\Models\Sticker;
-use App\Models\Rate;
 use App\Models\AuditLog;
+use App\Models\Company;
+use App\Models\Quotation;
+use App\Models\Rate;
+use App\Models\Sticker;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 

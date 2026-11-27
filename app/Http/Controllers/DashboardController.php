@@ -12,7 +12,9 @@ use App\Models\Quotation;
 use App\Models\QuoteSession;
 use App\Models\Sticker;
 use App\Models\User;
+use App\Notifications\StickerCompletedReminder;
 use App\Services\WeatherService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -61,6 +63,7 @@ class DashboardController extends Controller
 
         $companyColorMap = Company::active()->get()->mapWithKeys(function ($c) use ($companyColors) {
             $idx = abs(crc32($c->id)) % count($companyColors);
+
             return [$c->name => $companyColors[$idx]];
         });
         $data['companyColorMap'] = $companyColorMap;
@@ -104,11 +107,11 @@ class DashboardController extends Controller
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        $userStats = User::selectRaw("
+        $userStats = User::selectRaw('
             COUNT(*) as total,
             SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as active_count,
             SUM(CASE WHEN last_online_at >= ? THEN 1 ELSE 0 END) as online_count
-        ", [now()->subMinutes(5)])->first();
+        ', [now()->subMinutes(5)])->first();
 
         $data['totalUsers'] = $userStats->total;
         $data['activeUsers'] = $userStats->active_count;
@@ -123,7 +126,7 @@ class DashboardController extends Controller
         $prevWeekStart = now()->subWeek()->startOfWeek();
         $prevWeekEnd = now()->subWeek()->endOfWeek();
 
-        $pctChange = fn($current, $previous) => $previous > 0
+        $pctChange = fn ($current, $previous) => $previous > 0
             ? round((($current - $previous) / $previous) * 100, 1)
             : ($current > 0 ? 100.0 : 0.0);
 
@@ -156,24 +159,24 @@ class DashboardController extends Controller
         // database driver is actually active.
         $data['monthlyQuotations'] = Quotation::where('created_at', '>=', $sixMonthsAgo)
             ->pluck('created_at')
-            ->countBy(fn($createdAt) => $createdAt->format('Y-m'))
+            ->countBy(fn ($createdAt) => $createdAt->format('Y-m'))
             ->sortKeys()
-            ->map(fn($total, $month) => (object)['month' => $month, 'total' => $total])
+            ->map(fn ($total, $month) => (object) ['month' => $month, 'total' => $total])
             ->values();
 
         $data['quotationDates'] = Quotation::with(['user:id,username', 'company:id,name'])
             ->latest()
             ->take(100)
             ->get()
-            ->groupBy(fn($q) => $q->created_at->format('Y-m-d'))
-            ->map(fn($items, $date) => [
+            ->groupBy(fn ($q) => $q->created_at->format('Y-m-d'))
+            ->map(fn ($items, $date) => [
                 'date' => $date,
                 'count' => $items->count(),
-                'items' => $items->map(fn($q) => [
+                'items' => $items->map(fn ($q) => [
                     'id' => $q->id,
                     'quotation_number' => $q->quotation_number,
                     'user_name' => $q->user?->username ?? '—',
-                    'car' => $q->car_make . ' ' . $q->car_model,
+                    'car' => $q->car_make.' '.$q->car_model,
                     'premium' => $q->total_premium,
                     'company' => $q->company->name ?? 'Unknown',
                     'company_color' => $companyColorMap[$q->company->name] ?? '#1756c8',
@@ -185,8 +188,8 @@ class DashboardController extends Controller
         // database driver is actually active.
         $data['premiumTrend'] = Quotation::where('created_at', '>=', $sixMonthsAgo)
             ->get(['created_at', 'total_premium'])
-            ->groupBy(fn($q) => $q->created_at->format('Y-m'))
-            ->map(fn($items, $sortKey) => (object)[
+            ->groupBy(fn ($q) => $q->created_at->format('Y-m'))
+            ->map(fn ($items, $sortKey) => (object) [
                 'sort_key' => $sortKey,
                 'month' => $items->first()->created_at->format('M Y'),
                 'avg_premium' => round($items->avg('total_premium')),
@@ -201,7 +204,7 @@ class DashboardController extends Controller
         $data['unreadCount'] = $user->unreadNotifications()->count();
 
         $data['stickerNumberReminders'] = $user->unreadNotifications()
-            ->where('type', \App\Notifications\StickerCompletedReminder::class)
+            ->where('type', StickerCompletedReminder::class)
             ->latest()
             ->take(5)
             ->get();
@@ -252,10 +255,10 @@ class DashboardController extends Controller
         $data['recentActivities'] = $data['myActivities'];
         $data['recentNotifications'] = $data['unreadNotifications'];
 
-        $filledFields = collect([$user->username, $user->branch, $user->avatar])->filter(fn($v) => !is_null($v) && $v !== '')->count();
+        $filledFields = collect([$user->username, $user->branch, $user->avatar])->filter(fn ($v) => ! is_null($v) && $v !== '')->count();
         $data['profileCompletion'] = round(($filledFields / 3) * 100);
 
-        $adminClaimQuery = fn($q) => $q->where('user_id', $user->id)->orWhere('on_behalf_of_user_id', $user->id);
+        $adminClaimQuery = fn ($q) => $q->where('user_id', $user->id)->orWhere('on_behalf_of_user_id', $user->id);
         $data['myClaimsCount'] = Claim::where($adminClaimQuery)->count();
         $data['recentMyClaims'] = Claim::with(['user:id,username', 'onBehalfOfUser:id,username'])
             ->where($adminClaimQuery)
@@ -266,21 +269,21 @@ class DashboardController extends Controller
         $data['quotationStatusBreakdown'] = $data['statusDistribution'];
         $data['companyQuotationCounts'] = $data['quotationsByCompany'];
         $data['quotationsByMonth'] = $data['monthlyQuotations']
-            ->mapWithKeys(fn($m) => [
-                \Carbon\Carbon::createFromFormat('Y-m', $m->month)->format('M Y') => $m->total,
+            ->mapWithKeys(fn ($m) => [
+                Carbon::createFromFormat('Y-m', $m->month)->format('M Y') => $m->total,
             ]);
 
         $companyPremiumSums = Quotation::select('company_id', DB::raw('SUM(total_premium) as total'))
             ->groupBy('company_id')
             ->pluck('total', 'company_id');
         $data['companyPremiumTotals'] = $activeCompanies
-            ->filter(fn($c) => $c->quotations_count > 0)
-            ->mapWithKeys(fn($c) => [$c->name => (float) ($companyPremiumSums[$c->id] ?? 0)]);
+            ->filter(fn ($c) => $c->quotations_count > 0)
+            ->mapWithKeys(fn ($c) => [$c->name => (float) ($companyPremiumSums[$c->id] ?? 0)]);
 
         $totalPlatformQuotations = $data['totalQuotations'];
         $data['companyComparison'] = $activeCompanies
-            ->filter(fn($c) => $c->quotations_count > 0)
-            ->map(fn($c) => [
+            ->filter(fn ($c) => $c->quotations_count > 0)
+            ->map(fn ($c) => [
                 'company' => $c->name,
                 'total_quotations' => $c->quotations_count,
                 'total_premium' => (float) ($companyPremiumSums[$c->id] ?? 0),
@@ -315,6 +318,7 @@ class DashboardController extends Controller
                 $geoAreaRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Geographical Area');
                 $minSumInsuredRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Minimum Sum Insured');
                 $minSumInsured = $vehicleType === 'psv' ? (float) $c->min_sum_insured_psv : (float) $c->min_sum_insured_private;
+
                 return [
                     'slug' => $c->slug,
                     'name' => $c->name,
@@ -330,18 +334,18 @@ class DashboardController extends Controller
                     'minPremiumAbove2_5M' => $rateAbove ? (float) $rateAbove->min_premium : 0,
                     'maxAge' => $maxAgeRate ? (int) $maxAgeRate->value : 99,
                     'minSumInsured' => $minSumInsured,
-                    'minSumInsuredText' => $minSumInsured ? 'KES ' . number_format($minSumInsured, 0) : ($minSumInsuredRate?->notes ?? '—'),
-                    'maxAgeText' => $maxAgeRate ? $maxAgeRate->value . ' years' : '—',
+                    'minSumInsuredText' => $minSumInsured ? 'KES '.number_format($minSumInsured, 0) : ($minSumInsuredRate?->notes ?? '—'),
+                    'maxAgeText' => $maxAgeRate ? $maxAgeRate->value.' years' : '—',
                     'excessProtector' => $excessProtectorRate?->notes ?? null,
-                    'geoArea' => $geoAreaRate?->notes ?? ($geoAreaRate?->value ? 'KES ' . number_format($geoAreaRate->value, 0) : null),
+                    'geoArea' => $geoAreaRate?->notes ?? ($geoAreaRate?->value ? 'KES '.number_format($geoAreaRate->value, 0) : null),
                     'color' => $companyColors[$i % count($companyColors)],
                 ];
             })->values();
         };
 
         $allActiveCompanies = Company::active()->with('rates')->get();
-        $privateCompanies = $allActiveCompanies->filter(fn($c) => in_array($c->company_type, ['private', 'both']));
-        $psvCompanies = $allActiveCompanies->filter(fn($c) => in_array($c->company_type, ['psv', 'both']));
+        $privateCompanies = $allActiveCompanies->filter(fn ($c) => in_array($c->company_type, ['private', 'both']));
+        $psvCompanies = $allActiveCompanies->filter(fn ($c) => in_array($c->company_type, ['psv', 'both']));
 
         return [
             'quoteCompanies' => $allActiveCompanies,
@@ -361,6 +365,7 @@ class DashboardController extends Controller
         $companyColors = ['#1756c8', '#7c3aed', '#0f7a65', '#d4860e', '#c0392b', '#1E40AF', '#F59E0B', '#10B981', '#8B5CF6', '#EF4444'];
         $companyColorMap = Company::active()->get()->mapWithKeys(function ($c) use ($companyColors) {
             $idx = abs(crc32($c->id)) % count($companyColors);
+
             return [$c->name => $companyColors[$idx]];
         });
         $data['companyColorMap'] = $companyColorMap;
@@ -383,7 +388,7 @@ class DashboardController extends Controller
             ->take(4)
             ->get();
 
-        $filledFields = collect([$user->username, $user->branch, $user->avatar])->filter(fn($v) => !is_null($v) && $v !== '')->count();
+        $filledFields = collect([$user->username, $user->branch, $user->avatar])->filter(fn ($v) => ! is_null($v) && $v !== '')->count();
         $data['profileCompletion'] = round(($filledFields / 3) * 100);
 
         $data['recentActivities'] = ActivityLog::where('user_id', $userId)->latest()->take(10)->get();
@@ -394,14 +399,14 @@ class DashboardController extends Controller
             ->latest()
             ->take(50)
             ->get()
-            ->groupBy(fn($q) => $q->created_at->format('Y-m-d'))
-            ->map(fn($items, $date) => [
+            ->groupBy(fn ($q) => $q->created_at->format('Y-m-d'))
+            ->map(fn ($items, $date) => [
                 'date' => $date,
                 'count' => $items->count(),
-                'items' => $items->map(fn($q) => [
+                'items' => $items->map(fn ($q) => [
                     'id' => $q->id,
                     'quotation_number' => $q->quotation_number,
-                    'car' => $q->car_make . ' ' . $q->car_model,
+                    'car' => $q->car_make.' '.$q->car_model,
                     'premium' => $q->total_premium,
                     'company' => $q->company->name ?? 'Unknown',
                     'company_color' => $companyColorMap[$q->company->name] ?? '#1756c8',
@@ -409,8 +414,8 @@ class DashboardController extends Controller
             ]);
 
         $companyUserStats = Company::active()
-            ->withCount(['quotations as user_quotations_count' => fn($q) => $q->where('user_id', $userId)])
-            ->withSum(['quotations as user_premium_sum' => fn($q) => $q->where('user_id', $userId)], 'total_premium')
+            ->withCount(['quotations as user_quotations_count' => fn ($q) => $q->where('user_id', $userId)])
+            ->withSum(['quotations as user_premium_sum' => fn ($q) => $q->where('user_id', $userId)], 'total_premium')
             ->get();
 
         $data['quotationsByCompany'] = $companyUserStats->pluck('user_quotations_count', 'name');
@@ -421,9 +426,9 @@ class DashboardController extends Controller
         $data['monthlyQuotations'] = $user->quotations()
             ->where('created_at', '>=', now()->subMonths(6))
             ->pluck('created_at')
-            ->countBy(fn($createdAt) => $createdAt->format('Y-m'))
+            ->countBy(fn ($createdAt) => $createdAt->format('Y-m'))
             ->sortKeys()
-            ->map(fn($total, $month) => (object)['month' => $month, 'total' => $total])
+            ->map(fn ($total, $month) => (object) ['month' => $month, 'total' => $total])
             ->values();
 
         $data['weeklyQuotations'] = $user->quotations()
@@ -452,16 +457,16 @@ class DashboardController extends Controller
 
         $data['companyQuotationCounts'] = $data['quotationsByCompany'];
         $data['quotationsByMonth'] = $data['monthlyQuotations']
-            ->mapWithKeys(fn($m) => [
-                \Carbon\Carbon::createFromFormat('Y-m', $m->month)->format('M Y') => $m->total,
+            ->mapWithKeys(fn ($m) => [
+                Carbon::createFromFormat('Y-m', $m->month)->format('M Y') => $m->total,
             ]);
 
-        $companyStats = $companyUserStats->filter(fn($c) => $c->user_quotations_count > 0);
+        $companyStats = $companyUserStats->filter(fn ($c) => $c->user_quotations_count > 0);
         $data['companyPremiumTotals'] = $companyStats
-            ->mapWithKeys(fn($c) => [$c->name => (float) ($c->user_premium_sum ?? 0)]);
+            ->mapWithKeys(fn ($c) => [$c->name => (float) ($c->user_premium_sum ?? 0)]);
         $totalUserQuotations = $data['totalQuotations'];
         $data['companyComparison'] = $companyStats
-            ->map(fn($c) => [
+            ->map(fn ($c) => [
                 'company' => $c->name,
                 'total_quotations' => $c->user_quotations_count,
                 'total_premium' => (float) ($c->user_premium_sum ?? 0),
@@ -487,7 +492,7 @@ class DashboardController extends Controller
         if ($lat && $lon) {
             $weather = $this->weatherService->getWeatherByCoords($lat, $lon);
 
-            if ($weather && !empty($weather['city'])) {
+            if ($weather && ! empty($weather['city'])) {
                 session(['weather_city' => $weather['city']]);
             }
         } else {
@@ -505,7 +510,7 @@ class DashboardController extends Controller
 
         // Only admins may see system-wide activity across all users — anyone
         // else is silently limited to their own, regardless of what they ask for.
-        if (!$isAdmin) {
+        if (! $isAdmin) {
             $scope = 'mine';
         }
 

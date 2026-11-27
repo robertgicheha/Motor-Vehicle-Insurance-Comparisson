@@ -4,12 +4,13 @@ namespace App\Imports;
 
 use App\Models\Rate;
 use Illuminate\Support\Facades\Validator;
-use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Reader\CSV\Reader as CsvReader;
+use OpenSpout\Reader\XLSX\Reader;
 
 class RatesImport
 {
     protected array $errors = [];
+
     protected int $imported = 0;
 
     public function import(string $filePath, int $companyId, string $type = 'xlsx'): array
@@ -26,7 +27,9 @@ class RatesImport
 
         foreach ($reader->getSheetIterator() as $sheet) {
             foreach ($sheet->getRowIterator() as $index => $row) {
-                if ($index === 1) continue;
+                if ($index === 1) {
+                    continue;
+                }
 
                 $cells = $row->toArray();
                 $data = [
@@ -58,7 +61,7 @@ class RatesImport
         $content = file_get_contents($filePath);
         $rows = json_decode($content, true);
 
-        if (!is_array($rows)) {
+        if (! is_array($rows)) {
             return ['imported' => 0, 'errors' => ['Invalid JSON format']];
         }
 
@@ -98,7 +101,8 @@ class RatesImport
         ]);
 
         if ($validator->fails()) {
-            $this->errors[] = "Row {$rowIndex}: " . implode(', ', $validator->errors()->all());
+            $this->errors[] = "Row {$rowIndex}: ".implode(', ', $validator->errors()->all());
+
             return;
         }
 
@@ -109,6 +113,7 @@ class RatesImport
     protected function parseNumber(string $value): ?float
     {
         $cleaned = preg_replace('/[^0-9.\-]/', '', $value);
+
         return $cleaned !== '' ? (float) $cleaned : null;
     }
 }

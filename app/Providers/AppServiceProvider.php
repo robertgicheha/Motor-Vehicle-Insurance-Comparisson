@@ -2,8 +2,6 @@
 
 namespace App\Providers;
 
-use App\Services\Nav\NavMailService;
-use App\Services\Nav\NavTransport;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -38,14 +36,7 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        Mail::extend('nav', function () {
-            return new NavTransport(app(NavMailService::class));
-        });
-
-        // Mailtrap Sending API — the app's active mailer for now (see .env
-        // MAIL_MAILER) while NAV's own codeunit functions aren't live yet.
-        // NAV and SMTP stay fully configured and ready to switch back to,
-        // just not the default.
+        // Mailtrap Sending API, selected with MAIL_MAILER=mailtrap.
         Mail::extend('mailtrap', function () {
             $apiToken = (string) config('services.mailtrap.api_token');
             $config = (new MailtrapConfig($apiToken))->setHost(AbstractApi::SENDMAIL_TRANSACTIONAL_HOST);
@@ -75,12 +66,12 @@ class AppServiceProvider extends ServiceProvider
         // a request-derived/dynamic column name. Never do that.
         Builder::macro('whereLikeCI', function (string $column, ?string $value) {
             /** @var Builder $this */
-            return $this->whereRaw("LOWER($column) LIKE ?", ['%' . mb_strtolower(trim((string) $value)) . '%']);
+            return $this->whereRaw("LOWER($column) LIKE ?", ['%'.mb_strtolower(trim((string) $value)).'%']);
         });
 
         Builder::macro('orWhereLikeCI', function (string $column, ?string $value) {
             /** @var Builder $this */
-            return $this->orWhereRaw("LOWER($column) LIKE ?", ['%' . mb_strtolower(trim((string) $value)) . '%']);
+            return $this->orWhereRaw("LOWER($column) LIKE ?", ['%'.mb_strtolower(trim((string) $value)).'%']);
         });
 
         Builder::macro('whereEqualsCI', function (string $column, ?string $value) {

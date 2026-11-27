@@ -138,7 +138,10 @@
                     <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Recent Email Activity</h2>
                     <p class="text-[10px] text-gray-400 mt-0.5">Last 10 emails sent to underwriters</p>
                 </div>
-                <a href="{{ route('admin.stickers.settings') }}" class="text-[10px] font-medium text-blue-600 hover:text-blue-800">View All Logs</a>
+                <div class="flex items-center gap-3">
+                    <x-export-toolbar dataset="sticker-email-logs" :params="['type' => 'outbound_to_underwriter']" />
+                    <a href="{{ route('admin.stickers.settings') }}" class="text-[10px] font-medium text-blue-600 hover:text-blue-800">View All Logs</a>
+                </div>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-xs">

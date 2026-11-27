@@ -30,13 +30,19 @@ class ClaimDocument extends Model
     }
 
     public const SCAN_STATUS_PENDING = 'pending';
+
     public const SCAN_STATUS_CLEAN = 'clean';
+
     public const SCAN_STATUS_INFECTED = 'infected';
+
     public const SCAN_STATUS_ERROR = 'error';
 
     public const AI_STATUS_PENDING = 'pending';
+
     public const AI_STATUS_VALID = 'valid';
+
     public const AI_STATUS_INVALID = 'invalid';
+
     public const AI_STATUS_NEEDS_REVIEW = 'needs_review';
 
     /**

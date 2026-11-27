@@ -3,15 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Quotation;
-use App\Models\Sticker;
 use App\Models\Company;
+use App\Models\Quotation;
 use App\Models\Rate;
+use App\Models\Sticker;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Writer;
 
 class ReportController extends Controller
 {
@@ -68,6 +69,7 @@ class ReportController extends Controller
 
         return $query;
     }
+
     /**
      * Build the full analytics payload (quantitative + qualitative + forecast)
      * shared by the JSON preview endpoints and the PDF exports.
@@ -108,6 +110,7 @@ class ReportController extends Controller
             ])
             ->map(function ($item, $name) use ($totalPremium) {
                 $item['share'] = $totalPremium > 0 ? round(($item['total_premium'] / $totalPremium) * 100, 2) : 0.0;
+
                 return $item;
             })
             ->sortByDesc('total_premium');
@@ -195,6 +198,7 @@ class ReportController extends Controller
             for ($i = 0; $i < $periods; $i++) {
                 $out[] = max(0.0, $slope * ($n + $i) + $intercept);
             }
+
             return $out;
         };
 
@@ -331,7 +335,7 @@ class ReportController extends Controller
         }
 
         $quotations = $query->get();
-        $filename = 'quotations_' . now()->format('Ymd_His') . '.csv';
+        $filename = 'quotations_'.now()->format('Ymd_His').'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv',
@@ -344,7 +348,7 @@ class ReportController extends Controller
                 'Quotation #', 'Username', 'Company', 'Registration', 'Car Make', 'Car Model',
                 'Car Year', 'Valuation (KES)', 'Premium (KES)', 'PVT (KES)',
                 'Total Premium (KES)', 'Excess OD (KES)', 'Excess Theft (KES)',
-                'Status', 'Date'
+                'Status', 'Date',
             ]);
 
             foreach ($quotations as $q) {
@@ -389,25 +393,25 @@ class ReportController extends Controller
 
         $quotations = $query->get();
 
-        $spreadsheet = new \OpenSpout\Writer\XLSX\Writer();
-        $filename = 'quotations_' . now()->format('Ymd_His') . '.xlsx';
-        $filePath = storage_path('app/' . $filename);
+        $spreadsheet = new Writer;
+        $filename = 'quotations_'.now()->format('Ymd_His').'.xlsx';
+        $filePath = storage_path('app/'.$filename);
 
-        $writer = new \OpenSpout\Writer\XLSX\Writer();
+        $writer = new Writer;
         $writer->openToFile($filePath);
 
         $sheet = $writer->getCurrentSheet();
         $sheet->setName('Quotations');
 
-        $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues([
+        $writer->addRow(Row::fromValues([
             'Quotation #', 'Username', 'Company', 'Registration', 'Car Make', 'Car Model',
             'Car Year', 'Valuation (KES)', 'Premium (KES)', 'PVT (KES)',
             'Total Premium (KES)', 'Excess OD (KES)', 'Excess Theft (KES)',
-            'Status', 'Date'
+            'Status', 'Date',
         ]));
 
         foreach ($quotations as $q) {
-            $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues([
+            $writer->addRow(Row::fromValues([
                 $q->quotation_number,
                 $q->user?->username,
                 $q->company->name,
@@ -446,7 +450,7 @@ class ReportController extends Controller
         }
 
         $stickers = $query->get();
-        $filename = 'certificates_' . now()->format('Ymd_His') . '.csv';
+        $filename = 'certificates_'.now()->format('Ymd_His').'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv',
@@ -459,7 +463,7 @@ class ReportController extends Controller
                 'Certificate #', 'Company',
                 'Car Make', 'Car Model', 'Car Year', 'Registration',
                 'Valuation (KES)', 'Premium (KES)', 'Rate (%)', 'Cover Type',
-                'Status', 'Downloads', 'Created Via', 'Date'
+                'Status', 'Downloads', 'Created Via', 'Date',
             ]);
 
             foreach ($stickers as $s) {
@@ -501,7 +505,7 @@ class ReportController extends Controller
             'unit' => 'Quotations',
         ])->setPaper('a4', 'landscape');
 
-        return $pdf->download('quotations-report-' . now()->format('Ymd_His') . '.pdf');
+        return $pdf->download('quotations-report-'.now()->format('Ymd_His').'.pdf');
     }
 
     public function exportStickersPdf(Request $request)
@@ -518,7 +522,7 @@ class ReportController extends Controller
             'unit' => 'Stickers',
         ])->setPaper('a4', 'landscape');
 
-        return $pdf->download('certificates-report-' . now()->format('Ymd_His') . '.pdf');
+        return $pdf->download('certificates-report-'.now()->format('Ymd_His').'.pdf');
     }
 
     /**
@@ -562,23 +566,23 @@ class ReportController extends Controller
     {
         $stickers = $this->stickerQuery($request)->get();
 
-        $writer = new \OpenSpout\Writer\XLSX\Writer();
-        $filename = 'certificates_' . now()->format('Ymd_His') . '.xlsx';
-        $filePath = storage_path('app/' . $filename);
+        $writer = new Writer;
+        $filename = 'certificates_'.now()->format('Ymd_His').'.xlsx';
+        $filePath = storage_path('app/'.$filename);
         $writer->openToFile($filePath);
 
         $sheet = $writer->getCurrentSheet();
         $sheet->setName('Certificates');
 
-        $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues([
+        $writer->addRow(Row::fromValues([
             'Certificate #', 'Company',
             'Car Make', 'Car Model', 'Car Year', 'Registration',
             'Valuation (KES)', 'Premium (KES)', 'Rate (%)', 'Cover Type',
-            'Status', 'Downloads', 'Created Via', 'Date'
+            'Status', 'Downloads', 'Created Via', 'Date',
         ]));
 
         foreach ($stickers as $s) {
-            $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues([
+            $writer->addRow(Row::fromValues([
                 $s->sticker_number,
                 $s->company->name,
                 $s->car_make,
@@ -727,6 +731,7 @@ class ReportController extends Controller
             ])
             ->map(function ($item) use ($totalPremium) {
                 $item['share'] = $totalPremium > 0 ? round(($item['total_premium'] / $totalPremium) * 100, 2) : 0.0;
+
                 return $item;
             })
             ->sortByDesc('total_premium');
@@ -848,6 +853,7 @@ class ReportController extends Controller
         ])->map(function ($item) use ($totalPremium) {
             $item['share'] = $totalPremium > 0 ? round(($item['total_premium'] / $totalPremium) * 100, 2) : 0.0;
             $item['average_premium'] = $item['count'] ? round($item['total_premium'] / $item['count'], 2) : 0.0;
+
             return $item;
         });
 
@@ -922,7 +928,7 @@ class ReportController extends Controller
             'analytics' => $data['analytics'],
             'request' => $request,
             'unit' => 'Users',
-        ])->setPaper('a4', 'landscape')->download('users-report-' . now()->format('Ymd_His') . '.pdf');
+        ])->setPaper('a4', 'landscape')->download('users-report-'.now()->format('Ymd_His').'.pdf');
     }
 
     public function previewUsersPdf(Request $request)
@@ -946,7 +952,7 @@ class ReportController extends Controller
             'analytics' => $data['analytics'],
             'request' => $request,
             'unit' => 'Underwriters',
-        ])->setPaper('a4', 'landscape')->download('underwriters-report-' . now()->format('Ymd_His') . '.pdf');
+        ])->setPaper('a4', 'landscape')->download('underwriters-report-'.now()->format('Ymd_His').'.pdf');
     }
 
     public function previewUnderwritersPdf(Request $request)
@@ -964,7 +970,7 @@ class ReportController extends Controller
     public function exportUsersCsv(Request $request)
     {
         $users = $this->buildUserReport($request)['users'];
-        $filename = 'users_' . now()->format('Ymd_His') . '.csv';
+        $filename = 'users_'.now()->format('Ymd_His').'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv',
@@ -998,7 +1004,7 @@ class ReportController extends Controller
     public function exportUnderwritersCsv(Request $request)
     {
         $underwriters = $this->buildUnderwriterReport($request)['underwriters'];
-        $filename = 'underwriters_' . now()->format('Ymd_His') . '.csv';
+        $filename = 'underwriters_'.now()->format('Ymd_His').'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv',
@@ -1032,18 +1038,18 @@ class ReportController extends Controller
     public function exportUsersExcel(Request $request)
     {
         $users = $this->buildUserReport($request)['users'];
-        $filePath = storage_path('app/users_' . now()->format('Ymd_His') . '.xlsx');
+        $filePath = storage_path('app/users_'.now()->format('Ymd_His').'.xlsx');
 
-        $writer = new \OpenSpout\Writer\XLSX\Writer();
+        $writer = new Writer;
         $writer->openToFile($filePath);
         $writer->getCurrentSheet()->setName('Users');
 
-        $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues([
+        $writer->addRow(Row::fromValues([
             'Username', 'Branch', 'Role', 'Status', 'Quotations', 'Certificates', 'Total Premium (KES)', 'Conversion (%)', 'Last Online',
         ]));
 
         foreach ($users as $u) {
-            $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues([
+            $writer->addRow(Row::fromValues([
                 $u['username'],
                 $u['branch'] ?? '',
                 $u['roles'],
@@ -1064,18 +1070,18 @@ class ReportController extends Controller
     public function exportUnderwritersExcel(Request $request)
     {
         $underwriters = $this->buildUnderwriterReport($request)['underwriters'];
-        $filePath = storage_path('app/underwriters_' . now()->format('Ymd_His') . '.xlsx');
+        $filePath = storage_path('app/underwriters_'.now()->format('Ymd_His').'.xlsx');
 
-        $writer = new \OpenSpout\Writer\XLSX\Writer();
+        $writer = new Writer;
         $writer->openToFile($filePath);
         $writer->getCurrentSheet()->setName('Underwriters');
 
-        $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues([
+        $writer->addRow(Row::fromValues([
             'Underwriter', 'Status', 'Rates Configured', 'Categories', 'Min SI PSV (KES)', 'Min SI Private (KES)', 'Quotations', 'Certificates', 'Total Premium (KES)',
         ]));
 
         foreach ($underwriters as $u) {
-            $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues([
+            $writer->addRow(Row::fromValues([
                 $u['name'],
                 $u['is_active'] ? 'Active' : 'Inactive',
                 $u['rates_count'],

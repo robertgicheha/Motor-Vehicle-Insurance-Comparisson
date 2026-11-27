@@ -35,7 +35,7 @@ return new class extends Migration
                 ->whereIn('item_name', ['Training Levy Rate', 'Policy Holder Fund Rate'])
                 ->exists();
 
-            if (!$alreadySplit) {
+            if (! $alreadySplit) {
                 DB::table('rates')->insert([
                     [
                         'company_id' => $rate->company_id,

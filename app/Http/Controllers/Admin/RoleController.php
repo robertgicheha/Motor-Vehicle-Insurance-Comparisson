@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
@@ -19,7 +19,7 @@ class RoleController extends Controller
     protected function assertCanManage(Role $role): void
     {
         $actor = auth()->user();
-        $isAdminOnly = $actor->hasRole('admin') && !$actor->hasRole('super-admin');
+        $isAdminOnly = $actor->hasRole('admin') && ! $actor->hasRole('super-admin');
         if ($isAdminOnly && $role->name !== 'user' && (int) $role->created_by !== $actor->id) {
             abort(403);
         }
@@ -49,25 +49,27 @@ class RoleController extends Controller
         $isSuperAdmin = $actor->hasRole('super-admin');
 
         $query = Role::with('permissions');
-        if (!$isSuperAdmin) {
+        if (! $isSuperAdmin) {
             $query->where(function ($q) use ($actor) {
                 $q->where('name', 'user')->orWhere('created_by', $actor->id);
             });
         }
 
         $roles = $query->get();
+
         return view('admin.roles.index', compact('roles'));
     }
 
     public function create()
     {
         $actor = auth()->user();
-        $isAdminOnly = $actor->hasRole('admin') && !$actor->hasRole('super-admin');
+        $isAdminOnly = $actor->hasRole('admin') && ! $actor->hasRole('super-admin');
 
         $permissionSet = $isAdminOnly ? $this->assignablePermissionsForAdmin() : Permission::all();
         $permissions = $permissionSet->groupBy(function ($p) {
             return explode(' ', $p->name)[1] ?? 'general';
         });
+
         return view('admin.roles.create', compact('permissions'));
     }
 
@@ -84,7 +86,7 @@ class RoleController extends Controller
         }
 
         $actor = auth()->user();
-        $isAdminOnly = $actor->hasRole('admin') && !$actor->hasRole('super-admin');
+        $isAdminOnly = $actor->hasRole('admin') && ! $actor->hasRole('super-admin');
         if ($isAdminOnly && in_array(strtolower($request->name), ['admin', 'super-admin', 'super admin'])) {
             return back()->with('error', 'You cannot create a role named Admin or Super Admin.')->withInput();
         }
@@ -114,13 +116,14 @@ class RoleController extends Controller
         $this->assertCanManage($role);
 
         $actor = auth()->user();
-        $isAdminOnly = $actor->hasRole('admin') && !$actor->hasRole('super-admin');
+        $isAdminOnly = $actor->hasRole('admin') && ! $actor->hasRole('super-admin');
 
         $permissionSet = $isAdminOnly ? $this->assignablePermissionsForAdmin() : Permission::all();
         $permissions = $permissionSet->groupBy(function ($p) {
             return explode(' ', $p->name)[1] ?? 'general';
         });
         $role->load('permissions');
+
         return view('admin.roles.edit', compact('role', 'permissions'));
     }
 
@@ -132,7 +135,7 @@ class RoleController extends Controller
         $this->assertCanManage($role);
 
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|unique:roles,name,' . $role->id,
+            'name' => 'required|string|unique:roles,name,'.$role->id,
             'permissions' => 'required|array',
             'permissions.*' => 'exists:permissions,id',
         ]);
@@ -142,7 +145,7 @@ class RoleController extends Controller
         }
 
         $actor = auth()->user();
-        $isAdminOnly = $actor->hasRole('admin') && !$actor->hasRole('super-admin');
+        $isAdminOnly = $actor->hasRole('admin') && ! $actor->hasRole('super-admin');
         if ($isAdminOnly) {
             $allowedIds = $this->assignablePermissionsForAdmin()->pluck('id');
             $requestedIds = collect($request->permissions)->map(fn ($id) => (int) $id);

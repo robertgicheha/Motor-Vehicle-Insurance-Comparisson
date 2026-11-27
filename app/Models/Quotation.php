@@ -14,7 +14,7 @@ class Quotation extends Model
         'company_id', 'quotation_number', 'car_make', 'car_model',
         'car_year', 'car_registration', 'chassis_number', 'engine_number', 'body_type', 'color',
         'car_valuation', 'vehicle_type', 'num_passengers', 'premium', 'pvt_premium',
-        'total_premium', 'excess_own_damage', 'excess_theft', 'status', 'breakdown'
+        'total_premium', 'excess_own_damage', 'excess_theft', 'status', 'breakdown',
     ];
 
     protected function casts(): array
@@ -61,7 +61,7 @@ class Quotation extends Model
         $registration = $this->car_registration;
 
         if ($description !== '' && $registration) {
-            return $description . ' (' . $registration . ')';
+            return $description.' ('.$registration.')';
         }
 
         return $description !== '' ? $description : ($registration ?: 'Vehicle');
@@ -106,7 +106,8 @@ class Quotation extends Model
         $seq = static::where('company_id', $company?->id)
             ->whereDate('created_at', today())
             ->count() + 1;
-        $unique = chr(rand(65, 90)) . chr(rand(65, 90)) . chr(rand(65, 90)) . chr(rand(65, 90)) . str_pad($seq, 3, '0', STR_PAD_LEFT);
-        return $prefix . '-' . $year . '/' . $day . '/' . $month . '-' . $unique;
+        $unique = chr(rand(65, 90)).chr(rand(65, 90)).chr(rand(65, 90)).chr(rand(65, 90)).str_pad($seq, 3, '0', STR_PAD_LEFT);
+
+        return $prefix.'-'.$year.'/'.$day.'/'.$month.'-'.$unique;
     }
 }

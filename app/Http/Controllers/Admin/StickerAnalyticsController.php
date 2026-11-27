@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\Sticker;
 use App\Models\StickerEmailLog;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class StickerAnalyticsController extends Controller
 {
@@ -21,6 +21,7 @@ class StickerAnalyticsController extends Controller
 
         $byCompany = $stickers->groupBy('company.name')->map(function ($items, $name) use ($total) {
             $count = $items->count();
+
             return [
                 'name' => $name,
                 'count' => $count,
@@ -38,7 +39,7 @@ class StickerAnalyticsController extends Controller
         })->map(function ($items, $month) {
             return [
                 'month' => $month,
-                'label' => \Carbon\Carbon::parse($month . '-01')->format('M Y'),
+                'label' => Carbon::parse($month.'-01')->format('M Y'),
                 'count' => $items->count(),
                 'premium' => $items->sum('premium'),
             ];

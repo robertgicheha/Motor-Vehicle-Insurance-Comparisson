@@ -21,7 +21,7 @@ class QuotationCreatedAdminMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'A Quotation ' . $this->quotation->quotation_number . ' has been created successfully',
+            subject: 'A Quotation '.$this->quotation->quotation_number.' has been created successfully',
         );
     }
 
@@ -42,8 +42,8 @@ class QuotationCreatedAdminMail extends Mailable
 
         return [
             Attachment::fromData(
-                fn() => $pdf->output(),
-                'quotation-' . str_replace(['/', '\\'], '-', $this->quotation->quotation_number) . '.pdf'
+                fn () => $pdf->output(),
+                'quotation-'.str_replace(['/', '\\'], '-', $this->quotation->quotation_number).'.pdf'
             )->withMime('application/pdf'),
         ];
     }

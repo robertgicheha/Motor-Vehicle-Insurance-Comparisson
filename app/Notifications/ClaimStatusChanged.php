@@ -11,7 +11,9 @@ class ClaimStatusChanged extends Notification
     use Queueable;
 
     public Claim $claim;
+
     public string $oldStatus;
+
     public string $newStatus;
 
     public function __construct(Claim $claim, string $oldStatus, string $newStatus)

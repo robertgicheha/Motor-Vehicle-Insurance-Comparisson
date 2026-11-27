@@ -168,12 +168,14 @@ class VehicleData
     {
         $names = array_keys(static::$data);
         sort($names);
+
         return $names;
     }
 
     public static function models(string $make): array
     {
         $make = ucwords(strtolower(trim($make)));
+
         return static::$data[$make] ?? [];
     }
 

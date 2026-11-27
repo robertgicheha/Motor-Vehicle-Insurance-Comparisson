@@ -14,6 +14,7 @@ class CompareAllController extends Controller
     public function index()
     {
         $logo = Setting::getValue('compare_all_logo');
+
         return view('admin.compare-all.index', compact('logo'));
     }
 
@@ -30,11 +31,12 @@ class CompareAllController extends Controller
         if ($request->filled('logo')) {
             $path = $request->logo;
             $oldLogo = Setting::getValue('compare_all_logo');
-            if ($oldLogo && !str_starts_with($oldLogo, 'images/')) {
+            if ($oldLogo && ! str_starts_with($oldLogo, 'images/')) {
                 Storage::disk('public')->delete($oldLogo);
             }
             Setting::setValue('compare_all_logo', $path, 'appearance');
             AuditService::activity('compare_all_logo_updated', 'Compare All card logo updated');
+
             return back()->with('success', 'Compare All card logo updated.');
         }
 
@@ -44,11 +46,12 @@ class CompareAllController extends Controller
     public function destroy()
     {
         $oldLogo = Setting::getValue('compare_all_logo');
-        if ($oldLogo && !str_starts_with($oldLogo, 'images/')) {
+        if ($oldLogo && ! str_starts_with($oldLogo, 'images/')) {
             Storage::disk('public')->delete($oldLogo);
         }
         Setting::setValue('compare_all_logo', '', 'appearance');
         AuditService::activity('compare_all_logo_removed', 'Compare All card logo removed');
+
         return back()->with('success', 'Compare All card logo removed.');
     }
 }

@@ -2,19 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ClaimLoggedMail;
 use App\Models\Claim;
 use App\Models\ClaimDocument;
+use App\Models\ClaimEmailLog;
 use App\Models\Company;
+use App\Models\EmailSetting;
 use App\Models\Quotation;
 use App\Models\User;
 use App\Notifications\ClaimStatusChanged;
+use App\Services\AuditService;
 use App\Services\EsetScanService;
+use App\Services\FileSecurityService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class ClaimsController extends Controller
 {
@@ -24,7 +29,7 @@ class ClaimsController extends Controller
         $isAdmin = $user->hasRole('super-admin') || $user->hasRole('admin');
 
         $query = Claim::with(['user', 'onBehalfOfUser'])
-            ->when(!$isAdmin, fn($q) => $q->where('user_id', $user->id))
+            ->when(! $isAdmin, fn ($q) => $q->where('user_id', $user->id))
             ->latest();
 
         if ($request->filled('status')) {
@@ -47,9 +52,9 @@ class ClaimsController extends Controller
         $claims = Claim::with(['user', 'onBehalfOfUser'])
             ->where(function ($q) use ($user) {
                 $q->where('user_id', $user->id)
-                  ->orWhere('on_behalf_of_user_id', $user->id);
+                    ->orWhere('on_behalf_of_user_id', $user->id);
             })
-            ->when($request->filled('status'), fn($q) => $q->where('status', $request->status))
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->latest()
             ->paginate(20);
 
@@ -84,12 +89,12 @@ class ClaimsController extends Controller
         // carries it back) so attachments uploaded before the failed submit
         // stay linked to this attempt instead of being orphaned under a
         // token the page will never reference again.
-        $uploadToken = old('upload_token') ?: (string) \Illuminate\Support\Str::uuid();
+        $uploadToken = old('upload_token') ?: (string) Str::uuid();
 
         $stagedDocuments = ClaimDocument::where('upload_token', $uploadToken)
             ->whereNull('claim_id')
             ->get()
-            ->map(fn($d) => [
+            ->map(fn ($d) => [
                 'id' => $d->id,
                 'document_type' => $d->document_type,
                 'filename' => $d->filename,
@@ -114,7 +119,7 @@ class ClaimsController extends Controller
             'incident_date' => 'required|date',
             'incident_description' => 'required|string|max:2000',
             'police_notified' => 'nullable|boolean',
-            'claim_type' => 'required|in:' . implode(',', array_keys(Claim::claimTypes())),
+            'claim_type' => 'required|in:'.implode(',', array_keys(Claim::claimTypes())),
             'claim_type_other' => 'required_if:claim_type,others|nullable|string|max:1000',
             'upload_token' => 'nullable|string|max:100',
         ]);
@@ -136,7 +141,7 @@ class ClaimsController extends Controller
         $registration = strtoupper(trim($request->registration_number));
         $quotation = Quotation::with('user')
             ->whereRaw('UPPER(car_registration) = ?', [$registration])
-            ->when(!$isAdmin, fn($q) => $q->where('user_id', $user->id))
+            ->when(! $isAdmin, fn ($q) => $q->where('user_id', $user->id))
             ->latest()
             ->first();
 
@@ -216,27 +221,27 @@ class ClaimsController extends Controller
 
                 $attachmentPaths = $claim->documents()
                     ->get()
-                    ->map(fn($d) => storage_path('app/public/' . $d->path))
-                    ->filter(fn($p) => file_exists($p))
+                    ->map(fn ($d) => storage_path('app/public/'.$d->path))
+                    ->filter(fn ($p) => file_exists($p))
                     ->values()
                     ->all();
 
-                $mailable = (new \App\Mail\ClaimLoggedMail($claimEmailData, $attachmentPaths))
+                $mailable = (new ClaimLoggedMail($claimEmailData, $attachmentPaths))
                     ->from($fromAddress, $this->claimEmailFromName());
 
                 Mail::to($toAddress)->cc($ccAddress)->send($mailable);
-                \App\Services\AuditService::activity('claim_emailed', "Claim {$claim->claim_number} emailed to underwriter {$toAddress}");
+                AuditService::activity('claim_emailed', "Claim {$claim->claim_number} emailed to underwriter {$toAddress}");
             } catch (\Exception $e) {
                 $emailStatus = 'failed';
                 $emailError = $e->getMessage();
-                \Log::error("Failed to send claim email to underwriter: " . $e->getMessage());
-                \App\Services\AuditService::activity('claim_email_failed', "Failed to email claim {$claim->claim_number} to {$toAddress}: {$e->getMessage()}", 'error');
+                \Log::error('Failed to send claim email to underwriter: '.$e->getMessage());
+                AuditService::activity('claim_email_failed', "Failed to email claim {$claim->claim_number} to {$toAddress}: {$e->getMessage()}", 'error');
             }
 
-            \App\Models\ClaimEmailLog::create([
+            ClaimEmailLog::create([
                 'claim_id' => $claim->id,
                 'type' => 'outbound_to_underwriter',
-                'subject' => 'New Claim Logged - ' . $claim->claim_number,
+                'subject' => 'New Claim Logged - '.$claim->claim_number,
                 'status' => $emailStatus,
                 'error_message' => $emailError,
                 'triggered_by' => $user->id,
@@ -264,11 +269,11 @@ class ClaimsController extends Controller
 
         $quotation = Quotation::with(['user', 'company'])
             ->whereRaw('UPPER(car_registration) = ?', [$registration])
-            ->when(!$isAdmin, fn($q) => $q->where('user_id', $user->id))
+            ->when(! $isAdmin, fn ($q) => $q->where('user_id', $user->id))
             ->latest()
             ->first();
 
-        if (!$quotation) {
+        if (! $quotation) {
             return response()->json(['found' => false]);
         }
 
@@ -306,8 +311,8 @@ class ClaimsController extends Controller
         // driver-detection mismatch that caused the strftime-on-MySQL
         // production incident this replaces the same class of bug for.
         $query = Quotation::select('id', 'car_registration', 'car_make', 'car_model', 'car_year', 'vehicle_type', 'created_at')
-            ->when(!$isAdmin, fn($qq) => $qq->where('user_id', $user->id))
-            ->whereRaw('UPPER(car_registration) LIKE ?', ['%' . $q . '%']);
+            ->when(! $isAdmin, fn ($qq) => $qq->where('user_id', $user->id))
+            ->whereRaw('UPPER(car_registration) LIKE ?', ['%'.$q.'%']);
 
         // GROUP BY car_registration while selecting id/make/model/etc would
         // fail under MySQL's only_full_group_by (the same class of bug fixed
@@ -318,7 +323,7 @@ class ClaimsController extends Controller
             ->get()
             ->unique('car_registration')
             ->take(10)
-            ->map(fn($row) => [
+            ->map(fn ($row) => [
                 'registration' => $row->car_registration,
                 'make' => $row->car_make,
                 'model' => $row->car_model,
@@ -350,20 +355,22 @@ class ClaimsController extends Controller
 
         // Same intake check used for KYC sticker documents — rejects a
         // disguised/executable file before it's ever written to disk.
-        $securityResult = (new \App\Services\FileSecurityService())->validate($file, $request->document_type);
-        if (!$securityResult['valid']) {
-            \App\Services\AuditService::activity('claim_document_rejected', "Claim document upload rejected at intake: " . implode('; ', $securityResult['errors']), 'warning');
+        $securityResult = (new FileSecurityService)->validate($file, $request->document_type);
+        if (! $securityResult['valid']) {
+            AuditService::activity('claim_document_rejected', 'Claim document upload rejected at intake: '.implode('; ', $securityResult['errors']), 'warning');
+
             return response()->json([
-                'error' => 'This file could not be accepted: ' . implode(' ', $securityResult['errors']),
+                'error' => 'This file could not be accepted: '.implode(' ', $securityResult['errors']),
             ], 422);
         }
 
         // ESET Server Security (odscan) scans the file while it's still in
         // transit (PHP's temp path). An infected file is rejected here and
         // never stored or attached to the underwriter email.
-        $scan = (new EsetScanService())->scan($file->getRealPath());
+        $scan = (new EsetScanService)->scan($file->getRealPath());
         if ($scan['status'] === EsetScanService::STATUS_INFECTED) {
-            \App\Services\AuditService::activity('claim_document_rejected', "Claim document rejected by ESET: {$scan['result']}", 'warning');
+            AuditService::activity('claim_document_rejected', "Claim document rejected by ESET: {$scan['result']}", 'warning');
+
             return response()->json([
                 'error' => 'Security threat detected! The uploaded file is unsafe. Please upload a clean file.',
             ], 422);
@@ -371,7 +378,7 @@ class ClaimsController extends Controller
         $scanStatus = 'clean';
         $scanResult = $scan['result'];
 
-        $filename = time() . '_' . uniqid() . '_' . preg_replace('/[^A-Za-z0-9_\-\.]/', '', $file->getClientOriginalName());
+        $filename = time().'_'.uniqid().'_'.preg_replace('/[^A-Za-z0-9_\-\.]/', '', $file->getClientOriginalName());
         $path = $file->storeAs('claim-documents', $filename, 'public');
 
         $existingDoc = $request->document_type === 'police_abstract'
@@ -443,7 +450,7 @@ class ClaimsController extends Controller
         $user = auth()->user();
         $isAdmin = $user->hasRole('super-admin') || $user->hasRole('admin');
 
-        if (!$isAdmin && $claim->user_id !== $user->id && $claim->on_behalf_of_user_id !== $user->id) {
+        if (! $isAdmin && $claim->user_id !== $user->id && $claim->on_behalf_of_user_id !== $user->id) {
             abort(403);
         }
 
@@ -457,12 +464,12 @@ class ClaimsController extends Controller
         $user = auth()->user();
         $isAdmin = $user->hasRole('super-admin') || $user->hasRole('admin');
 
-        if (!$isAdmin) {
+        if (! $isAdmin) {
             abort(403);
         }
 
         $request->validate([
-            'status' => 'required|string|in:' . implode(',', array_keys(Claim::statuses())),
+            'status' => 'required|string|in:'.implode(',', array_keys(Claim::statuses())),
             'admin_notes' => 'nullable|string|max:2000',
             'settlement_amount' => 'nullable|numeric|min:0',
             'settlement_notes' => 'nullable|string|max:2000',
@@ -472,7 +479,7 @@ class ClaimsController extends Controller
         $newStatus = $request->status;
 
         if ($oldStatus === $newStatus) {
-            return back()->with('info', 'Claim status is already ' . Claim::statuses()[$newStatus] . '.');
+            return back()->with('info', 'Claim status is already '.Claim::statuses()[$newStatus].'.');
         }
 
         $updateData = [
@@ -494,7 +501,7 @@ class ClaimsController extends Controller
             $admin->notify(new ClaimStatusChanged($claim, $oldStatus, $newStatus));
         }
 
-        return back()->with('success', 'Claim status updated to ' . Claim::statuses()[$newStatus] . '.');
+        return back()->with('success', 'Claim status updated to '.Claim::statuses()[$newStatus].'.');
     }
 
     public function updateDocumentsConfirmed(Request $request, Claim $claim)
@@ -560,13 +567,13 @@ class ClaimsController extends Controller
      */
     protected function claimEmailFromAddress(): string
     {
-        return \App\Models\EmailSetting::where('key', 'sticker_email_from_address')->value('value')
+        return EmailSetting::where('key', 'sticker_email_from_address')->value('value')
             ?: config('mail.from.address');
     }
 
     protected function claimEmailFromName(): string
     {
-        return \App\Models\EmailSetting::where('key', 'sticker_email_from_name')->value('value')
+        return EmailSetting::where('key', 'sticker_email_from_name')->value('value')
             ?: config('mail.from.name');
     }
 
@@ -577,7 +584,7 @@ class ClaimsController extends Controller
     protected function claimEmailCc(?Company $company): ?string
     {
         return $company?->cc_claims_email
-            ?: \App\Models\EmailSetting::where('key', 'sticker_email_cc')->value('value')
+            ?: EmailSetting::where('key', 'sticker_email_cc')->value('value')
             ?: config('mail.from.address');
     }
 }

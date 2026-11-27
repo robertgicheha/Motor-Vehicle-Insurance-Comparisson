@@ -11,6 +11,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Response;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Writer;
 
 class ClaimReportController extends Controller
 {
@@ -65,7 +67,7 @@ class ClaimReportController extends Controller
 
     private function companyNameFor(?int $companyId): string
     {
-        if (!$companyId) {
+        if (! $companyId) {
             return 'N/A';
         }
 
@@ -83,20 +85,20 @@ class ClaimReportController extends Controller
             'police_notified_count' => $claims->where('police_notified', true)->count(),
         ];
 
-        $byCompany = $claims->groupBy(fn($c) => $this->companyNameFor($c->vehicle_details['insurance_company_id'] ?? null))
-            ->map(fn($items) => ['count' => $items->count(), 'total_settlement' => $items->sum('settlement_amount')]);
+        $byCompany = $claims->groupBy(fn ($c) => $this->companyNameFor($c->vehicle_details['insurance_company_id'] ?? null))
+            ->map(fn ($items) => ['count' => $items->count(), 'total_settlement' => $items->sum('settlement_amount')]);
 
-        $byDay = $claims->groupBy(fn($c) => $c->created_at->format('Y-m-d'))
-            ->map(fn($items) => ['count' => $items->count()]);
+        $byDay = $claims->groupBy(fn ($c) => $c->created_at->format('Y-m-d'))
+            ->map(fn ($items) => ['count' => $items->count()]);
 
         $byStatus = $claims->groupBy('status')
-            ->map(fn($items) => ['count' => $items->count()]);
+            ->map(fn ($items) => ['count' => $items->count()]);
 
-        $byClaimType = $claims->groupBy(fn($c) => Claim::claimTypes()[$c->claim_type] ?? ($c->claim_type ?: 'Not specified'))
-            ->map(fn($items) => ['count' => $items->count()]);
+        $byClaimType = $claims->groupBy(fn ($c) => Claim::claimTypes()[$c->claim_type] ?? ($c->claim_type ?: 'Not specified'))
+            ->map(fn ($items) => ['count' => $items->count()]);
 
-        $byUser = $claims->groupBy(fn($c) => $c->onBehalfOfUser?->username ?? $c->user?->username ?? 'Unknown')
-            ->map(fn($items) => ['count' => $items->count()]);
+        $byUser = $claims->groupBy(fn ($c) => $c->onBehalfOfUser?->username ?? $c->user?->username ?? 'Unknown')
+            ->map(fn ($items) => ['count' => $items->count()]);
 
         return compact('claims', 'summary', 'byCompany', 'byDay', 'byStatus', 'byClaimType', 'byUser');
     }
@@ -129,7 +131,7 @@ class ClaimReportController extends Controller
     public function exportCsv(Request $request)
     {
         $claims = $this->claimQuery($request)->latest()->get();
-        $filename = 'claims_' . now()->format('Ymd_His') . '.csv';
+        $filename = 'claims_'.now()->format('Ymd_His').'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv',
@@ -170,23 +172,23 @@ class ClaimReportController extends Controller
     {
         $claims = $this->claimQuery($request)->latest()->get();
 
-        $filename = 'claims_' . now()->format('Ymd_His') . '.xlsx';
-        $filePath = storage_path('app/' . $filename);
+        $filename = 'claims_'.now()->format('Ymd_His').'.xlsx';
+        $filePath = storage_path('app/'.$filename);
 
-        $writer = new \OpenSpout\Writer\XLSX\Writer();
+        $writer = new Writer;
         $writer->openToFile($filePath);
 
         $sheet = $writer->getCurrentSheet();
         $sheet->setName('Claims');
 
-        $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues([
+        $writer->addRow(Row::fromValues([
             'Claim #', 'Filed By', 'Vehicle', 'Registration', 'Underwriter',
             'Claim Type', 'Incident Date', 'Police Notified', 'Status',
             'Settlement (KES)', 'Date Logged',
         ]));
 
         foreach ($claims as $c) {
-            $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues([
+            $writer->addRow(Row::fromValues([
                 $c->claim_number,
                 $c->user?->username ?? 'N/A',
                 $c->vehicle_description,
@@ -222,7 +224,7 @@ class ClaimReportController extends Controller
     public function exportPdf(Request $request)
     {
         return $this->buildReportPdf($request)
-            ->download('claims-report-' . now()->format('Ymd_His') . '.pdf');
+            ->download('claims-report-'.now()->format('Ymd_His').'.pdf');
     }
 
     /**
@@ -252,7 +254,7 @@ class ClaimReportController extends Controller
             return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
         }
 
-        return response()->json(['success' => true, 'message' => 'Report emailed to ' . $request->email . '.']);
+        return response()->json(['success' => true, 'message' => 'Report emailed to '.$request->email.'.']);
     }
 
     /**
@@ -273,7 +275,7 @@ class ClaimReportController extends Controller
             $subRequest = Request::create('', 'GET', $filterSet);
             $result = $this->buildResult($subRequest);
             $results[] = [
-                'label' => $filterSet['label'] ?? ('Set ' . ($i + 1)),
+                'label' => $filterSet['label'] ?? ('Set '.($i + 1)),
                 'summary' => $result['summary'],
                 'by_company' => $result['byCompany'],
                 'by_status' => $result['byStatus'],
@@ -294,9 +296,9 @@ class ClaimReportController extends Controller
         foreach ($request->filters as $i => $filterSet) {
             $subRequest = Request::create('', 'GET', $filterSet);
             $result = $this->buildResult($subRequest);
-            $company = !empty($filterSet['company_id']) ? Company::find($filterSet['company_id']) : null;
+            $company = ! empty($filterSet['company_id']) ? Company::find($filterSet['company_id']) : null;
             $sections[] = array_merge($result, [
-                'label' => $filterSet['label'] ?? ('Set ' . ($i + 1)),
+                'label' => $filterSet['label'] ?? ('Set '.($i + 1)),
                 'company' => $company,
             ]);
         }
@@ -304,6 +306,6 @@ class ClaimReportController extends Controller
         $pdf = Pdf::loadView('pdf.claims-report-compare', ['sections' => $sections])
             ->setPaper('a4', 'landscape');
 
-        return $pdf->download('claims-report-comparison-' . now()->format('Ymd_His') . '.pdf');
+        return $pdf->download('claims-report-comparison-'.now()->format('Ymd_His').'.pdf');
     }
 }

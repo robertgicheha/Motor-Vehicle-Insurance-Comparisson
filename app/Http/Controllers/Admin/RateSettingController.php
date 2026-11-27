@@ -20,14 +20,15 @@ class RateSettingController extends Controller
         $companyRateSummary = $companies->mapWithKeys(function ($c) {
             $private = $c->rates->where('vehicle_type', 'private');
             $psv = $c->rates->where('vehicle_type', 'psv');
+
             return [$c->id => [
                 'private' => [
                     'count' => $private->count(),
-                    'categories' => $private->groupBy('category')->map(fn($r) => $r->count()),
+                    'categories' => $private->groupBy('category')->map(fn ($r) => $r->count()),
                 ],
                 'psv' => [
                     'count' => $psv->count(),
-                    'categories' => $psv->groupBy('category')->map(fn($r) => $r->count()),
+                    'categories' => $psv->groupBy('category')->map(fn ($r) => $r->count()),
                 ],
             ]];
         });

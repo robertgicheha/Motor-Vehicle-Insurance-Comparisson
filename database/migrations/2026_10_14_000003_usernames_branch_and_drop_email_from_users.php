@@ -45,8 +45,9 @@ return new class extends Migration
 
             try {
                 decrypt($value, false);
+
                 continue; // already encrypted by a partial prior run
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // plaintext — encrypt below
             }
 
@@ -97,7 +98,7 @@ return new class extends Migration
             if (in_array('email', $drop, true)) {
                 try {
                     $table->dropUnique(['email']);
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     // Index name may differ across drivers; fall through.
                 }
             }

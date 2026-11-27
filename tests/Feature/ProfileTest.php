@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -14,49 +15,31 @@ class ProfileTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->get('/profile');
-
-        $response->assertOk();
+        $this->actingAs($user)->get('/profile')->assertOk();
     }
 
-    public function test_profile_information_can_be_updated(): void
+    public function test_profile_update_marks_profile_completed(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['profile_completed' => false]);
 
-        $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
-                'first_name' => 'Test',
-                'last_name' => 'User',
-                'mobile' => '0712345678',
-                'gender' => 'male',
-            ]);
-
-        $response
+        $this->actingAs($user)
+            ->from('/profile')
+            ->patch('/profile', [])
             ->assertSessionHasNoErrors()
             ->assertRedirect('/profile');
 
-        $user->refresh();
-
-        $this->assertSame('Test User', $user->name);
-        $this->assertSame('0712345678', $user->mobile);
+        $this->assertTrue($user->fresh()->profile_completed);
     }
 
-    public function test_profile_information_requires_names_and_mobile(): void
+    public function test_profile_update_rejects_non_image_avatar(): void
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
+        $this->actingAs($user)
             ->from('/profile')
             ->patch('/profile', [
-                'first_name' => '',
-                'last_name' => '',
-                'mobile' => '',
-            ]);
-
-        $response->assertSessionHasErrors(['first_name', 'last_name', 'mobile']);
+                'avatar' => UploadedFile::fake()->create('evil.pdf', 10, 'application/pdf'),
+            ])
+            ->assertSessionHasErrors(['avatar']);
     }
 }

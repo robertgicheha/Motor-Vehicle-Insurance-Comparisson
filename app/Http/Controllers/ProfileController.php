@@ -13,6 +13,7 @@ class ProfileController extends Controller
     public function edit()
     {
         $user = auth()->user();
+
         return view('profile.edit', compact('user'));
     }
 
@@ -36,9 +37,9 @@ class ProfileController extends Controller
 
         if ($request->hasFile('avatar')) {
             $file = $request->file('avatar');
-            $filename = 'avatar_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $filename = 'avatar_'.$user->id.'_'.time().'.'.$file->getClientOriginalExtension();
             $file->move(public_path('images/avatars'), $filename);
-            $data['avatar'] = 'images/avatars/' . $filename;
+            $data['avatar'] = 'images/avatars/'.$filename;
         }
 
         $user->update($data);

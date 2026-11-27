@@ -112,7 +112,7 @@ class EmailConfigController extends Controller
 
         $envPath = base_path('.env');
 
-        if (!is_writable($envPath)) {
+        if (! is_writable($envPath)) {
             return back()->with('error', 'The .env file is not writable on this server. Update the credentials manually.');
         }
 
@@ -129,14 +129,14 @@ class EmailConfigController extends Controller
             $this->setEnvValue('LOLC_MAIL_FROM_ADDRESS', $values['lolc_from_address'] ?? '');
             $this->setEnvValue('LOLC_MAIL_FROM_NAME', $values['lolc_from_name'] ?? '');
         } catch (\Throwable $e) {
-            Log::error('Mail settings could not be written to .env: ' . $e->getMessage());
+            Log::error('Mail settings could not be written to .env: '.$e->getMessage());
 
             return back()->with('error', 'Could not write to the .env file. Please check file permissions.');
         }
 
         Artisan::call('config:clear');
 
-        AuditService::activity('mail_settings_updated', 'Mail provider (Custom SMTP/LOLC) updated in .env by ' . auth()->user()->username);
+        AuditService::activity('mail_settings_updated', 'Mail provider (Custom SMTP/LOLC) updated in .env by '.auth()->user()->username);
 
         return back()->with('success', 'LOLC SMTP settings saved to .env and configuration cache cleared.');
     }
@@ -145,13 +145,13 @@ class EmailConfigController extends Controller
     {
         $envPath = base_path('.env');
 
-        if (!file_exists($envPath)) {
+        if (! file_exists($envPath)) {
             return back()->with('error', 'No .env file found to encrypt.');
         }
 
         $key = config('app.key');
 
-        if (!$key) {
+        if (! $key) {
             return back()->with('error', 'APP_KEY is not set, so the environment cannot be encrypted.');
         }
 
@@ -162,16 +162,16 @@ class EmailConfigController extends Controller
             // impossible to decrypt later.
             Artisan::call('env:encrypt', ['--key' => $key, '--force' => true]);
         } catch (\Throwable $e) {
-            Log::error('env:encrypt failed: ' . $e->getMessage());
+            Log::error('env:encrypt failed: '.$e->getMessage());
 
-            return back()->with('error', 'Failed to encrypt the environment file: ' . $e->getMessage());
+            return back()->with('error', 'Failed to encrypt the environment file: '.$e->getMessage());
         }
 
-        if (!file_exists(base_path('.env.encrypted'))) {
+        if (! file_exists(base_path('.env.encrypted'))) {
             return back()->with('error', 'Encryption did not produce a .env.encrypted file. Check that APP_KEY is set.');
         }
 
-        AuditService::activity('env_encrypted', 'Environment file encrypted by ' . auth()->user()->username);
+        AuditService::activity('env_encrypted', 'Environment file encrypted by '.auth()->user()->username);
 
         return back()->with('success', 'Environment file encrypted to .env.encrypted. Keep that file safe and out of version control.');
     }
@@ -193,20 +193,20 @@ class EmailConfigController extends Controller
         $value = (string) $value;
 
         if ($value === '') {
-            $line = $key . '=';
+            $line = $key.'=';
         } elseif (preg_match('/[\s#"\'=>]/', $value)) {
             $escaped = str_replace(['\\', '"'], ['\\\\', '\\"'], $value);
-            $line = $key . '="' . $escaped . '"';
+            $line = $key.'="'.$escaped.'"';
         } else {
-            $line = $key . '=' . $value;
+            $line = $key.'='.$value;
         }
 
-        $pattern = '/^' . preg_quote($key, '/') . '=.*$/m';
+        $pattern = '/^'.preg_quote($key, '/').'=.*$/m';
 
         if (preg_match($pattern, $contents)) {
             $contents = preg_replace($pattern, str_replace(['\\', '$'], ['\\\\', '\\$'], $line), $contents, 1);
         } else {
-            $contents = rtrim($contents, "\r\n") . PHP_EOL . $line . PHP_EOL;
+            $contents = rtrim($contents, "\r\n").PHP_EOL.$line.PHP_EOL;
         }
 
         if (file_put_contents($path, $contents) === false) {

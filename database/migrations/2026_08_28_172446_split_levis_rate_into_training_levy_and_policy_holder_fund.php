@@ -54,7 +54,7 @@ return new class extends Migration
             ->where('category', 'Premium Rate')
             ->whereIn('item_name', ['Training Levy Rate', 'Policy Holder Fund Rate'])
             ->get(['company_id', 'vehicle_type', 'value_type'])
-            ->unique(fn ($r) => $r->company_id . '::' . $r->vehicle_type);
+            ->unique(fn ($r) => $r->company_id.'::'.$r->vehicle_type);
 
         foreach ($companies as $row) {
             DB::table('rates')->insert([

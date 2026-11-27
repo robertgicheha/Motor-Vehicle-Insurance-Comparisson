@@ -438,6 +438,13 @@
                               {{ $isActive('admin.audit.story') ? 'bg-white/[0.16]' : 'hover:bg-white/[0.10]' }}">
                         User Story
                     </a>
+                    @role('super-admin')
+                    <a href="{{ route('admin.logs.errors') }}"
+                       class="sidebar-sub-link flex items-center gap-2 pl-[42px] pr-3 py-1.5 rounded-lg text-[12px] text-white transition-all duration-150
+                              {{ $isActive('admin.logs.errors') ? 'bg-white/[0.16]' : 'hover:bg-white/[0.10]' }}">
+                        Error Logs
+                    </a>
+                    @endrole
                     <a href="{{ route('admin.email-analytics.index') }}"
                        class="sidebar-sub-link flex items-center gap-2 pl-[42px] pr-3 py-1.5 rounded-lg text-[12px] text-white transition-all duration-150
                               {{ $isActive('admin.email-analytics*') ? 'bg-white/[0.16]' : 'hover:bg-white/[0.10]' }}">

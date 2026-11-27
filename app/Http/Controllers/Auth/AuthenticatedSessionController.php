@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\HealthCheck;
+use App\Services\AuditService;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -45,11 +48,11 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('profile.edit')->with('password_expiry_notice', $notice);
         }
 
-         // Detect city from IP for weather personalisation
+        // Detect city from IP for weather personalisation
         try {
             $ip = request()->ip();
             // Use ip-api.com (free, no key needed)
-            $geo = \Illuminate\Support\Facades\Http::timeout(3)
+            $geo = Http::timeout(3)
                 ->get("http://ip-api.com/json/{$ip}", ['fields' => 'city,lat,lon,status']);
             if ($geo->successful() && $geo->json('status') === 'success') {
                 session(['weather_city' => $geo->json('city')]);
@@ -64,6 +67,7 @@ class AuthenticatedSessionController extends Controller
 
         if ($request->wantsJson()) {
             $redirect = $request->input('redirect_to', route('dashboard'));
+
             return response()->json(['redirect' => $redirect]);
         }
 
@@ -90,8 +94,8 @@ class AuthenticatedSessionController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         if ($user = auth()->user()) {
-            \App\Services\AuditService::log('logout', 'User', $user->id, null, null, $user->id);
-            \App\Services\AuditService::activity('logout', "User {$user->name} logged out", 'info', $user->id);
+            AuditService::log('logout', 'User', $user->id, null, null, $user->id);
+            AuditService::activity('logout', "User {$user->name} logged out", 'info', $user->id);
         }
 
         Auth::guard('web')->logout();
@@ -113,7 +117,7 @@ class AuthenticatedSessionController extends Controller
         }
         try {
             $start = microtime(true);
-            $client = new \Illuminate\Http\Client\Factory;
+            $client = new Factory;
             $response = $client->timeout(10)->get(config('app.url'));
             $time = round((microtime(true) - $start) * 1000);
             $status = $response->successful() ? 'up' : ($response->serverError() ? 'down' : 'degraded');
@@ -128,17 +132,6 @@ class AuthenticatedSessionController extends Controller
             HealthCheck::create(['type' => 'server', 'status' => $usedPct < 90 ? 'up' : 'degraded', 'message' => "Disk {$usedPct}% used", 'checked_at' => now()]);
         } catch (\Exception $e) {
             HealthCheck::create(['type' => 'server', 'status' => 'down', 'message' => $e->getMessage(), 'checked_at' => now()]);
-        }
-        try {
-            $wsdl = config('services.nav.mail_wsdl');
-            if ($wsdl) {
-                $start = microtime(true);
-                $result = app(\App\Services\Nav\NavMailService::class)->testConnection();
-                $time = round((microtime(true) - $start) * 1000);
-                HealthCheck::create(['type' => 'email_server', 'status' => $result['success'] ? 'up' : 'down', 'message' => $result['success'] ? "NTLM auth OK in {$time}ms" : $result['message'], 'checked_at' => now()]);
-            }
-        } catch (\Exception $e) {
-            HealthCheck::create(['type' => 'email_server', 'status' => 'down', 'message' => $e->getMessage(), 'checked_at' => now()]);
         }
     }
 }

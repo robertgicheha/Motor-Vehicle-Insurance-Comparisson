@@ -11,7 +11,7 @@ class CompanyRatesSeeder extends Seeder
     public function run(): void
     {
         // Cleanup: remove renamed old Medical Expenses items for private vehicle type
-        \App\Models\Rate::where('vehicle_type', 'private')
+        Rate::where('vehicle_type', 'private')
             ->where('item_name', 'Medical Expenses')
             ->where('category', 'Cover Limits')
             ->delete();
@@ -34,7 +34,7 @@ class CompanyRatesSeeder extends Seeder
             ['category' => 'Premium Rate', 'item_name' => 'PVT Rate',            'percentage' => 0.5, 'value_type' => 'percentage', 'min_value' => 5000,   'notes' => '0.5% for PVT, Min 5,000/-'],
             ['category' => 'Premium Rate', 'item_name' => 'PLL Per Person',      'value' => 500,      'value_type' => 'fixed',                               'notes' => 'PLL per person - 500/-'],
             ['category' => 'Premium Rate', 'item_name' => 'Training Levy Rate',    'percentage' => 0.2, 'value_type' => 'percentage',                          'notes' => 'Training Levy — 0.2% of the premium'],
-            ['category' => 'Premium Rate', 'item_name' => 'Policy Holder Fund Rate','percentage' => 0.25,'value_type' => 'percentage',                          'notes' => 'Policy Holder Fund — 0.25% of the premium'],
+            ['category' => 'Premium Rate', 'item_name' => 'Policy Holder Fund Rate', 'percentage' => 0.25, 'value_type' => 'percentage',                          'notes' => 'Policy Holder Fund — 0.25% of the premium'],
             ['category' => 'Premium Rate', 'item_name' => 'Stamp Duty',          'value' => 40,       'value_type' => 'fixed',                               'notes' => 'Stamp Duty Kes. 40/-'],
             ['category' => 'Premium Rate', 'item_name' => 'Max Age New Business', 'value' => 10,      'value_type' => 'fixed',                               'notes' => 'Maximum Age New business- 10 years'],
             ['category' => 'Premium Rate', 'item_name' => 'Minimum Sum Insured',  'value' => 0,       'value_type' => 'text',                                'notes' => 'Minimum Sum Insured- Kes. 850,000'],
@@ -72,11 +72,11 @@ class CompanyRatesSeeder extends Seeder
 
         // ── Private Rates ──
         $sanlamPrivate = [
-            ['category' => 'Premium Rate', 'item_name' => 'Premium Rate',              'percentage' => 4,   'value_type' => 'percentage', 'min_premium' => 37500, 'notes' => "500,000/- to 2,500,000/- : 4% Min 37,500 inclusive of Excess P.", 'is_pvt_inclusive' => false],
-            ['category' => 'Premium Rate', 'item_name' => 'Premium Rate Above 2.5M',   'percentage' => 3,   'value_type' => 'percentage', 'min_premium' => 37500, 'notes' => "Above 2,500,000/- : 3% , Inclusive of Excess P.", 'is_pvt_inclusive' => false],
-            ['category' => 'Premium Rate', 'item_name' => 'PVT Rate',                  'percentage' => 0.25,'value_type' => 'percentage', 'min_value' => 3000,   'notes' => '0.25% Min 3,000/-'],
+            ['category' => 'Premium Rate', 'item_name' => 'Premium Rate',              'percentage' => 4,   'value_type' => 'percentage', 'min_premium' => 37500, 'notes' => '500,000/- to 2,500,000/- : 4% Min 37,500 inclusive of Excess P.', 'is_pvt_inclusive' => false],
+            ['category' => 'Premium Rate', 'item_name' => 'Premium Rate Above 2.5M',   'percentage' => 3,   'value_type' => 'percentage', 'min_premium' => 37500, 'notes' => 'Above 2,500,000/- : 3% , Inclusive of Excess P.', 'is_pvt_inclusive' => false],
+            ['category' => 'Premium Rate', 'item_name' => 'PVT Rate',                  'percentage' => 0.25, 'value_type' => 'percentage', 'min_value' => 3000,   'notes' => '0.25% Min 3,000/-'],
             ['category' => 'Premium Rate', 'item_name' => 'Training Levy Rate',    'percentage' => 0.2, 'value_type' => 'percentage',                          'notes' => 'Training Levy — 0.2% of the premium'],
-            ['category' => 'Premium Rate', 'item_name' => 'Policy Holder Fund Rate','percentage' => 0.25,'value_type' => 'percentage',                          'notes' => 'Policy Holder Fund — 0.25% of the premium'],
+            ['category' => 'Premium Rate', 'item_name' => 'Policy Holder Fund Rate', 'percentage' => 0.25, 'value_type' => 'percentage',                          'notes' => 'Policy Holder Fund — 0.25% of the premium'],
             ['category' => 'Premium Rate', 'item_name' => 'Stamp Duty',                'value' => 40,       'value_type' => 'fixed',                               'notes' => 'Stamp Duty Kes. 40/-'],
             ['category' => 'Premium Rate', 'item_name' => 'Max Age New Business',       'value' => 10,      'value_type' => 'fixed',                               'notes' => 'Max 10 years vehicle age'],
             ['category' => 'Premium Rate', 'item_name' => 'Declaration of Use',        'value' => 0,       'value_type' => 'text',                                'notes' => 'Declaration of use on Toyota Probox, Success, Noah, Voxy and Sienta'],
@@ -149,7 +149,7 @@ class CompanyRatesSeeder extends Seeder
             ['category' => 'Premium Rate', 'item_name' => 'PVT Rate',            'percentage' => 0.5, 'value_type' => 'percentage', 'min_value' => 5000,   'notes' => '0.5% for PVT Min 5,000/-'],
             ['category' => 'Premium Rate', 'item_name' => 'PLL Per Person',      'value' => 500,      'value_type' => 'fixed',                               'notes' => 'PLL per person - 500/-'],
             ['category' => 'Premium Rate', 'item_name' => 'Training Levy Rate',    'percentage' => 0.2, 'value_type' => 'percentage',                          'notes' => 'Training Levy — 0.2% of the premium'],
-            ['category' => 'Premium Rate', 'item_name' => 'Policy Holder Fund Rate','percentage' => 0.25,'value_type' => 'percentage',                          'notes' => 'Policy Holder Fund — 0.25% of the premium'],
+            ['category' => 'Premium Rate', 'item_name' => 'Policy Holder Fund Rate', 'percentage' => 0.25, 'value_type' => 'percentage',                          'notes' => 'Policy Holder Fund — 0.25% of the premium'],
             ['category' => 'Premium Rate', 'item_name' => 'Stamp Duty',          'value' => 40,       'value_type' => 'fixed',                               'notes' => 'Stamp Duty Kes. 40/-'],
             ['category' => 'Premium Rate', 'item_name' => 'Max Age New Business', 'value' => 12,      'value_type' => 'fixed',                               'notes' => 'Maximum Age New business- 12 years'],
             ['category' => 'Premium Rate', 'item_name' => 'Minimum Sum Insured',  'value' => 0,       'value_type' => 'text',                                'notes' => 'Minimum Sum Insured- Kes. 800,000'],
@@ -186,10 +186,10 @@ class CompanyRatesSeeder extends Seeder
 
         // ── Private Rates ──
         $gaPrivate = [
-            ['category' => 'Premium Rate', 'item_name' => 'Premium Rate',        'percentage' => 4,   'value_type' => 'percentage', 'min_premium' => 30000, 'notes' => "4% , Min Prem 30,000/- Basic", 'is_pvt_inclusive' => false],
-            ['category' => 'Premium Rate', 'item_name' => 'PVT Rate',            'percentage' => 0.25,'value_type' => 'percentage', 'min_value' => 2500,   'notes' => '0.25%, Min Kes.2,500/-'],
+            ['category' => 'Premium Rate', 'item_name' => 'Premium Rate',        'percentage' => 4,   'value_type' => 'percentage', 'min_premium' => 30000, 'notes' => '4% , Min Prem 30,000/- Basic', 'is_pvt_inclusive' => false],
+            ['category' => 'Premium Rate', 'item_name' => 'PVT Rate',            'percentage' => 0.25, 'value_type' => 'percentage', 'min_value' => 2500,   'notes' => '0.25%, Min Kes.2,500/-'],
             ['category' => 'Premium Rate', 'item_name' => 'Training Levy Rate',    'percentage' => 0.2, 'value_type' => 'percentage',                          'notes' => 'Training Levy — 0.2% of the premium'],
-            ['category' => 'Premium Rate', 'item_name' => 'Policy Holder Fund Rate','percentage' => 0.25,'value_type' => 'percentage',                          'notes' => 'Policy Holder Fund — 0.25% of the premium'],
+            ['category' => 'Premium Rate', 'item_name' => 'Policy Holder Fund Rate', 'percentage' => 0.25, 'value_type' => 'percentage',                          'notes' => 'Policy Holder Fund — 0.25% of the premium'],
             ['category' => 'Premium Rate', 'item_name' => 'Stamp Duty',          'value' => 40,       'value_type' => 'fixed',                               'notes' => 'Stamp Duty Kes. 40/-'],
             ['category' => 'Premium Rate', 'item_name' => 'Max Age New Business', 'value' => 15,      'value_type' => 'fixed',                               'notes' => 'Age Limit : 15yrs'],
             ['category' => 'Premium Rate', 'item_name' => 'Minimum Sum Insured',  'value' => 500000,  'value_type' => 'fixed',                               'notes' => 'Min Sums Insured: 500,000/-'],
@@ -250,10 +250,10 @@ class CompanyRatesSeeder extends Seeder
 
         $definitePsv = [
             ['category' => 'Premium Rate', 'item_name' => 'Premium Rate',        'percentage' => 5.5, 'value_type' => 'percentage', 'min_premium' => 37500, 'notes' => '5.5% Min Premium- Kes. 37,500/-', 'is_pvt_inclusive' => false],
-            ['category' => 'Premium Rate', 'item_name' => 'PVT Rate',            'percentage' => 0.45,'value_type' => 'percentage', 'min_value' => 3500,   'notes' => '0.45% for PVT Min 3,500/-'],
+            ['category' => 'Premium Rate', 'item_name' => 'PVT Rate',            'percentage' => 0.45, 'value_type' => 'percentage', 'min_value' => 3500,   'notes' => '0.45% for PVT Min 3,500/-'],
             ['category' => 'Premium Rate', 'item_name' => 'PLL Per Person',      'value' => 500,      'value_type' => 'fixed',                               'notes' => 'PLL per person - 500/-'],
             ['category' => 'Premium Rate', 'item_name' => 'Training Levy Rate',    'percentage' => 0.2, 'value_type' => 'percentage',                          'notes' => 'Training Levy — 0.2% of the premium'],
-            ['category' => 'Premium Rate', 'item_name' => 'Policy Holder Fund Rate','percentage' => 0.25,'value_type' => 'percentage',                          'notes' => 'Policy Holder Fund — 0.25% of the premium'],
+            ['category' => 'Premium Rate', 'item_name' => 'Policy Holder Fund Rate', 'percentage' => 0.25, 'value_type' => 'percentage',                          'notes' => 'Policy Holder Fund — 0.25% of the premium'],
             ['category' => 'Premium Rate', 'item_name' => 'Stamp Duty',          'value' => 40,       'value_type' => 'fixed',                               'notes' => 'Stamp Duty Kes. 40/-'],
             ['category' => 'Premium Rate', 'item_name' => 'Max Age New Business', 'value' => 15,      'value_type' => 'fixed',                               'notes' => 'Maximum Age New business- 15 years'],
             ['category' => 'Premium Rate', 'item_name' => 'Minimum Sum Insured',  'value' => 0,       'value_type' => 'text',                                'notes' => 'Minimum Sum Insured- Kes. 500,000'],
@@ -300,9 +300,9 @@ class CompanyRatesSeeder extends Seeder
         ]);
 
         $britamPrivate = [
-            ['category' => 'Premium Rate', 'item_name' => 'Premium Rate',        'percentage' => 3.5, 'value_type' => 'percentage', 'min_premium' => 45000, 'notes' => "3.5% Incl. of Excess P. and PVT, Min premium per unit 45,000/-", 'is_pvt_inclusive' => true],
+            ['category' => 'Premium Rate', 'item_name' => 'Premium Rate',        'percentage' => 3.5, 'value_type' => 'percentage', 'min_premium' => 45000, 'notes' => '3.5% Incl. of Excess P. and PVT, Min premium per unit 45,000/-', 'is_pvt_inclusive' => true],
             ['category' => 'Premium Rate', 'item_name' => 'Training Levy Rate',    'percentage' => 0.2, 'value_type' => 'percentage',                          'notes' => 'Training Levy — 0.2% of the premium'],
-            ['category' => 'Premium Rate', 'item_name' => 'Policy Holder Fund Rate','percentage' => 0.25,'value_type' => 'percentage',                          'notes' => 'Policy Holder Fund — 0.25% of the premium'],
+            ['category' => 'Premium Rate', 'item_name' => 'Policy Holder Fund Rate', 'percentage' => 0.25, 'value_type' => 'percentage',                          'notes' => 'Policy Holder Fund — 0.25% of the premium'],
             ['category' => 'Premium Rate', 'item_name' => 'Stamp Duty',          'value' => 40,       'value_type' => 'fixed',                               'notes' => 'Stamp Duty Kes. 40/-'],
             ['category' => 'Premium Rate', 'item_name' => 'Max Age New Business', 'value' => 8,       'value_type' => 'fixed',                               'notes' => 'Max 8 years vehicle age (2018 onward)'],
 

@@ -3,6 +3,8 @@
 namespace App\Exports;
 
 use App\Models\User;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Writer;
 
 class UsersExport
 {
@@ -10,23 +12,23 @@ class UsersExport
     {
         $query = User::with('roles');
         if ($usersOnly) {
-            $query->whereHas('roles', fn($q) => $q->where('name', 'user'));
+            $query->whereHas('roles', fn ($q) => $q->where('name', 'user'));
         }
         $users = $query->get();
 
-        $writer = new \OpenSpout\Writer\XLSX\Writer();
-        $filePath = storage_path('app/' . $filename);
+        $writer = new Writer;
+        $filePath = storage_path('app/'.$filename);
         $writer->openToFile($filePath);
 
         $sheet = $writer->getCurrentSheet();
         $sheet->setName('Users');
 
-        $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues([
-            'Username', 'Branch', 'Role', 'Status', 'Last Online', 'Registered'
+        $writer->addRow(Row::fromValues([
+            'Username', 'Branch', 'Role', 'Status', 'Last Online', 'Registered',
         ]));
 
         foreach ($users as $user) {
-            $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues([
+            $writer->addRow(Row::fromValues([
                 $user->username,
                 $user->branch ?? '',
                 $user->roles->pluck('name')->implode(', '),
@@ -37,6 +39,7 @@ class UsersExport
         }
 
         $writer->close();
+
         return $filePath;
     }
 }

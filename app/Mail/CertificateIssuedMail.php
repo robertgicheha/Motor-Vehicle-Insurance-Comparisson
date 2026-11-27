@@ -12,6 +12,7 @@ use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 
 class CertificateIssuedMail extends Mailable
 {
@@ -29,9 +30,13 @@ class CertificateIssuedMail extends Mailable
      * @var array<int, array{name:string, mime:string, data:string}>
      */
     public array $kycAttachments;
+
     public ?string $ccAddress;
+
     public ?string $fromAddress;
+
     public ?string $fromName;
+
     public ?string $toOverride;
 
     public function __construct(Sticker $sticker, array $kycAttachments = [], ?string $ccAddress = null, ?string $fromAddress = null, ?string $fromName = null, ?string $toOverride = null)
@@ -110,7 +115,7 @@ class CertificateIssuedMail extends Mailable
             'client_type' => $isCorporate ? 'corporate' : 'individual',
             'client_type_label' => $isCorporate ? 'Corporate' : 'Individual',
             'company' => $this->sticker->company?->name ?? 'N/A',
-            'vehicle' => trim(($this->sticker->car_make ?? '') . ' ' . ($this->sticker->car_model ?? '')),
+            'vehicle' => trim(($this->sticker->car_make ?? '').' '.($this->sticker->car_model ?? '')),
             'make' => $this->sticker->car_make ?: 'N/A',
             'model' => $this->sticker->car_model ?: 'N/A',
             'registration' => $this->sticker->vehicle_registration ?? 'N/A',
@@ -143,8 +148,8 @@ class CertificateIssuedMail extends Mailable
             $quotation->loadMissing(['user', 'company']);
             $quotationPdf = Pdf::loadView('pdf.quotation', ['quotation' => $quotation]);
             $attachments[] = Attachment::fromData(
-                fn() => $quotationPdf->output(),
-                'quotation-' . str_replace(['/', '\\'], '-', $quotation->quotation_number) . '.pdf'
+                fn () => $quotationPdf->output(),
+                'quotation-'.str_replace(['/', '\\'], '-', $quotation->quotation_number).'.pdf'
             )->withMime('application/pdf');
         }
 
@@ -155,7 +160,7 @@ class CertificateIssuedMail extends Mailable
             // skipped (with a warning) rather than failing the whole send.
             $data = $attachment['data'] ?? '';
             if ($data === '') {
-                \Illuminate\Support\Facades\Log::warning('Sticker email KYC attachment skipped (empty payload): ' . ($attachment['name'] ?? 'unknown'));
+                Log::warning('Sticker email KYC attachment skipped (empty payload): '.($attachment['name'] ?? 'unknown'));
 
                 continue;
             }

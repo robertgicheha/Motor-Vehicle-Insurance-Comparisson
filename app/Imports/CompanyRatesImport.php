@@ -6,12 +6,13 @@ use App\Models\Company;
 use App\Models\Rate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Reader\CSV\Reader as CsvReader;
+use OpenSpout\Reader\XLSX\Reader;
 
 class CompanyRatesImport
 {
     protected array $errors = [];
+
     protected array $results = [];
 
     protected array $categoryMap = [
@@ -77,7 +78,7 @@ class CompanyRatesImport
 
             $companyColMap = [];
             foreach ($companyHeaders as $ch) {
-                if (!empty($ch['name'])) {
+                if (! empty($ch['name'])) {
                     $companyColMap[$ch['col']] = $ch['name'];
                 }
             }
@@ -85,14 +86,16 @@ class CompanyRatesImport
             for ($i = 1; $i < count($rows); $i++) {
                 $rowData = $rows[$i];
                 $itemLabel = trim($rowData[0] ?? '');
-                if (empty($itemLabel)) continue;
+                if (empty($itemLabel)) {
+                    continue;
+                }
 
                 $category = $this->inferCategory($itemLabel);
 
                 foreach ($companyColMap as $col => $companyName) {
                     $rawValue = $rowData[$col] ?? '';
 
-                    if (!isset($this->results[$companyName])) {
+                    if (! isset($this->results[$companyName])) {
                         $this->results[$companyName] = [];
                     }
 
@@ -144,7 +147,8 @@ class CompanyRatesImport
                 ]);
 
                 if ($validator->fails()) {
-                    $this->errors[] = "{$companyName} / {$rateData['item_name']}: " . implode(', ', $validator->errors()->all());
+                    $this->errors[] = "{$companyName} / {$rateData['item_name']}: ".implode(', ', $validator->errors()->all());
+
                     continue;
                 }
 
@@ -194,6 +198,7 @@ class CompanyRatesImport
         if (preg_match('/^No Cover/i', $value) || preg_match('/^Covered/i', $value) || preg_match('/^Not Covered/i', $value)) {
             $result['value_type'] = 'text';
             $result['notes'] = $value;
+
             return $result;
         }
 
@@ -202,6 +207,7 @@ class CompanyRatesImport
             $result['percentage'] = (float) $m[1];
             $result['min_value'] = (float) str_replace(',', '', $m[2]);
             $result['notes'] = $value;
+
             return $result;
         }
 
@@ -219,6 +225,7 @@ class CompanyRatesImport
         if (preg_match('/[Kk]?[Ee]?[Ss]?h?\.?\s*([\d,]+)\s*\/?\s*-/', $value, $m)) {
             $result['value_type'] = 'fixed';
             $result['value'] = (float) str_replace(',', '', $m[1]);
+
             return $result;
         }
 
@@ -226,12 +233,14 @@ class CompanyRatesImport
             $result['value_type'] = 'fixed';
             $result['value'] = (float) str_replace(',', '', $m[1]);
             $result['notes'] = $value;
+
             return $result;
         }
 
         if (preg_match('/[Kk]?[Ee]?[Ss]?h?\.?\s*([\d,]+)/', $value, $m)) {
             $result['value_type'] = 'fixed';
             $result['value'] = (float) str_replace(',', '', $m[1]);
+
             return $result;
         }
 

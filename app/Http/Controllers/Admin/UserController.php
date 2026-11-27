@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\UsersExport;
 use App\Http\Controllers\Controller;
+use App\Imports\UsersImport;
 use App\Models\User;
+use App\Notifications\UserDeleted;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
-use App\Imports\UsersImport;
-use App\Exports\UsersExport;
 
 class UserController extends Controller
 {
@@ -21,7 +22,7 @@ class UserController extends Controller
     protected function assertCanManage(User $target): void
     {
         $actor = auth()->user();
-        if ($actor->hasRole('admin') && !$actor->hasRole('super-admin')
+        if ($actor->hasRole('admin') && ! $actor->hasRole('super-admin')
             && ($target->hasRole('admin') || $target->hasRole('super-admin'))) {
             abort(403);
         }
@@ -34,8 +35,8 @@ class UserController extends Controller
 
         $query = User::query();
 
-        if (!$isSuperAdmin) {
-            $query->whereHas('roles', fn($q) => $q->where('name', 'user'));
+        if (! $isSuperAdmin) {
+            $query->whereHas('roles', fn ($q) => $q->where('name', 'user'));
         }
 
         if ($request->search) {
@@ -54,9 +55,9 @@ class UserController extends Controller
 
         $users = $query->with('roles')->latest()->paginate(15);
 
-        $statsBase = fn() => $isSuperAdmin
+        $statsBase = fn () => $isSuperAdmin
             ? User::query()
-            : User::whereHas('roles', fn($q) => $q->where('name', 'user'));
+            : User::whereHas('roles', fn ($q) => $q->where('name', 'user'));
 
         $totalUsers = $statsBase()->count();
         $onlineUsers = $statsBase()->where('last_online_at', '>=', now()->subMinutes(5))->count();
@@ -69,6 +70,7 @@ class UserController extends Controller
     {
         $isAdmin = auth()->user()->hasRole('admin');
         $roles = $isAdmin ? Role::where('name', 'user')->get() : Role::all();
+
         return view('admin.users.create', compact('roles'));
     }
 
@@ -108,7 +110,7 @@ class UserController extends Controller
         AuditService::activity('user_created', "User {$user->username} created by admin");
 
         return redirect()->route('admin.users.index')
-            ->with('success', 'User created successfully. Login username: ' . $user->username)
+            ->with('success', 'User created successfully. Login username: '.$user->username)
             ->with('generated_password', $generatedPassword);
     }
 
@@ -119,6 +121,7 @@ class UserController extends Controller
         $isAdmin = auth()->user()->hasRole('admin');
         $roles = $isAdmin ? Role::where('name', 'user')->get() : Role::all();
         $user->load('roles');
+
         return view('admin.users.edit', compact('user', 'roles'));
     }
 
@@ -149,7 +152,7 @@ class UserController extends Controller
         // "user" role is numbered per branch. Regenerate the login ID when the
         // branch or role changes so it always matches the account.
         $roleName = $requestedRole?->name ?? $user->getRoleNames()->first() ?? 'user';
-        if ($user->branch !== $request->branch || !$user->hasRole($roleName)) {
+        if ($user->branch !== $request->branch || ! $user->hasRole($roleName)) {
             $data['username'] = User::generateUsername($request->branch, $roleName);
         }
 
@@ -173,12 +176,12 @@ class UserController extends Controller
     {
         $this->assertCanManage($user);
 
-        $user->update(['is_active' => !$user->is_active]);
+        $user->update(['is_active' => ! $user->is_active]);
 
         AuditService::log($user->is_active ? 'activate' : 'deactivate', 'User', $user->id);
         AuditService::activity(
             $user->is_active ? 'user_activated' : 'user_deactivated',
-            "User {$user->username} " . ($user->is_active ? 'activated' : 'deactivated')
+            "User {$user->username} ".($user->is_active ? 'activated' : 'deactivated')
         );
 
         return back()->with('success', 'User status updated.');
@@ -201,7 +204,7 @@ class UserController extends Controller
         AuditService::activity('user_deleted', "User {$user->username} deleted by {$actor->username}");
 
         foreach (User::role('super-admin')->get() as $superAdmin) {
-            $superAdmin->notify(new \App\Notifications\UserDeleted($user, $actor));
+            $superAdmin->notify(new UserDeleted($user, $actor));
         }
 
         return redirect()->route('admin.users.index')->with('success', 'User deleted.');
@@ -214,6 +217,7 @@ class UserController extends Controller
     public function trash()
     {
         $users = User::onlyTrashed()->with(['roles', 'deletedBy'])->latest('deleted_at')->paginate(15);
+
         return view('admin.users.trash', compact('users'));
     }
 
@@ -224,7 +228,7 @@ class UserController extends Controller
         $user->update(['deleted_by' => null]);
 
         AuditService::log('restore', 'User', $user->id, null, $user->toArray());
-        AuditService::activity('user_restored', "User {$user->username} restored by " . auth()->user()->username);
+        AuditService::activity('user_restored', "User {$user->username} restored by ".auth()->user()->username);
 
         return back()->with('success', 'User restored.');
     }
@@ -232,7 +236,7 @@ class UserController extends Controller
     public function export()
     {
         $actor = auth()->user();
-        $usersOnly = $actor->hasRole('admin') && !$actor->hasRole('super-admin');
+        $usersOnly = $actor->hasRole('admin') && ! $actor->hasRole('super-admin');
 
         return (new UsersExport)->download('users.xlsx', $usersOnly);
     }
@@ -248,11 +252,11 @@ class UserController extends Controller
         $path = $file->store('imports');
 
         $importer = new UsersImport;
-        $result = $importer->import(storage_path('app/' . $path), $type);
+        $result = $importer->import(storage_path('app/'.$path), $type);
 
-        $message = $result['imported'] . ' users imported successfully.';
-        if (!empty($result['errors'])) {
-            $message .= ' Errors: ' . implode('; ', array_slice($result['errors'], 0, 5));
+        $message = $result['imported'].' users imported successfully.';
+        if (! empty($result['errors'])) {
+            $message .= ' Errors: '.implode('; ', array_slice($result['errors'], 0, 5));
         }
 
         AuditService::activity('users_imported', "{$result['imported']} users imported via file upload");
@@ -276,7 +280,7 @@ class UserController extends Controller
         $user->markPasswordChanged();
 
         AuditService::log('password_reset', 'User', $user->id, null, null, auth()->id());
-        AuditService::activity('password_reset_admin', "Password reset for {$user->username} by " . auth()->user()->username, 'info', $user->id);
+        AuditService::activity('password_reset_admin', "Password reset for {$user->username} by ".auth()->user()->username, 'info', $user->id);
 
         return redirect()->route('admin.users.index')
             ->with('success', "Password reset for {$user->username}.")
@@ -290,7 +294,7 @@ class UserController extends Controller
         $lower = 'abcdefghijklmnopqrstuvwxyz';
         $numbers = '0123456789';
         $symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?';
-        $all = $upper . $lower . $numbers . $symbols;
+        $all = $upper.$lower.$numbers.$symbols;
 
         $password = '';
         $password .= $upper[random_int(0, strlen($upper) - 1)];

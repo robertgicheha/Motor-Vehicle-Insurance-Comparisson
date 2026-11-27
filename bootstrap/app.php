@@ -1,9 +1,19 @@
 <?php
 
+use App\Http\Middleware\EnsurePasswordIsFresh;
+use App\Http\Middleware\ForceHttps;
+use App\Http\Middleware\LogActivity;
+use App\Http\Middleware\LogUserOnline;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\ValidateRecaptcha;
+use App\Providers\AuthServiceProvider;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withProviders([
-        \App\Providers\AuthServiceProvider::class,
+        AuthServiceProvider::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         // Render (like Heroku/Railway) terminates TLS at its edge and forwards
@@ -24,18 +34,18 @@ return Application::configure(basePath: dirname(__DIR__))
         // edge can reach it), so trusting all incoming proxy headers is safe
         // here, matching the standard setup for apps behind a managed PaaS.
         $middleware->trustProxies(at: '*');
-        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
-        $middleware->append(\App\Http\Middleware\ForceHttps::class);
+        $middleware->append(SecurityHeaders::class);
+        $middleware->append(ForceHttps::class);
         $middleware->web(append: [
-            \App\Http\Middleware\EnsurePasswordIsFresh::class,
+            EnsurePasswordIsFresh::class,
         ]);
         $middleware->alias([
-            'online' => \App\Http\Middleware\LogUserOnline::class,
-            'log.activity' => \App\Http\Middleware\LogActivity::class,
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
-            'recaptcha' => \App\Http\Middleware\ValidateRecaptcha::class,
+            'online' => LogUserOnline::class,
+            'log.activity' => LogActivity::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'recaptcha' => ValidateRecaptcha::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

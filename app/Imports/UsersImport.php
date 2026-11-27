@@ -5,12 +5,13 @@ namespace App\Imports;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Reader\CSV\Reader as CsvReader;
+use OpenSpout\Reader\XLSX\Reader;
 
 class UsersImport
 {
     protected array $errors = [];
+
     protected int $imported = 0;
 
     public function import(string $filePath, string $type = 'xlsx'): array
@@ -23,7 +24,9 @@ class UsersImport
 
         foreach ($reader->getSheetIterator() as $sheet) {
             foreach ($sheet->getRowIterator() as $index => $row) {
-                if ($index === 1) continue;
+                if ($index === 1) {
+                    continue;
+                }
 
                 $cells = $row->toArray();
                 $data = [
@@ -37,7 +40,8 @@ class UsersImport
                 ]);
 
                 if ($validator->fails()) {
-                    $this->errors[] = "Row {$index}: " . implode(', ', $validator->errors()->all());
+                    $this->errors[] = "Row {$index}: ".implode(', ', $validator->errors()->all());
+
                     continue;
                 }
 

@@ -7,6 +7,8 @@
                 <h1 class="mt-0.5 text-xl font-bold text-white">Sticker Tracker</h1>
                 <p class="mt-0.5 text-xs text-slate-400">Search and track all issued stickers</p>
             </div>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <x-export-toolbar dataset="certificates" hero />
             <div class="flex items-center gap-1 bg-white/10 p-0.5 rounded-lg shrink-0">
                 <a href="{{ route('admin.stickers.tracker', array_merge(request()->except('view', 'page'), ['view' => 'all'])) }}"
                    class="px-3 py-1.5 text-xs font-semibold rounded-lg transition {{ $view === 'all' ? 'bg-white text-gray-800' : 'text-white/80 hover:text-white' }}">
@@ -16,6 +18,7 @@
                    class="px-3 py-1.5 text-xs font-semibold rounded-lg transition {{ $view === 'mine' ? 'bg-white text-gray-800' : 'text-white/80 hover:text-white' }}">
                     My Stickers ({{ $myCount }})
                 </a>
+            </div>
             </div>
         </div>
     </div>

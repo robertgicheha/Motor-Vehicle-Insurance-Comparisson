@@ -2,10 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\AuditService;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
-use App\Services\AuditService;
 
 class LogActivity
 {
@@ -26,7 +27,7 @@ class LogActivity
         }
 
         $userId = auth()->id() ?? $this->userIdAtStart;
-        if (!$userId) {
+        if (! $userId) {
             return;
         }
 
@@ -38,11 +39,11 @@ class LogActivity
 
         $routeName = $request->route()?->getName();
         $label = $routeName
-            ? \Illuminate\Support\Str::of($routeName)->replace(['.', '-', '_'], ' ')->headline()
-            : ($request->method() . ' ' . $request->path());
+            ? Str::of($routeName)->replace(['.', '-', '_'], ' ')->headline()
+            : ($request->method().' '.$request->path());
 
         AuditService::activity(
-            $routeName ?? ($request->method() . ' ' . $request->path()),
+            $routeName ?? ($request->method().' '.$request->path()),
             "User performed \"{$label}\" ({$request->method()} /{$request->path()})",
             'info',
             $userId

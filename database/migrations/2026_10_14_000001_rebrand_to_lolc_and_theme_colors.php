@@ -34,26 +34,26 @@ return new class extends Migration
 
     private function rebrandColumns(string $table, array $columns): void
     {
-        if (!Schema::hasTable($table)) {
+        if (! Schema::hasTable($table)) {
             return;
         }
 
         foreach ($columns as $column) {
-            if (!Schema::hasColumn($table, $column)) {
+            if (! Schema::hasColumn($table, $column)) {
                 continue;
             }
 
             $rows = DB::table($table)
-                ->where($column, 'like', '%' . self::OLD_BRAND . '%')
+                ->where($column, 'like', '%'.self::OLD_BRAND.'%')
                 ->get(['id', $column]);
 
             foreach ($rows as $row) {
                 $value = str_replace(
                     [
-                        self::OLD_BRAND . ' Insurance (Kenya) Limited',
-                        self::OLD_BRAND . ' (Kenya) Limited',
-                        self::OLD_BRAND . ' Limited',
-                        self::OLD_BRAND . ' Insurance',
+                        self::OLD_BRAND.' Insurance (Kenya) Limited',
+                        self::OLD_BRAND.' (Kenya) Limited',
+                        self::OLD_BRAND.' Limited',
+                        self::OLD_BRAND.' Insurance',
                         self::OLD_BRAND,
                     ],
                     self::NEW_BRAND,

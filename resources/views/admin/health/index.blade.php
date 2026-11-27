@@ -32,10 +32,10 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         @php
-            $typeLabels = ['database' => 'Database', 'site' => 'Site', 'server' => 'Server', 'email_server' => 'Email Server'];
-            $typeIcons = ['database' => 'M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7z', 'site' => 'M21 12a9 9 0 11-18 0 9 9 0 0118 0z', 'server' => 'M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2', 'email_server' => 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'];
+            $typeLabels = ['database' => 'Database', 'site' => 'Site', 'server' => 'Server'];
+            $typeIcons = ['database' => 'M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7z', 'site' => 'M21 12a9 9 0 11-18 0 9 9 0 0118 0z', 'server' => 'M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2'];
         @endphp
-        @foreach(['database', 'site', 'server', 'email_server'] as $type)
+        @foreach(['database', 'site', 'server'] as $type)
             @php
                 $check = $checks->firstWhere('type', $type);
                 $label = $typeLabels[$type] ?? ucfirst($type);

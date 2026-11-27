@@ -18,8 +18,9 @@ class ValidateRecaptcha
 
         // Not configured yet — don't lock real users out; the endpoint still has
         // rate limiting. Logged so it's visible operationally.
-        if (!$secretKey) {
+        if (! $secretKey) {
             Log::warning("reCAPTCHA secret key not configured — skipping verification for {$request->path()}");
+
             return $next($request);
         }
 
@@ -37,7 +38,7 @@ class ValidateRecaptcha
         }
 
         $token = $request->input('g-recaptcha-response');
-        if (!$token) {
+        if (! $token) {
             return back()->withErrors(['captcha' => 'reCAPTCHA verification required. Please try again.']);
         }
 
@@ -48,12 +49,14 @@ class ValidateRecaptcha
         ]);
         $body = $response->json();
 
-        if (!($body['success'] ?? false) || ($body['score'] ?? 0) < 0.5) {
-            AuditService::activity('recaptcha_failed', "reCAPTCHA verification failed for {$request->path()} (score: " . ($body['score'] ?? 'n/a') . ')', 'warning');
+        if (! ($body['success'] ?? false) || ($body['score'] ?? 0) < 0.5) {
+            AuditService::activity('recaptcha_failed', "reCAPTCHA verification failed for {$request->path()} (score: ".($body['score'] ?? 'n/a').')', 'warning');
+
             return back()->withErrors(['captcha' => 'We could not verify you are human. Please try again.']);
         }
 
         $request->merge(['recaptcha_score' => $body['score'] ?? null]);
+
         return $next($request);
     }
 }

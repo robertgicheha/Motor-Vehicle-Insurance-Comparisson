@@ -6,14 +6,19 @@ use App\Mail\CertificateIssuedMail;
 use App\Models\CertificateDocument;
 use App\Models\Company;
 use App\Models\ConsentLog;
+use App\Models\EmailSetting;
 use App\Models\Quotation;
 use App\Models\Sticker;
 use App\Models\StickerEmailLog;
+use App\Models\User;
+use App\Notifications\StickerCompletedReminder;
 use App\Services\AuditService;
 use App\Services\EsetScanService;
 use App\Services\FileSecurityService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -29,7 +34,7 @@ class StickerController extends Controller
                 $q->where('status', 'pending');
             }])->findOrFail($request->quotation_id);
             $user = auth()->user();
-            if (!$user->hasRole('super-admin') && !$user->hasRole('admin') && $quotation->user_id !== $user->id) {
+            if (! $user->hasRole('super-admin') && ! $user->hasRole('admin') && $quotation->user_id !== $user->id) {
                 abort(403);
             }
         }
@@ -61,9 +66,9 @@ class StickerController extends Controller
             ->paginate(20);
 
         $user = auth()->user();
-        if (!$user->hasRole('super-admin') && !$user->hasRole('admin')) {
-            $quotations = new \Illuminate\Pagination\LengthAwarePaginator(
-                $quotations->getCollection()->filter(fn($q) => $q->user_id === $user->id)->values(),
+        if (! $user->hasRole('super-admin') && ! $user->hasRole('admin')) {
+            $quotations = new LengthAwarePaginator(
+                $quotations->getCollection()->filter(fn ($q) => $q->user_id === $user->id)->values(),
                 $quotations->total(),
                 $quotations->perPage(),
                 $quotations->currentPage(),
@@ -105,8 +110,8 @@ class StickerController extends Controller
                     'cover_details_saved' => (bool) $q->stickers->first(),
                 ];
             }),
-            'total' => $quotations instanceof \Illuminate\Pagination\LengthAwarePaginator ? $quotations->total() : $quotations->count(),
-            'current_page' => $quotations instanceof \Illuminate\Pagination\LengthAwarePaginator ? $quotations->currentPage() : 1,
+            'total' => $quotations instanceof LengthAwarePaginator ? $quotations->total() : $quotations->count(),
+            'current_page' => $quotations instanceof LengthAwarePaginator ? $quotations->currentPage() : 1,
         ]);
     }
 
@@ -167,9 +172,9 @@ class StickerController extends Controller
      * Feb, not 3 Mar) — the accurate, unsurprising behaviour for a policy
      * period.
      */
-    private function calculateCoverEnd(string $startDate, string $unit, int $value): \Carbon\Carbon
+    private function calculateCoverEnd(string $startDate, string $unit, int $value): Carbon
     {
-        $start = \Carbon\Carbon::parse($startDate);
+        $start = Carbon::parse($startDate);
 
         $end = match ($unit) {
             'week' => $start->copy()->addDays($value * 7),
@@ -223,7 +228,7 @@ class StickerController extends Controller
         $quotation = Quotation::with('company')->findOrFail($request->quotation_id);
         $user = auth()->user();
 
-        if (!$user->hasRole('super-admin') && !$user->hasRole('admin') && $quotation->user_id !== $user->id) {
+        if (! $user->hasRole('super-admin') && ! $user->hasRole('admin') && $quotation->user_id !== $user->id) {
             return response()->json(['error' => 'You do not have access to this quotation.'], 403);
         }
 
@@ -269,7 +274,7 @@ class StickerController extends Controller
         $quotation = Quotation::with('company')->findOrFail($request->quotation_id);
         $user = auth()->user();
 
-        if (!$user->hasRole('super-admin') && !$user->hasRole('admin') && $quotation->user_id !== $user->id) {
+        if (! $user->hasRole('super-admin') && ! $user->hasRole('admin') && $quotation->user_id !== $user->id) {
             return response()->json(['error' => 'You do not have access to this quotation.'], 403);
         }
 
@@ -297,11 +302,11 @@ class StickerController extends Controller
         // Extension/MIME/magic-byte check runs first, while the file is still
         // only a request buffer — a disguised executable is rejected here.
         $securityResult = $security->validate($file, $documentType);
-        if (!$securityResult['valid']) {
-            AuditService::activity('kyc_document_rejected', "KYC document rejected at intake ({$documentType}): " . implode('; ', $securityResult['errors']), 'warning');
+        if (! $securityResult['valid']) {
+            AuditService::activity('kyc_document_rejected', "KYC document rejected at intake ({$documentType}): ".implode('; ', $securityResult['errors']), 'warning');
 
             return [
-                'error' => 'This file could not be accepted: ' . implode(' ', $securityResult['errors']),
+                'error' => 'This file could not be accepted: '.implode(' ', $securityResult['errors']),
                 'document_type' => $documentType,
                 'rejected' => true,
             ];
@@ -323,7 +328,7 @@ class StickerController extends Controller
             ];
         }
 
-        $filename = time() . '_' . uniqid() . '_' . preg_replace('/[^A-Za-z0-9_\-\.]/', '', $file->getClientOriginalName());
+        $filename = time().'_'.uniqid().'_'.preg_replace('/[^A-Za-z0-9_\-\.]/', '', $file->getClientOriginalName());
 
         return [
             'attachment' => [
@@ -358,7 +363,7 @@ class StickerController extends Controller
         $quotation = Quotation::with('company')->findOrFail($request->quotation_id);
         $user = auth()->user();
 
-        if (!$user->hasRole('super-admin') && !$user->hasRole('admin') && $quotation->user_id !== $user->id) {
+        if (! $user->hasRole('super-admin') && ! $user->hasRole('admin') && $quotation->user_id !== $user->id) {
             return response()->json(['error' => 'You do not have access to this quotation.'], 403);
         }
 
@@ -366,7 +371,7 @@ class StickerController extends Controller
             ->where('status', 'pending')
             ->first();
 
-        if (!$sticker) {
+        if (! $sticker) {
             return response()->json(['error' => 'No pending cover details found for this quotation. Please save the cover details first.'], 404);
         }
 
@@ -405,9 +410,9 @@ class StickerController extends Controller
             $missingTypes[] = 'other (at least one alternate document is required since the logbook is marked N/A)';
         }
 
-        if (!empty($missingTypes)) {
+        if (! empty($missingTypes)) {
             return response()->json([
-                'error' => 'Missing required documents: ' . implode(', ', $missingTypes),
+                'error' => 'Missing required documents: '.implode(', ', $missingTypes),
                 'missing' => $missingTypes,
             ], 422);
         }
@@ -415,8 +420,8 @@ class StickerController extends Controller
         // Screen + scan every submitted file BEFORE any state change or email.
         // A single rejected file aborts the whole request — no sticker is
         // marked issued, nothing is recorded, and no email is dispatched.
-        $security = new FileSecurityService();
-        $eset = new EsetScanService();
+        $security = new FileSecurityService;
+        $eset = new EsetScanService;
 
         $kycAttachments = [];
         $auditRows = [];
@@ -450,11 +455,11 @@ class StickerController extends Controller
         // is rolled back and the underwriter email — sent only after this
         // block — is never dispatched.
         try {
-            DB::transaction(function () use ($sticker, $quotation, $request, $fromAddress, $fromName, $auditRows, $user) {
+            DB::transaction(function () use ($sticker, $quotation, $request, $fromAddress, $auditRows, $user) {
                 $sticker->update([
                     'status' => 'issued',
                     'admin_notes' => $request->admin_notes,
-                    'email_subject' => 'Sticker Issuance Request - ' . $sticker->sticker_number,
+                    'email_subject' => 'Sticker Issuance Request - '.$sticker->sticker_number,
                     'email_from_address' => $fromAddress,
                     'reply_to_address' => $fromAddress,
                 ]);
@@ -493,7 +498,7 @@ class StickerController extends Controller
                 }
             });
         } catch (\Throwable $e) {
-            Log::error("Failed to record consent for sticker {$sticker->sticker_number}: " . $e->getMessage());
+            Log::error("Failed to record consent for sticker {$sticker->sticker_number}: ".$e->getMessage());
 
             return response()->json(['error' => 'Could not record your consent. Please try again.'], 500);
         }
@@ -517,17 +522,17 @@ class StickerController extends Controller
                 'email_sent_at' => now(),
             ]);
 
-            $admins = \App\Models\User::whereHas('roles', function ($q) {
+            $admins = User::whereHas('roles', function ($q) {
                 $q->whereIn('name', ['super-admin', 'admin']);
             })->get();
 
             foreach ($admins as $admin) {
-                $admin->notify(new \App\Notifications\StickerCompletedReminder($sticker));
+                $admin->notify(new StickerCompletedReminder($sticker));
             }
         } catch (\Exception $e) {
             $emailStatus = 'failed';
             $emailError = $e->getMessage();
-            Log::error("Failed to send sticker issued email: " . $e->getMessage());
+            Log::error('Failed to send sticker issued email: '.$e->getMessage());
 
             $sticker->update([
                 'last_email_status' => 'failed',
@@ -544,7 +549,7 @@ class StickerController extends Controller
         StickerEmailLog::create([
             'sticker_id' => $sticker->id,
             'type' => 'outbound_to_underwriter',
-            'subject' => 'Sticker Issuance Request - ' . $sticker->sticker_number,
+            'subject' => 'Sticker Issuance Request - '.$sticker->sticker_number,
             'status' => $emailStatus,
             'error_message' => $emailError,
             'attachments' => ['kyc_documents' => count($auditRows), 'certificate_pdf' => true],
@@ -558,9 +563,9 @@ class StickerController extends Controller
             'email_sent_at' => now()->toISOString(),
             'turnaround_deadline' => now()->addMinutes(config('services.sticker.turnaround_minutes', 30))->toISOString(),
         ]);
-        AuditService::activity('sticker_request', "Sticker {$sticker->sticker_number} issued for quotation {$quotation->quotation_number} to underwriter {$sticker->underwriter_email}. Turnaround deadline: " . now()->addMinutes(config('services.sticker.turnaround_minutes', 30))->format('d M Y H:i'));
-        AuditService::activity('consent_captured', "DPA consent (" . config('consent.clause') . ", version " . config('consent.version') . ") captured for sticker {$sticker->sticker_number}.");
-        AuditService::activity('kyc_documents_submitted', "KYC documents submitted (in-memory, zero-storage) for sticker {$sticker->sticker_number}: " . collect($auditRows)->pluck('document_type')->implode(', '));
+        AuditService::activity('sticker_request', "Sticker {$sticker->sticker_number} issued for quotation {$quotation->quotation_number} to underwriter {$sticker->underwriter_email}. Turnaround deadline: ".now()->addMinutes(config('services.sticker.turnaround_minutes', 30))->format('d M Y H:i'));
+        AuditService::activity('consent_captured', 'DPA consent ('.config('consent.clause').', version '.config('consent.version').") captured for sticker {$sticker->sticker_number}.");
+        AuditService::activity('kyc_documents_submitted', "KYC documents submitted (in-memory, zero-storage) for sticker {$sticker->sticker_number}: ".collect($auditRows)->pluck('document_type')->implode(', '));
 
         return response()->json([
             'success' => true,
@@ -577,6 +582,7 @@ class StickerController extends Controller
             $quotation = Quotation::with('company')->find($request->quotation_id);
         }
         $companies = Company::active()->get();
+
         return view('stickers.generate', compact('companies', 'quotation'));
     }
 
@@ -644,6 +650,7 @@ class StickerController extends Controller
     public function show(Sticker $sticker)
     {
         $sticker->load(['company', 'issuedBy', 'certificateDocuments']);
+
         return view('stickers.show', compact('sticker'));
     }
 
@@ -675,14 +682,14 @@ class StickerController extends Controller
             ];
 
             $individualMonthly = $allMine
-                ->groupBy(fn($s) => $s->created_at->format('M Y'))
+                ->groupBy(fn ($s) => $s->created_at->format('M Y'))
                 ->map->count()
                 ->reverse()
                 ->take(6)
                 ->reverse();
 
             $individualByCompany = $allMine
-                ->groupBy(fn($s) => $s->company->name ?? 'Unknown')
+                ->groupBy(fn ($s) => $s->company->name ?? 'Unknown')
                 ->map->count()
                 ->sortDesc();
 
@@ -720,12 +727,12 @@ class StickerController extends Controller
             ->where('quotation_number', $request->quotation_number)
             ->first();
 
-        if (!$quotation) {
+        if (! $quotation) {
             return response()->json(['error' => 'No quotation found with that number.'], 404);
         }
 
         $user = auth()->user();
-        if (!$user->hasRole('super-admin') && !$user->hasRole('admin') && $quotation->user_id !== $user->id) {
+        if (! $user->hasRole('super-admin') && ! $user->hasRole('admin') && $quotation->user_id !== $user->id) {
             return response()->json(['error' => 'You do not have access to this quotation.'], 403);
         }
 
@@ -752,7 +759,7 @@ class StickerController extends Controller
                 'print_url' => route('stickers.print', $sticker),
                 'show_url' => route('stickers.show', $sticker),
             ] : null,
-            'can_generate' => !$sticker,
+            'can_generate' => ! $sticker,
         ]);
     }
 
@@ -767,7 +774,7 @@ class StickerController extends Controller
 
         $sticker = Sticker::where('sticker_number', $request->number)->first();
 
-        if (!$sticker) {
+        if (! $sticker) {
             return back()->with('error', 'No certificate found with that number.');
         }
 
@@ -798,7 +805,7 @@ class StickerController extends Controller
             ->latest()
             ->first();
 
-        if (!$quotation) {
+        if (! $quotation) {
             return response()->json(['error' => 'No quotation found matching your search.'], 404);
         }
 
@@ -827,8 +834,8 @@ class StickerController extends Controller
                 'status' => $sticker->status,
                 'show_url' => route('stickers.show', $sticker),
             ] : null,
-            'can_generate_sticker' => !$sticker && $isOwner,
-            'requires_login' => !$user,
+            'can_generate_sticker' => ! $sticker && $isOwner,
+            'requires_login' => ! $user,
             'generate_url' => route('stickers.issue', ['quotation_id' => $quotation->id]),
         ]);
     }
@@ -851,13 +858,13 @@ class StickerController extends Controller
      */
     protected function stickerEmailFromAddress(): string
     {
-        return \App\Models\EmailSetting::where('key', 'sticker_email_from_address')->value('value')
+        return EmailSetting::where('key', 'sticker_email_from_address')->value('value')
             ?: config('mail.from.address');
     }
 
     protected function stickerEmailFromName(): string
     {
-        return \App\Models\EmailSetting::where('key', 'sticker_email_from_name')->value('value')
+        return EmailSetting::where('key', 'sticker_email_from_name')->value('value')
             ?: config('mail.from.name');
     }
 
@@ -868,7 +875,7 @@ class StickerController extends Controller
     protected function stickerEmailCc(?Company $company): ?string
     {
         return $company?->sticker_notification_emails
-            ?: \App\Models\EmailSetting::where('key', 'sticker_email_cc')->value('value')
+            ?: EmailSetting::where('key', 'sticker_email_cc')->value('value')
             ?: config('mail.from.address');
     }
 
@@ -929,13 +936,13 @@ class StickerController extends Controller
             ->where('issued_by', auth()->id())
             ->where(function ($q) use ($search) {
                 $q->whereLikeCI('vehicle_registration', $search)
-                  ->orWhereLikeCI('chassis_number', $search)
-                  ->orWhereLikeCI('engine_number', $search)
-                  ->orWhereLikeCI('sticker_number', $search)
-                  ->orWhereLikeCI('underwriter_sticker_no', $search)
-                  ->orWhereHas('quotation', function ($q) use ($search) {
-                      $q->whereLikeCI('quotation_number', $search);
-                  });
+                    ->orWhereLikeCI('chassis_number', $search)
+                    ->orWhereLikeCI('engine_number', $search)
+                    ->orWhereLikeCI('sticker_number', $search)
+                    ->orWhereLikeCI('underwriter_sticker_no', $search)
+                    ->orWhereHas('quotation', function ($q) use ($search) {
+                        $q->whereLikeCI('quotation_number', $search);
+                    });
             })
             ->orderByDesc('created_at')
             ->take(20)
@@ -947,7 +954,7 @@ class StickerController extends Controller
 
         return response()->json([
             'success' => true,
-            'stickers' => $stickers->map(fn($sticker) => $this->stickerSearchPayload($sticker)),
+            'stickers' => $stickers->map(fn ($sticker) => $this->stickerSearchPayload($sticker)),
         ]);
     }
 
@@ -988,14 +995,14 @@ class StickerController extends Controller
         $user = auth()->user();
         $sticker = Sticker::where('id', $request->sticker_id)->where('issued_by', $user->id)->first();
 
-        if (!$sticker) {
+        if (! $sticker) {
             return response()->json(['success' => false, 'error' => 'Sticker not found among your issued stickers.'], 404);
         }
 
         if ($sticker->status === 'completed') {
             return response()->json([
                 'success' => false,
-                'error' => 'This sticker has already been completed by ' . ($sticker->completedBy?->name ?? 'Unknown') . ' on ' . $sticker->generated_at?->format('d M Y H:i') . '. It cannot be overridden.',
+                'error' => 'This sticker has already been completed by '.($sticker->completedBy?->name ?? 'Unknown').' on '.$sticker->generated_at?->format('d M Y H:i').'. It cannot be overridden.',
             ]);
         }
 

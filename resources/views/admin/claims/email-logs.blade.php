@@ -7,7 +7,8 @@
                 <h1 class="mt-0.5 text-xl font-bold text-white">Claim Email Logs</h1>
                 <p class="mt-0.5 text-xs text-slate-400">Every claim email sent to an underwriter, with delivery status</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <x-export-toolbar dataset="claim-email-logs" hero />
                 <a href="{{ route('admin.claims.index') }}"
                    class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-white/20 text-white/80 rounded-lg hover:bg-white/10 transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>

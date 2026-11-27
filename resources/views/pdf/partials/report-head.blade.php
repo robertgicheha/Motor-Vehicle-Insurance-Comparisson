@@ -24,10 +24,13 @@
 @endphp
 
 {{-- LOLC MICROFINANCE BANK BANNER --}}
-@php $__micLogoPath = public_path('images/LOLC-Kenya.webp'); @endphp
+@php
+    $__html = ($mode ?? 'pdf') === 'html';
+    $__micLogoPath = public_path('images/LOLC-Kenya.webp');
+@endphp
 @if(file_exists($__micLogoPath))
 <div class="mic-banner">
-    <img src="{{ $__micLogoPath }}" alt="LOLC Microfinance Bank">
+    <img src="{{ $__html ? asset('images/LOLC-Kenya.webp') : $__micLogoPath }}" alt="LOLC Microfinance Bank">
 </div>
 @endif
 
@@ -35,7 +38,7 @@
 <div class="letterhead">
     <div class="lh-left">
         @if($__company && $__logoPath && file_exists($__logoPath))
-            <img src="{{ $__logoPath }}" alt="{{ $__brand }}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <img src="{{ $__html ? $__company->logoUrl() : $__logoPath }}" alt="{{ $__brand }}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
         @else
             <img src="{{ $__meta['img'] }}" alt="{{ $__brand }}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
         @endif

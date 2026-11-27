@@ -72,13 +72,3 @@ services:
         sync: false
       - key: RECAPTCHA_SECRET_KEY
         sync: false
-      - key: NAV_MAIL_ENABLED
-        value: "false"
-      - key: NAV_MAIL_WSDL
-        sync: false
-      - key: NAV_NTLM_DOMAIN
-        sync: false
-      - key: NAV_NTLM_USERNAME
-        sync: false
-      - key: NAV_NTLM_PASSWORD
-        sync: false

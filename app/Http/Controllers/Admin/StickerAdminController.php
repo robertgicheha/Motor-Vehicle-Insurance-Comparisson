@@ -93,10 +93,10 @@ class StickerAdminController extends Controller
             $search = trim($request->search);
             $query->where(function ($q) use ($search) {
                 $q->where('sticker_number', 'like', "%{$search}%")
-                  ->orWhere('underwriter_sticker_no', 'like', "%{$search}%")
-                  ->orWhereLikeCI('chassis_number', $search)
-                  ->orWhereLikeCI('engine_number', $search)
-                  ->orWhereLikeCI('vehicle_registration', $search);
+                    ->orWhere('underwriter_sticker_no', 'like', "%{$search}%")
+                    ->orWhereLikeCI('chassis_number', $search)
+                    ->orWhereLikeCI('engine_number', $search)
+                    ->orWhereLikeCI('vehicle_registration', $search);
             });
         }
 
@@ -147,13 +147,13 @@ class StickerAdminController extends Controller
         $stickers = Sticker::with(['company', 'issuedBy', 'quotation'])
             ->where(function ($q) use ($search) {
                 $q->whereLikeCI('vehicle_registration', $search)
-                  ->orWhereLikeCI('chassis_number', $search)
-                  ->orWhereLikeCI('engine_number', $search)
-                  ->orWhereLikeCI('sticker_number', $search)
-                  ->orWhereLikeCI('underwriter_sticker_no', $search)
-                  ->orWhereHas('quotation', function ($q) use ($search) {
-                      $q->whereLikeCI('quotation_number', $search);
-                  });
+                    ->orWhereLikeCI('chassis_number', $search)
+                    ->orWhereLikeCI('engine_number', $search)
+                    ->orWhereLikeCI('sticker_number', $search)
+                    ->orWhereLikeCI('underwriter_sticker_no', $search)
+                    ->orWhereHas('quotation', function ($q) use ($search) {
+                        $q->whereLikeCI('quotation_number', $search);
+                    });
             })
             ->orderByDesc('created_at')
             ->take(20)
@@ -165,7 +165,7 @@ class StickerAdminController extends Controller
 
         return response()->json([
             'success' => true,
-            'stickers' => $stickers->map(fn($sticker) => [
+            'stickers' => $stickers->map(fn ($sticker) => [
                 'id' => $sticker->id,
                 'sticker_number' => $sticker->sticker_number,
                 'underwriter_sticker_no' => $sticker->underwriter_sticker_no,
@@ -202,7 +202,7 @@ class StickerAdminController extends Controller
         if ($sticker->status === 'completed') {
             return response()->json([
                 'success' => false,
-                'error' => 'This sticker has already been completed by ' . ($sticker->completedBy?->name ?? 'Unknown') . ' on ' . $sticker->generated_at?->format('d M Y H:i') . '. It cannot be overridden.',
+                'error' => 'This sticker has already been completed by '.($sticker->completedBy?->name ?? 'Unknown').' on '.$sticker->generated_at?->format('d M Y H:i').'. It cannot be overridden.',
             ]);
         }
 
@@ -234,6 +234,7 @@ class StickerAdminController extends Controller
     public function settings()
     {
         $companies = Company::active()->get();
+
         return view('admin.stickers.settings', compact('companies'));
     }
 }

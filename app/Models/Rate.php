@@ -26,14 +26,14 @@ class Rate extends Model
 
     public function getDisplayValueAttribute(): string
     {
-        if ($this->notes && !in_array($this->value_type, ['percentage', 'percentage_min'])) {
+        if ($this->notes && ! in_array($this->value_type, ['percentage', 'percentage_min'])) {
             return $this->notes;
         }
 
         return match ($this->value_type) {
-            'percentage' => static::fmtPercent($this->percentage) . '%',
-            'percentage_min' => static::fmtPercent($this->percentage) . '% min KES ' . number_format((float)($this->min_value ?? 0)),
-            'fixed' => $this->value ? 'KES ' . number_format((float)$this->value) : "\u2014",
+            'percentage' => static::fmtPercent($this->percentage).'%',
+            'percentage_min' => static::fmtPercent($this->percentage).'% min KES '.number_format((float) ($this->min_value ?? 0)),
+            'fixed' => $this->value ? 'KES '.number_format((float) $this->value) : "\u2014",
             'text' => $this->notes ?? "\u2014",
             default => "\u2014",
         };
@@ -59,7 +59,7 @@ class Rate extends Model
      */
     public function computeAmountFor(float $valuation): ?float
     {
-        if (!$this->percentage || $this->percentage <= 0) {
+        if (! $this->percentage || $this->percentage <= 0) {
             return null;
         }
 

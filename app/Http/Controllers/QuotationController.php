@@ -4,20 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Mail\CompareAllQuotationsMail;
 use App\Mail\QuotationMail;
+use App\Models\Company;
 use App\Models\Quotation;
 use App\Models\QuoteSession;
-use App\Models\Company;
 use App\Models\Rate;
 use App\Models\User;
 use App\Notifications\QuotationStatusChanged;
-use App\Services\PremiumCalculationService;
 use App\Services\AuditService;
+use App\Services\PremiumCalculationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class QuotationController extends Controller
@@ -39,20 +40,21 @@ class QuotationController extends Controller
         // admin sees their own plus every 'user'-role account's quotations;
         // a plain user sees only their own.
         $query = Quotation::with(['user', 'company'])
-            ->when(!$isSuperAdmin, function ($q) use ($user, $isAdmin) {
+            ->when(! $isSuperAdmin, function ($q) use ($user, $isAdmin) {
                 if ($isAdmin) {
                     return $q->where(function ($sub) use ($user) {
                         $sub->where('user_id', $user->id)
-                            ->orWhereHas('user', fn($uq) => $uq->role('user'));
+                            ->orWhereHas('user', fn ($uq) => $uq->role('user'));
                     });
                 }
+
                 return $q->where('user_id', $user->id);
             });
 
         $quotations = (clone $query)->latest()->paginate(20);
 
         $stats = [
-            'total'     => (clone $query)->count(),
+            'total' => (clone $query)->count(),
             'generated' => (clone $query)->where('status', 'generated')->count(),
             'completed' => (clone $query)->where('status', 'completed')->count(),
         ];
@@ -64,12 +66,13 @@ class QuotationController extends Controller
             ->groupBy('company_id')
             ->map(function ($group) {
                 $company = $group->first()->company;
+
                 return [
-                    'company'        => $company->name ?? 'Unknown',
-                    'count'          => $group->count(),
-                    'generated'      => $group->where('status', 'generated')->count(),
-                    'completed'      => $group->where('status', 'completed')->count(),
-                    'total_premium'  => $group->sum('total_premium'),
+                    'company' => $company->name ?? 'Unknown',
+                    'count' => $group->count(),
+                    'generated' => $group->where('status', 'generated')->count(),
+                    'completed' => $group->where('status', 'completed')->count(),
+                    'total_premium' => $group->sum('total_premium'),
                 ];
             })
             ->sortByDesc('count')
@@ -89,7 +92,7 @@ class QuotationController extends Controller
     public function updateStatus(Request $request, Quotation $quotation)
     {
         $user = auth()->user();
-        if (!$user->hasRole('super-admin') && !$user->hasRole('admin')) {
+        if (! $user->hasRole('super-admin') && ! $user->hasRole('admin')) {
             abort(403);
         }
 
@@ -111,7 +114,7 @@ class QuotationController extends Controller
         try {
             $quotation->user?->notify(new QuotationStatusChanged($quotation, $oldStatus, $request->status));
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::warning("Failed to notify quotation owner: " . $e->getMessage());
+            Log::warning('Failed to notify quotation owner: '.$e->getMessage());
         }
 
         return back()->with('success', "Quotation status updated to {$request->status}.");
@@ -133,54 +136,56 @@ class QuotationController extends Controller
             if ($isAdmin) {
                 return $q->where(function ($sub) use ($user) {
                     $sub->where('user_id', $user->id)
-                        ->orWhereHas('user', fn($uq) => $uq->role('user'));
+                        ->orWhereHas('user', fn ($uq) => $uq->role('user'));
                 });
             }
+
             return $q->where('user_id', $user->id);
         };
 
-            // ── Base query (scoped per role above) ──────────
-            $query = Quotation::with(['user', 'company'])
-                ->tap($applyScope)
-                ->latest();
+        // ── Base query (scoped per role above) ──────────
+        $query = Quotation::with(['user', 'company'])
+            ->tap($applyScope)
+            ->latest();
 
-            // ── Paginated table results ──────────────────────────────
-            $quotations = $query->paginate(20)->withQueryString();
+        // ── Paginated table results ──────────────────────────────
+        $quotations = $query->paginate(20)->withQueryString();
 
-            // ── Analytics (same scope as query above) ───────────────
-            $analyticsBase = Quotation::query()->tap($applyScope);
+        // ── Analytics (same scope as query above) ───────────────
+        $analyticsBase = Quotation::query()->tap($applyScope);
 
-            // ── Analytics (scoped to the user unless admin) ──────────
-            $analytics = [
-                'total'      => (clone $analyticsBase)->count(),
-                'today'      => (clone $analyticsBase)->whereDate('created_at', today())->count(),
-                'this_week'  => (clone $analyticsBase)->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
-                'this_month' => (clone $analyticsBase)->whereMonth('created_at', now()->month)
-                                        ->whereYear('created_at', now()->year)->count(),
+        // ── Analytics (scoped to the user unless admin) ──────────
+        $analytics = [
+            'total' => (clone $analyticsBase)->count(),
+            'today' => (clone $analyticsBase)->whereDate('created_at', today())->count(),
+            'this_week' => (clone $analyticsBase)->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
+            'this_month' => (clone $analyticsBase)->whereMonth('created_at', now()->month)
+                ->whereYear('created_at', now()->year)->count(),
 
-                // Daily trend — last 14 days (zero-filled)
-                'trend' => $this->buildTrend($analyticsBase),
+            // Daily trend — last 14 days (zero-filled)
+            'trend' => $this->buildTrend($analyticsBase),
 
-                // Per-company quotation count + total premium — for both charts
-                'by_company' => Company::withCount(['quotations' => fn($q) => $applyScope($q)])
-                    ->withSum(['quotations' => fn($q) => $applyScope($q)], 'total_premium')
-                    ->get()
-                    ->filter(fn($c) => $c->quotations_count > 0)
-                    ->map(fn($c) => [
-                        'company'       => $c->name,
-                        'count'         => $c->quotations_count,
-                        'total_premium' => (int) $c->quotations_sum_total_premium,
-                    ])
-                    ->values(),
-            ];
-                
-            // ── Users list for admin "Apply for User" modal ──────────
-            $users = ($isAdmin || $isSuperAdmin) ? \App\Models\User::orderBy('username')->get(['id', 'username']) : collect();
-        
-            $companies = Company::active()->with('rates')->get();
-            session(['quotations_last_viewed_at' => now()]);
-            return view('quotations.index', compact('quotations', 'analytics', 'users', 'companies'));
-        }
+            // Per-company quotation count + total premium — for both charts
+            'by_company' => Company::withCount(['quotations' => fn ($q) => $applyScope($q)])
+                ->withSum(['quotations' => fn ($q) => $applyScope($q)], 'total_premium')
+                ->get()
+                ->filter(fn ($c) => $c->quotations_count > 0)
+                ->map(fn ($c) => [
+                    'company' => $c->name,
+                    'count' => $c->quotations_count,
+                    'total_premium' => (int) $c->quotations_sum_total_premium,
+                ])
+                ->values(),
+        ];
+
+        // ── Users list for admin "Apply for User" modal ──────────
+        $users = ($isAdmin || $isSuperAdmin) ? User::orderBy('username')->get(['id', 'username']) : collect();
+
+        $companies = Company::active()->with('rates')->get();
+        session(['quotations_last_viewed_at' => now()]);
+
+        return view('quotations.index', compact('quotations', 'analytics', 'users', 'companies'));
+    }
 
     /**
      * Build a zero-filled daily trend for the last 14 days.
@@ -203,7 +208,7 @@ class QuotationController extends Controller
         $counts = $trendQuery
             ->where('created_at', '>=', now()->subDays(13)->startOfDay())
             ->pluck('created_at')
-            ->countBy(fn($createdAt) => $createdAt->toDateString());
+            ->countBy(fn ($createdAt) => $createdAt->toDateString());
 
         $labels = [];
         $countsArr = [];
@@ -261,16 +266,21 @@ class QuotationController extends Controller
         $latest = $profileUser->quotations()->latest()->first();
 
         return [
-            'email'        => '',
-            'reg'          => $latest->car_registration ?? '',
-            'chassis'      => $latest->chassis_number ?? '',
-            'engine'       => $latest->engine_number ?? '',
-            'make'         => $latest->car_make ?? '',
-            'model'        => $latest->car_model ?? '',
-            'body'         => $latest->body_type ?? '',
-            'year'         => $latest->car_year ?? '',
-            'color'        => $latest->color ?? '',
-            'value'        => $latest ? (string) $latest->car_valuation : '',
+            'salutation' => '',
+            'first_name' => '',
+            'middle_name' => '',
+            'last_name' => '',
+            'phone' => '',
+            'email' => '',
+            'reg' => $latest->car_registration ?? '',
+            'chassis' => $latest->chassis_number ?? '',
+            'engine' => $latest->engine_number ?? '',
+            'make' => $latest->car_make ?? '',
+            'model' => $latest->car_model ?? '',
+            'body' => $latest->body_type ?? '',
+            'year' => $latest->car_year ?? '',
+            'color' => $latest->color ?? '',
+            'value' => $latest ? (string) $latest->car_valuation : '',
             'vehicle_type' => $latest->vehicle_type ?? 'private',
         ];
     }
@@ -319,7 +329,7 @@ class QuotationController extends Controller
     {
         try {
             $token = Crypt::decrypt($request->input('_signed'));
-            if (!isset($token['user_id']) || $token['user_id'] !== (int) auth()->id() || !isset($token['expires']) || $token['expires'] < now()->timestamp) {
+            if (! isset($token['user_id']) || $token['user_id'] !== (int) auth()->id() || ! isset($token['expires']) || $token['expires'] < now()->timestamp) {
                 return back()->withErrors(['_signed' => 'Invalid or expired form token. Please try again.'])->withInput();
             }
         } catch (\Exception $e) {
@@ -365,7 +375,7 @@ class QuotationController extends Controller
             ? null
             : ($isAdmin && $request->filled('on_behalf_of') ? (int) $request->on_behalf_of : auth()->id());
 
-        $company = \App\Models\Company::find($request->company_id);
+        $company = Company::find($request->company_id);
 
         // Recompute the premium server-side via PremiumCalculationService — never trust the
         // client-submitted premium/total_premium/breakdown fields, which come from a JS preview
@@ -420,7 +430,7 @@ class QuotationController extends Controller
                 $mailable = new QuotationMail($quotation);
                 Mail::to($recipientEmail)->send($mailable);
             } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::warning("Failed to send quotation email: " . $e->getMessage());
+                Log::warning('Failed to send quotation email: '.$e->getMessage());
             }
         }
 
@@ -431,7 +441,7 @@ class QuotationController extends Controller
         try {
             $quotation->user?->notify(new QuotationStatusChanged($quotation, 'new', 'generated'));
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::warning("Failed to notify quotation owner: " . $e->getMessage());
+            Log::warning('Failed to notify quotation owner: '.$e->getMessage());
         }
 
         return redirect()->route('quotations.show', $quotation)
@@ -446,7 +456,7 @@ class QuotationController extends Controller
         $showSuccess = $request->query('generated') === '1';
 
         $recentQuotations = collect();
-        if (!auth()->user()->hasRole('super-admin') && !auth()->user()->hasRole('admin')) {
+        if (! auth()->user()->hasRole('super-admin') && ! auth()->user()->hasRole('admin')) {
             $recentQuotations = auth()->user()->quotations()
                 ->with(['user', 'company'])
                 ->latest()
@@ -468,7 +478,7 @@ class QuotationController extends Controller
     protected function quotationRateCategories(Quotation $quotation): array
     {
         $company = $quotation->company;
-        if (!$company) {
+        if (! $company) {
             return [];
         }
 
@@ -500,11 +510,11 @@ class QuotationController extends Controller
         return [
             'BENEFITS / COVER LIMITS' => $rates->get('Cover Limits', collect())
                 ->merge($rates->get('Extras', collect()))
-                ->reject(fn($r) => $r->item_name === 'Geographical Area'),
+                ->reject(fn ($r) => $r->item_name === 'Geographical Area'),
             'THIRD PARTY LIMITS OF LIABILITY' => $rates->get('Third Party Limits', collect()),
             'POLICY EXCESSES' => $rates->get('Excess', collect()),
             'SPECIAL CONDITIONS' => $rates->get('Additional Cover', collect()),
-            'ADDITIONAL INFO' => $additionalInfo->reject(fn($r) => $r->item_name === 'Minimum Sum Insured'),
+            'ADDITIONAL INFO' => $additionalInfo->reject(fn ($r) => $r->item_name === 'Minimum Sum Insured'),
         ];
     }
 
@@ -516,7 +526,7 @@ class QuotationController extends Controller
     protected function quotationBreakdown(Quotation $quotation): array
     {
         $company = $quotation->company;
-        if (!$company) {
+        if (! $company) {
             return [];
         }
 
@@ -535,7 +545,7 @@ class QuotationController extends Controller
             ->where('item_name', 'Geographical Area')
             ->first();
         $breakdown['geo_limit'] = $geoRate?->notes
-            ?: ($geoRate?->value ? 'KES ' . number_format($geoRate->value, 0) : 'Kenya');
+            ?: ($geoRate?->value ? 'KES '.number_format($geoRate->value, 0) : 'Kenya');
 
         return $breakdown;
     }
@@ -546,7 +556,8 @@ class QuotationController extends Controller
         $quotation->load(['user', 'company']);
         AuditService::activity('quotation_downloaded', "Quotation {$quotation->quotation_number} downloaded as PDF");
         $pdf = Pdf::loadView('pdf.quotation', ['quotation' => $quotation]);
-        $filename = 'quotation-' . str_replace(['/', '\\'], '-', $quotation->quotation_number) . '.pdf';
+        $filename = 'quotation-'.str_replace(['/', '\\'], '-', $quotation->quotation_number).'.pdf';
+
         return $pdf->download($filename);
     }
 
@@ -556,7 +567,8 @@ class QuotationController extends Controller
         $quotation->load(['user', 'company']);
         AuditService::activity('quotation_printed', "Quotation {$quotation->quotation_number} opened for printing/preview");
         $pdf = Pdf::loadView('pdf.quotation', ['quotation' => $quotation]);
-        $filename = 'quotation-' . str_replace(['/', '\\'], '-', $quotation->quotation_number) . '.pdf';
+        $filename = 'quotation-'.str_replace(['/', '\\'], '-', $quotation->quotation_number).'.pdf';
+
         return $pdf->stream($filename);
     }
 
@@ -567,14 +579,15 @@ class QuotationController extends Controller
         $quotation->load(['user', 'company']);
         AuditService::activity('quotation_downloaded', "Quotation {$quotation->quotation_number} downloaded as PDF");
         $pdf = Pdf::loadView('pdf.quotation', ['quotation' => $quotation]);
-        $filename = 'quotation-' . str_replace(['/', '\\'], '-', $quotation->quotation_number) . '.pdf';
+        $filename = 'quotation-'.str_replace(['/', '\\'], '-', $quotation->quotation_number).'.pdf';
+
         return $pdf->download($filename);
     }
 
     public function destroy(Quotation $quotation)
     {
         $user = auth()->user();
-        if (!$user->hasRole('super-admin') && !$user->hasRole('admin')) {
+        if (! $user->hasRole('super-admin') && ! $user->hasRole('admin')) {
             abort(403);
         }
         $quotation->delete();
@@ -588,7 +601,7 @@ class QuotationController extends Controller
     public function restore($id)
     {
         $user = auth()->user();
-        if (!$user->hasRole('super-admin') && !$user->hasRole('admin')) {
+        if (! $user->hasRole('super-admin') && ! $user->hasRole('admin')) {
             abort(403);
         }
         $quotation = Quotation::withTrashed()->findOrFail($id);
@@ -646,11 +659,11 @@ class QuotationController extends Controller
         $quotations = $query->paginate(15)->withQueryString();
 
         $analytics = [
-            'total'      => (clone $query)->count(),
-            'today'      => (clone $query)->whereDate('created_at', today())->count(),
-            'this_week'  => (clone $query)->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
+            'total' => (clone $query)->count(),
+            'today' => (clone $query)->whereDate('created_at', today())->count(),
+            'this_week' => (clone $query)->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
             'this_month' => (clone $query)->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
-            'trend'      => $this->buildTrend($query),
+            'trend' => $this->buildTrend($query),
         ];
 
         return view('quotations.mine', compact('quotations', 'analytics'));
@@ -674,13 +687,14 @@ class QuotationController extends Controller
         $companies = Company::active()->with('rates')->get();
 
         $buildCompanyData = function ($companies, $vehicleType) {
-            return $companies->filter(fn($c) => in_array($c->company_type, ['both', $vehicleType]))
+            return $companies->filter(fn ($c) => in_array($c->company_type, ['both', $vehicleType]))
                 ->values()
                 ->map(function ($c) use ($vehicleType) {
                     $rate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate');
                     $pvtRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PVT Rate');
                     $pllRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PLL Per Person');
                     $rateAbove = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate Above 2.5M');
+
                     return [
                         'id' => $c->id,
                         'slug' => $c->slug,
@@ -742,7 +756,7 @@ class QuotationController extends Controller
         $companies = Company::active()
             ->with('rates')
             ->get()
-            ->filter(fn($c) => in_array($c->company_type, ['both', $vehicleType]))
+            ->filter(fn ($c) => in_array($c->company_type, ['both', $vehicleType]))
             ->values();
 
         $results = $companies->map(function ($company) use ($vehicleType, $valuation, $numPassengers) {
@@ -764,7 +778,7 @@ class QuotationController extends Controller
             $minSumInsuredRate = $companyRates->firstWhere('item_name', 'Minimum Sum Insured');
 
             $breakdown['geo_limit'] = $geoRate?->notes
-                ?: ($geoRate?->value ? 'KES ' . number_format($geoRate->value, 0) : 'Kenya');
+                ?: ($geoRate?->value ? 'KES '.number_format($geoRate->value, 0) : 'Kenya');
 
             return [
                 'company' => [
@@ -776,13 +790,13 @@ class QuotationController extends Controller
                 'breakdown' => $breakdown,
                 'benefits' => [
                     'excess_protector' => $excessProtectorRate?->notes,
-                    'max_age' => $maxAgeRate ? $maxAgeRate->value . ' years' : null,
-                    'min_sum_insured' => $minSumInsured ? 'KES ' . number_format($minSumInsured, 0) : ($minSumInsuredRate?->notes ?: null),
+                    'max_age' => $maxAgeRate ? $maxAgeRate->value.' years' : null,
+                    'min_sum_insured' => $minSumInsured ? 'KES '.number_format($minSumInsured, 0) : ($minSumInsuredRate?->notes ?: null),
                 ],
             ];
         })->values();
 
-        AuditService::activity('quotes_compared', "Compared quotations across {$results->count()} insurer(s) for a {$vehicleType} vehicle (valuation KES " . number_format($valuation, 0) . ')');
+        AuditService::activity('quotes_compared', "Compared quotations across {$results->count()} insurer(s) for a {$vehicleType} vehicle (valuation KES ".number_format($valuation, 0).')');
 
         return response()->json(['results' => $results]);
     }
@@ -820,8 +834,8 @@ class QuotationController extends Controller
         $companies = Company::active()
             ->with('rates')
             ->get()
-            ->filter(fn($c) => in_array($c->company_type, ['both', $vehicleType]))
-            ->when($request->filled('company_slug'), fn($c) => $c->where('slug', $request->company_slug))
+            ->filter(fn ($c) => in_array($c->company_type, ['both', $vehicleType]))
+            ->when($request->filled('company_slug'), fn ($c) => $c->where('slug', $request->company_slug))
             ->values();
 
         return $companies->map(function ($company) use ($request, $vehicleType, $valuation, $numPassengers) {
@@ -846,7 +860,7 @@ class QuotationController extends Controller
             $quotation->pvt_premium = $breakdown['pvt_premium'] ?? 0;
             $quotation->total_premium = $breakdown['total_premium'] ?? 0;
             $quotation->breakdown = $breakdown;
-            $quotation->quotation_number = 'CMP-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)) . '-' . strtoupper($company->slug);
+            $quotation->quotation_number = 'CMP-'.now()->format('Ymd').'-'.strtoupper(Str::random(4)).'-'.strtoupper($company->slug);
             $quotation->setRelation('company', $company);
 
             return $quotation;
@@ -868,7 +882,7 @@ class QuotationController extends Controller
             ->get()
             ->groupBy('category');
 
-        $isExcessProtectorOrLossOfUse = fn($r) => stripos($r->item_name, 'excess protector') !== false || stripos($r->item_name, 'loss of use') !== false;
+        $isExcessProtectorOrLossOfUse = fn ($r) => stripos($r->item_name, 'excess protector') !== false || stripos($r->item_name, 'loss of use') !== false;
 
         $additionalInfo = $rates->get('Optional Benefits', collect())
             ->merge($rates->get('Premium Rate', collect())->whereIn('item_name', ['Max Age New Business', 'Minimum Sum Insured']))
@@ -895,11 +909,11 @@ class QuotationController extends Controller
         return [
             'BENEFITS / COVER LIMITS' => $rates->get('Cover Limits', collect())
                 ->merge($rates->get('Extras', collect()))
-                ->reject(fn($r) => $r->item_name === 'Geographical Area'),
+                ->reject(fn ($r) => $r->item_name === 'Geographical Area'),
             'THIRD PARTY LIMITS OF LIABILITY' => $rates->get('Third Party Limits', collect()),
             'POLICY EXCESSES' => $rates->get('Excess', collect()),
             'SPECIAL CONDITIONS' => $specialConditions,
-            'ADDITIONAL INFO' => $additionalInfo->reject(fn($r) => $r->item_name === 'Minimum Sum Insured'),
+            'ADDITIONAL INFO' => $additionalInfo->reject(fn ($r) => $r->item_name === 'Minimum Sum Insured'),
         ];
     }
 
@@ -919,7 +933,8 @@ class QuotationController extends Controller
 
         $perCompany = $companies->values()->map(function ($c) use ($vehicleType, $movedToDetailedTable) {
             $categories = $this->compareRateCategoriesFor($c, $vehicleType);
-            $categories['SPECIAL CONDITIONS'] = $categories['SPECIAL CONDITIONS']->reject(fn($r) => in_array($r->item_name, $movedToDetailedTable));
+            $categories['SPECIAL CONDITIONS'] = $categories['SPECIAL CONDITIONS']->reject(fn ($r) => in_array($r->item_name, $movedToDetailedTable));
+
             return [
                 'slug' => $c->slug,
                 'name' => $c->name,
@@ -933,14 +948,14 @@ class QuotationController extends Controller
         }
 
         $categoryLabels = array_keys($perCompany->first()['categories']);
-        $companyColumns = $perCompany->map(fn($c) => ['slug' => $c['slug'], 'name' => $c['name'], 'logo' => $c['logo']])->values();
+        $companyColumns = $perCompany->map(fn ($c) => ['slug' => $c['slug'], 'name' => $c['name'], 'logo' => $c['logo']])->values();
 
         $matrix = [];
         foreach ($categoryLabels as $label) {
             $itemNames = collect();
             foreach ($perCompany as $company) {
                 foreach ($company['categories'][$label] as $item) {
-                    if (!$itemNames->contains($item->item_name)) {
+                    if (! $itemNames->contains($item->item_name)) {
                         $itemNames->push($item->item_name);
                     }
                 }
@@ -955,6 +970,7 @@ class QuotationController extends Controller
                     'item' => $itemName,
                     'values' => $perCompany->mapWithKeys(function ($company) use ($itemName, $label, $valuation) {
                         $match = $company['categories'][$label]->firstWhere('item_name', $itemName);
+
                         return [$company['slug'] => $this->compareFormatRateItemValue($match, $valuation, $itemName)];
                     }),
                 ];
@@ -976,7 +992,7 @@ class QuotationController extends Controller
         // A benefit that another underwriter has but this one doesn't isn't
         // "unknown" (a dash) — it means this underwriter simply doesn't offer
         // it, so say so explicitly instead of leaving a blank-looking dash.
-        if (!$item) {
+        if (! $item) {
             return 'No Cover';
         }
         // Decimal-cast columns (value/percentage) come back as numeric strings
@@ -988,19 +1004,22 @@ class QuotationController extends Controller
         $percentage = (float) ($item->percentage ?? 0);
 
         if ($item->item_name === 'Max Age New Business' && $value > 0) {
-            return number_format($value, 0) . ' years';
+            return number_format($value, 0).' years';
         }
         if ($percentage > 0) {
             if ($valuation > 0) {
-                $formula = $item->notes ?: (Rate::fmtPercent($item->percentage) . '% Min KES ' . number_format((float) ($item->min_value ?? 0), 0));
-                return 'KES ' . number_format((float) ($item->computeAmountFor($valuation) ?? 0), 2)
-                    . ' <span style="font-size:8px;color:#8a8f98">(' . e($formula) . ')</span>';
+                $formula = $item->notes ?: (Rate::fmtPercent($item->percentage).'% Min KES '.number_format((float) ($item->min_value ?? 0), 0));
+
+                return 'KES '.number_format((float) ($item->computeAmountFor($valuation) ?? 0), 2)
+                    .' <span style="font-size:8px;color:#8a8f98">('.e($formula).')</span>';
             }
-            return Rate::fmtPercent($item->percentage) . '%';
+
+            return Rate::fmtPercent($item->percentage).'%';
         }
         if ($value > 0) {
             $additional = (stripos($item->item_name, 'novice') !== false || stripos($item->item_name, 'young driver') !== false) ? ' additional' : '';
-            return 'KES ' . number_format($value, 0) . $additional;
+
+            return 'KES '.number_format($value, 0).$additional;
         }
         if ($item->notes) {
             return $item->notes;
@@ -1008,6 +1027,7 @@ class QuotationController extends Controller
         if (stripos($item->item_name, 'tracking device') !== false) {
             return 'No Cover';
         }
+
         return '—';
     }
 
@@ -1047,7 +1067,8 @@ class QuotationController extends Controller
         $data = $this->buildCompareAllPdfData($request);
         AuditService::activity('compare_all_previewed', 'Previewed the combined Compare All quotation PDF');
         $pdf = Pdf::loadView('pdf.compare-all-quotations', $data)->setPaper('a4', 'landscape');
-        return $pdf->stream('compare-all-insurers-' . now()->format('Ymd-His') . '.pdf');
+
+        return $pdf->stream('compare-all-insurers-'.now()->format('Ymd-His').'.pdf');
     }
 
     public function compareAllPdfDownload(Request $request)
@@ -1055,7 +1076,8 @@ class QuotationController extends Controller
         $data = $this->buildCompareAllPdfData($request);
         AuditService::activity('compare_all_downloaded', 'Downloaded the combined Compare All quotation PDF');
         $pdf = Pdf::loadView('pdf.compare-all-quotations', $data)->setPaper('a4', 'landscape');
-        return $pdf->download('compare-all-insurers-' . now()->format('Ymd-His') . '.pdf');
+
+        return $pdf->download('compare-all-insurers-'.now()->format('Ymd-His').'.pdf');
     }
 
     public function compareAllPdfEmail(Request $request)
@@ -1070,13 +1092,15 @@ class QuotationController extends Controller
         try {
             Mail::to($request->email)->send(new CompareAllQuotationsMail($quotations, $this->buildCompareAllPdfData($request)));
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::warning('Failed to email compare-all quotation: ' . $e->getMessage());
+            Log::warning('Failed to email compare-all quotation: '.$e->getMessage());
             AuditService::activity('compare_all_email_failed', "Failed to email Compare All quotations: {$e->getMessage()}", 'error');
+
             return response()->json(['success' => false, 'message' => 'We could not send the email. Please try again.'], 500);
         }
 
         AuditService::activity('compare_all_emailed', 'Compare All quotations emailed to the customer');
-        return response()->json(['success' => true, 'message' => 'Quotation comparison sent to ' . $request->email]);
+
+        return response()->json(['success' => true, 'message' => 'Quotation comparison sent to '.$request->email]);
     }
 
     /**
@@ -1128,7 +1152,7 @@ class QuotationController extends Controller
         $quotation->pvt_premium = $breakdown['pvt_premium'] ?? 0;
         $quotation->total_premium = $breakdown['total_premium'] ?? 0;
         $quotation->breakdown = $breakdown;
-        $quotation->quotation_number = 'QTE-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)) . '-' . strtoupper($company->slug);
+        $quotation->quotation_number = 'QTE-'.now()->format('Ymd').'-'.strtoupper(Str::random(4)).'-'.strtoupper($company->slug);
         $quotation->setRelation('company', $company);
 
         return $quotation;
@@ -1139,7 +1163,8 @@ class QuotationController extends Controller
         $quotation = $this->buildSingleQuotation($request);
         AuditService::activity('quotation_printed', "Quotation {$quotation->quotation_number} opened for printing/preview");
         $pdf = Pdf::loadView('pdf.quotation', ['quotation' => $quotation]);
-        return $pdf->stream('quotation-preview-' . now()->format('Ymd-His') . '.pdf');
+
+        return $pdf->stream('quotation-preview-'.now()->format('Ymd-His').'.pdf');
     }
 
     public function quotationPdfDownload(Request $request)
@@ -1147,7 +1172,8 @@ class QuotationController extends Controller
         $quotation = $this->buildSingleQuotation($request);
         AuditService::activity('quotation_downloaded', "Quotation {$quotation->quotation_number} downloaded as PDF");
         $pdf = Pdf::loadView('pdf.quotation', ['quotation' => $quotation]);
-        return $pdf->download('quotation-' . now()->format('Ymd-His') . '.pdf');
+
+        return $pdf->download('quotation-'.now()->format('Ymd-His').'.pdf');
     }
 
     public function regenerate(Request $request)
@@ -1171,12 +1197,13 @@ class QuotationController extends Controller
             ->latest()
             ->first();
 
-        if (!$existingQuotation) {
-            return redirect()->route('home')->with('error', 'No quotation found for vehicle registration ' . $registrationNumber . '. Please generate a new quote.');
+        if (! $existingQuotation) {
+            return redirect()->route('home')->with('error', 'No quotation found for vehicle registration '.$registrationNumber.'. Please generate a new quote.');
         }
 
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             session(['regenerate_registration' => $registrationNumber]);
+
             return redirect()->route('login')->with('info', 'Please log in to regenerate your quote.');
         }
 
@@ -1220,9 +1247,9 @@ class QuotationController extends Controller
             return $quotation;
         });
 
-        $user->notify(new \App\Notifications\QuotationStatusChanged($newQuotation, 'regenerated', 'generated'));
+        $user->notify(new QuotationStatusChanged($newQuotation, 'regenerated', 'generated'));
 
         return redirect()->route('my.quote', ['generated' => 1])
-            ->with('success', 'A quote for vehicle registration ' . $registrationNumber . ' has been found. Regenerating the quote.');
+            ->with('success', 'A quote for vehicle registration '.$registrationNumber.' has been found. Regenerating the quote.');
     }
 }

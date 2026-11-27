@@ -17,11 +17,15 @@ use Symfony\Component\Process\Process;
 class EsetScanService
 {
     public const STATUS_CLEAN = 'clean';
+
     public const STATUS_INFECTED = 'infected';
+
     public const STATUS_ERROR = 'error';
+
     public const STATUS_UNAVAILABLE = 'unavailable';
 
     protected string $binary;
+
     protected int $timeout;
 
     public function __construct()
@@ -62,7 +66,7 @@ class EsetScanService
 
         $process = new Process([
             $this->binary,
-            '--scan-path=' . $filePath,
+            '--scan-path='.$filePath,
             '--clean-mode=none', // leave the file alone so Laravel decides its fate
         ]);
         $process->setTimeout($this->timeout);
@@ -70,18 +74,18 @@ class EsetScanService
         try {
             $process->run();
         } catch (ProcessTimedOutException $e) {
-            Log::warning('ESET scan timed out: ' . $e->getMessage());
+            Log::warning('ESET scan timed out: '.$e->getMessage());
 
             return $this->result(self::STATUS_UNAVAILABLE, 'ESET scan timed out — passed intake checks only.');
         } catch (\Throwable $e) {
             // Binary missing / not executable — expected on local dev boxes
             // that do not run ESET Server Security.
-            Log::warning('ESET scanner unavailable: ' . $e->getMessage());
+            Log::warning('ESET scanner unavailable: '.$e->getMessage());
 
             return $this->result(self::STATUS_UNAVAILABLE, 'ESET scanner unavailable — passed intake checks only.');
         }
 
-        $output = trim($process->getOutput() . "\n" . $process->getErrorOutput());
+        $output = trim($process->getOutput()."\n".$process->getErrorOutput());
         $exitCode = $process->getExitCode();
 
         // Command-not-found wording means the scanner never actually ran.

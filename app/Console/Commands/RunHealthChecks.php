@@ -6,6 +6,7 @@ use App\Models\HealthCheck;
 use App\Models\User;
 use App\Notifications\SystemHealthAlert;
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
@@ -44,7 +45,7 @@ class RunHealthChecks extends Command
     {
         try {
             $start = microtime(true);
-            $response = (new \Illuminate\Http\Client\Factory)->timeout(10)->get(config('app.url'));
+            $response = (new Factory)->timeout(10)->get(config('app.url'));
             $time = round((microtime(true) - $start) * 1000);
             $status = $response->successful() ? 'up' : ($response->serverError() ? 'down' : 'degraded');
             $message = "{$response->status()} in {$time}ms";

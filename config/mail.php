@@ -155,10 +155,6 @@ return [
             'transport' => 'array',
         ],
 
-        'nav' => [
-            'transport' => 'nav',
-        ],
-
         'mailtrap' => [
             'transport' => 'mailtrap',
         ],

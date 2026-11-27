@@ -8,7 +8,10 @@
                 <h1 class="mt-0.5 text-xl font-bold text-white">{{ request()->routeIs('admin.audit.activity') ? 'Activity Logs' : 'Audit Trail' }}</h1>
                 <p class="mt-0.5 text-xs text-slate-400">{{ request()->routeIs('admin.audit.activity') ? 'Human-readable record of what each user did, when, and from where' : 'Structured record of data changes with before / after values' }}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                @unless(request()->routeIs('admin.audit.story'))
+                    <x-export-toolbar :dataset="request()->routeIs('admin.audit.activity') ? 'activity-logs' : 'audit-logs'" hero />
+                @endunless
                 <button type="button" id="refreshAudit"
                         class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg transition border border-white/20 text-white/80 hover:bg-white/10">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -26,6 +29,12 @@
                    class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg transition {{ request()->routeIs('admin.audit.story') ? 'bg-blue-500 text-white' : 'border border-white/20 text-white/80 hover:bg-white/10' }}">
                     User Story
                 </a>
+                @role('super-admin')
+                <a href="{{ route('admin.logs.errors') }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg transition border border-white/20 text-white/80 hover:bg-white/10">
+                    Error Logs
+                </a>
+                @endrole
             </div>
         </div>
 

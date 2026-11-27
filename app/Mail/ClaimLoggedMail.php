@@ -15,6 +15,7 @@ class ClaimLoggedMail extends Mailable
     use Queueable, SerializesModels;
 
     public array $claim;
+
     public array $attachmentPaths;
 
     public function __construct(array $claim, array $attachmentPaths = [])
@@ -31,14 +32,14 @@ class ClaimLoggedMail extends Mailable
         return collect($this->attachmentPaths)
             ->filter(function ($path) {
                 if (! file_exists($path) || filesize($path) === 0) {
-                    Log::warning('Claim email attachment skipped (missing or empty): ' . $path);
+                    Log::warning('Claim email attachment skipped (missing or empty): '.$path);
 
                     return false;
                 }
 
                 return true;
             })
-            ->map(fn($path) => Attachment::fromPath($path))
+            ->map(fn ($path) => Attachment::fromPath($path))
             ->values()
             ->all();
     }
@@ -49,7 +50,7 @@ class ClaimLoggedMail extends Mailable
         // customer data (and the internal claim number is just a fallback,
         // since the vehicle is the identity the underwriter knows the case by).
         return new Envelope(
-            subject: 'New Claim Logged - ' . ($this->claim['registration_number'] ?? ($this->claim['claim_number'] ?? '')),
+            subject: 'New Claim Logged - '.($this->claim['registration_number'] ?? ($this->claim['claim_number'] ?? '')),
         );
     }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use App\Models\EmailSetting;
 use App\Models\Sticker;
 use App\Models\StickerEmailLog;
 use App\Services\AuditService;
@@ -28,7 +29,7 @@ class StickerSettingsController extends Controller
             'pending_responses' => Sticker::where('status', 'issued')->whereNull('response_received_at')->count(),
         ];
 
-        $emailConfig = \App\Models\EmailSetting::whereIn('key', [
+        $emailConfig = EmailSetting::whereIn('key', [
             'sticker_email_from_address', 'sticker_email_from_name', 'sticker_email_reply_to',
             'sticker_email_subject_template', 'sticker_email_cc', 'sticker_turnaround_minutes',
         ])->pluck('value', 'key');
@@ -53,7 +54,7 @@ class StickerSettingsController extends Controller
             'pending_responses' => Sticker::where('status', 'issued')->whereNull('response_received_at')->count(),
         ];
 
-        $emailConfig = \App\Models\EmailSetting::whereIn('key', [
+        $emailConfig = EmailSetting::whereIn('key', [
             'sticker_email_from_address', 'sticker_email_from_name', 'sticker_email_reply_to',
             'sticker_email_subject_template', 'sticker_email_cc', 'sticker_turnaround_minutes',
         ])->pluck('value', 'key');
@@ -82,7 +83,7 @@ class StickerSettingsController extends Controller
         ];
 
         foreach ($settings as $key => $value) {
-            \App\Models\EmailSetting::updateOrCreate(
+            EmailSetting::updateOrCreate(
                 ['key' => $key],
                 ['value' => $value, 'type' => 'admin']
             );
@@ -115,7 +116,7 @@ class StickerSettingsController extends Controller
 
         if ($request->hasFile('response_document')) {
             $file = $request->file('response_document');
-            $filename = time() . '_' . uniqid() . '_' . preg_replace('/[^A-Za-z0-9_\-\.]/', '', $file->getClientOriginalName());
+            $filename = time().'_'.uniqid().'_'.preg_replace('/[^A-Za-z0-9_\-\.]/', '', $file->getClientOriginalName());
             $path = $file->storeAs('sticker-responses', $filename, 'public');
             $data['response_document_path'] = $path;
         }
@@ -125,7 +126,7 @@ class StickerSettingsController extends Controller
         StickerEmailLog::create([
             'sticker_id' => $sticker->id,
             'type' => 'inbound_from_underwriter',
-            'subject' => 'Re: Sticker Issuance Request - ' . $sticker->sticker_number,
+            'subject' => 'Re: Sticker Issuance Request - '.$sticker->sticker_number,
             'status' => 'received',
             'attachments' => $data['response_document_path'] ?? null,
             'metadata' => ['response_status' => $validated['response_status']],

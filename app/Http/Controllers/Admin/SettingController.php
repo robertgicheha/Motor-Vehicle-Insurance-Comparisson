@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ChangeRequest;
 use App\Models\Setting;
+use App\Models\User;
 use App\Notifications\NewChangeRequest;
 use App\Services\AuditService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class SettingController extends Controller
@@ -16,6 +19,7 @@ class SettingController extends Controller
     public function index()
     {
         $settings = Setting::all()->groupBy('group');
+
         return view('admin.settings.index', compact('settings'));
     }
 
@@ -38,11 +42,12 @@ class SettingController extends Controller
                 'data' => $request->settings,
                 'reason' => $request->input('reason', ''),
             ]);
-            $superAdmins = \App\Models\User::role('super-admin')->get();
+            $superAdmins = User::role('super-admin')->get();
             foreach ($superAdmins as $sa) {
                 $sa->notify(new NewChangeRequest($changeRequest));
             }
-            AuditService::activity('settings_update_requested', 'Settings update requested by ' . auth()->user()->name);
+            AuditService::activity('settings_update_requested', 'Settings update requested by '.auth()->user()->name);
+
             return back()->with('info', 'Your settings update request has been sent to the super-admin for approval.');
         }
 
@@ -56,15 +61,17 @@ class SettingController extends Controller
         return back()->with('success', 'Settings updated successfully.');
     }
 
-    private function runCacheCommand(string $command, string $label): \Illuminate\Http\RedirectResponse
+    private function runCacheCommand(string $command, string $label): RedirectResponse
     {
         try {
             Artisan::call($command);
-            AuditService::activity('cache_' . str_replace('.', '_', $command), $label . ' executed by ' . auth()->user()->name);
-            return back()->with('success', $label . ' completed successfully.');
+            AuditService::activity('cache_'.str_replace('.', '_', $command), $label.' executed by '.auth()->user()->name);
+
+            return back()->with('success', $label.' completed successfully.');
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning("Cache command {$command} failed: " . $e->getMessage());
-            return back()->with('error', 'Failed to run ' . $label . '. Please check the logs.');
+            Log::warning("Cache command {$command} failed: ".$e->getMessage());
+
+            return back()->with('error', 'Failed to run '.$label.'. Please check the logs.');
         }
     }
 
@@ -97,10 +104,12 @@ class SettingController extends Controller
     {
         try {
             Artisan::call('optimize:clear');
-            AuditService::activity('cache_all_cleared', 'All caches cleared by ' . auth()->user()->name);
+            AuditService::activity('cache_all_cleared', 'All caches cleared by '.auth()->user()->name);
+
             return back()->with('success', 'All caches cleared successfully.');
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Cache clear-all failed: ' . $e->getMessage());
+            Log::warning('Cache clear-all failed: '.$e->getMessage());
+
             return back()->with('error', 'Failed to clear all caches. Please check the logs.');
         }
     }

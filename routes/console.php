@@ -17,7 +17,7 @@ Artisan::command('inspire', function () {
 // Laravel's mail config entirely) — useful for confirming the API token
 // itself is valid, independent of which mailer app-wide config points at.
 Artisan::command('send-mail {to=robertgicheha3@gmail.com}', function (string $to) {
-    $email = (new MailtrapEmail())
+    $email = (new MailtrapEmail)
         ->from(new Address(config('mail.from.address'), config('mail.from.name')))
         ->to(new Address($to))
         ->subject('You are awesome!')

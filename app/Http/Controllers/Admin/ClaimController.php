@@ -24,7 +24,7 @@ class ClaimController extends Controller
         }
 
         if ($request->filled('claim_number')) {
-            $query->where('claim_number', 'like', '%' . $request->claim_number . '%');
+            $query->where('claim_number', 'like', '%'.$request->claim_number.'%');
         }
 
         $claims = $query->paginate(20);
@@ -47,7 +47,7 @@ class ClaimController extends Controller
     public function updateStatus(Request $request, Claim $claim)
     {
         $request->validate([
-            'status' => 'required|string|in:' . implode(',', array_keys(Claim::statuses())),
+            'status' => 'required|string|in:'.implode(',', array_keys(Claim::statuses())),
             'admin_notes' => 'nullable|string|max:2000',
             'settlement_amount' => 'nullable|numeric|min:0',
             'settlement_notes' => 'nullable|string|max:2000',
@@ -57,7 +57,7 @@ class ClaimController extends Controller
         $newStatus = $request->status;
 
         if ($oldStatus === $newStatus) {
-            return back()->with('info', 'Claim status is already ' . Claim::statuses()[$newStatus] . '.');
+            return back()->with('info', 'Claim status is already '.Claim::statuses()[$newStatus].'.');
         }
 
         $updateData = [
@@ -79,7 +79,7 @@ class ClaimController extends Controller
             $admin->notify(new ClaimStatusChanged($claim, $oldStatus, $newStatus));
         }
 
-        return back()->with('success', 'Claim status updated to ' . Claim::statuses()[$newStatus] . '.');
+        return back()->with('success', 'Claim status updated to '.Claim::statuses()[$newStatus].'.');
     }
 
     public function emailLogs(Request $request)

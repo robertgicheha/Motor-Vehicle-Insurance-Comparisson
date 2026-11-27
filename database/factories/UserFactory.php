@@ -25,7 +25,7 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'username' => 'user' . fake()->unique()->numberBetween(1, 1000000) . '_' . Str::lower(fake()->word()),
+            'username' => 'user'.fake()->unique()->numberBetween(1, 1000000).'_'.Str::lower(fake()->word()),
             'branch' => fake()->city(),
             'password' => static::$password ??= Hash::make('password'),
             'is_active' => true,

@@ -16,18 +16,18 @@ class NotificationController extends Controller
 
         $query = match ($tab) {
             'unread' => $user->unreadNotifications(),
-            'read'   => $user->notifications()->whereNotNull('read_at'),
-            'trash'  => Notification::onlyTrashed()
+            'read' => $user->notifications()->whereNotNull('read_at'),
+            'trash' => Notification::onlyTrashed()
                 ->where('notifiable_id', $user->getKey())
                 ->where('notifiable_type', $notifiableType),
-            default  => $user->notifications(),
+            default => $user->notifications(),
         };
 
         $notifications = $query->latest()->paginate(20);
 
-        $totalCount   = $user->notifications()->count();
-        $unreadCount  = $user->unreadNotifications()->count();
-        $readCount    = $totalCount - $unreadCount;
+        $totalCount = $user->notifications()->count();
+        $unreadCount = $user->unreadNotifications()->count();
+        $readCount = $totalCount - $unreadCount;
         $trashedCount = Notification::onlyTrashed()
             ->where('notifiable_id', $user->getKey())
             ->where('notifiable_type', $notifiableType)
@@ -43,6 +43,7 @@ class NotificationController extends Controller
     {
         $notification = auth()->user()->notifications()->findOrFail($id);
         $notification->markAsRead();
+
         return back()->with('success', 'Notification marked as read.');
     }
 
@@ -68,6 +69,7 @@ class NotificationController extends Controller
         } else {
             $user->unreadNotifications->markAsRead();
         }
+
         return back()->with('success', 'Notifications marked as read.');
     }
 
@@ -75,6 +77,7 @@ class NotificationController extends Controller
     {
         $notification = auth()->user()->notifications()->findOrFail($id);
         $notification->update(['read_at' => null]);
+
         return back()->with('success', 'Notification marked as unread.');
     }
 
@@ -82,6 +85,7 @@ class NotificationController extends Controller
     {
         $notification = auth()->user()->notifications()->findOrFail($id);
         $notification->delete();
+
         return back()->with('success', 'Notification moved to trash.');
     }
 
@@ -96,6 +100,7 @@ class NotificationController extends Controller
         } else {
             $user->notifications()->get()->each->delete();
         }
+
         return back()->with('success', 'Notifications moved to trash.');
     }
 
@@ -105,6 +110,7 @@ class NotificationController extends Controller
             ->where('notifiable_id', auth()->id())
             ->findOrFail($id);
         $notification->restore();
+
         return back()->with('success', 'Notification restored.');
     }
 
@@ -114,6 +120,7 @@ class NotificationController extends Controller
             ->where('notifiable_id', auth()->id())
             ->findOrFail($id);
         $notification->forceDelete();
+
         return back()->with('success', 'Notification permanently deleted.');
     }
 
@@ -123,6 +130,7 @@ class NotificationController extends Controller
             ->where('notifiable_id', auth()->id())
             ->where('notifiable_type', get_class(auth()->user()))
             ->forceDelete();
+
         return back()->with('success', 'Trash emptied.');
     }
 }

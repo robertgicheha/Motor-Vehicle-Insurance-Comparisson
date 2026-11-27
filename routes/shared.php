@@ -1,15 +1,19 @@
 <?php
 
+use App\Http\Controllers\CertificateController;
+use App\Http\Controllers\ClaimsController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\StickerController;
 use App\Http\Controllers\User\HelpController as UserHelpController;
-use App\Http\Controllers\ClaimsController;
-use App\Http\Controllers\CertificateController;
 use Illuminate\Support\Facades\Route;
+
+// Print / preview / PDF / Excel / CSV for every list (dataset decides who may access it).
+Route::get('/exports/{dataset}/{format}', ExportController::class)->name('exports.show')->middleware(['auth', 'online', 'throttle:60,1']);
 
 Route::get('/quotation/{quotation}/download-pdf', [QuotationController::class, 'publicDownloadPdf'])->name('quotation.download.pdf')->middleware(['auth', 'online']);
 

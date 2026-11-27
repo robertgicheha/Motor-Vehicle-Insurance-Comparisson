@@ -14,6 +14,7 @@ class ClaimReportMail extends Mailable
     use Queueable, SerializesModels;
 
     public string $label;
+
     public string $pdfContent;
 
     public function __construct(string $label, string $pdfContent)
@@ -25,7 +26,7 @@ class ClaimReportMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: $this->label . ' - ' . now()->format('d M Y'),
+            subject: $this->label.' - '.now()->format('d M Y'),
         );
     }
 
@@ -40,7 +41,7 @@ class ClaimReportMail extends Mailable
     public function attachments(): array
     {
         return [
-            Attachment::fromData(fn() => $this->pdfContent, str($this->label)->slug() . '-' . now()->format('Ymd') . '.pdf')
+            Attachment::fromData(fn () => $this->pdfContent, str($this->label)->slug().'-'.now()->format('Ymd').'.pdf')
                 ->withMime('application/pdf'),
         ];
     }

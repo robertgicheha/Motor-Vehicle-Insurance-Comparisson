@@ -2,218 +2,108 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Insurance Sticker - {{ $sticker->sticker_number }}</title>
+    <title>Insurance Certificate - {{ $sticker->sticker_number }}</title>
     <style>
-        @page { 
-            margin: 0; 
-            size: A4 portrait;
-        }
+        @page { size: A4 portrait; margin: 10mm; }
         * { box-sizing: border-box; }
-        body {
-            font-family: 'DejaVu Sans', Arial, sans-serif;
-            margin: 0;
-            padding: 10mm;
-            background: #fff;
-            color: #1a1a2e;
-        }
-        .certificate-wrapper {
-            border: 3px solid #263B8B;
-            border-radius: 12px;
-            overflow: hidden;
-            page-break-inside: avoid;
-        }
-        .certificate-header {
-            background: linear-gradient(135deg, #263B8B, #0066B3);
-            color: white;
-            padding: 14px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .certificate-header h1 {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-        .certificate-header .badge {
-            background: rgba(255,255,255,0.2);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: bold;
-        }
-        .certificate-body {
-            padding: 18px 22px;
-        }
-        .sticker-number-display {
-            text-align: center;
-            margin-bottom: 14px;
-            padding: 8px;
-            background: #f8fafc;
-            border: 2px dashed #cbd5e1;
-            border-radius: 8px;
-        }
-        .sticker-number-display .num {
-            font-size: 22px;
-            font-weight: 900;
-            font-family: 'Courier New', monospace;
-            color: #263B8B;
-            letter-spacing: 2px;
-        }
-        .sticker-number-display .label {
-            font-size: 9px;
-            text-transform: uppercase;
-            color: #64748b;
-            letter-spacing: 2px;
-        }
-        .company-name-display {
-            text-align: center;
-            font-size: 20px;
-            font-weight: 800;
-            color: #263B8B;
-            margin-bottom: 12px;
-        }
-        .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px 20px;
-            margin-bottom: 14px;
-        }
-        .info-grid .item .lbl {
-            font-size: 8px;
-            text-transform: uppercase;
-            color: #64748b;
-            letter-spacing: 0.5px;
-        }
-        .info-grid .item .val {
-            font-size: 13px;
-            font-weight: 700;
-            color: #1a1a2e;
-        }
-        .divider {
-            border: none;
-            border-top: 2px solid #e2e8f0;
-            margin: 12px 0;
-        }
-        .premium-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 14px;
-            background: #f0f7ff;
-            border-radius: 8px;
-            border: 1px solid #bfdbfe;
-            margin-bottom: 12px;
-        }
-        .premium-row .lbl {
-            font-size: 11px;
-            text-transform: uppercase;
-            color: #475569;
-            font-weight: 600;
-        }
-        .premium-row .amt {
-            font-size: 20px;
-            font-weight: 900;
-            color: #0066B3;
-        }
-        .terms {
-            font-size: 8px;
-            color: #94a3b8;
-            line-height: 1.4;
-            text-align: center;
-        }
-        .windscreen-notice {
-            background: #fef9c3;
-            border: 1px solid #facc15;
-            border-radius: 6px;
-            padding: 8px 12px;
-            margin: 10px 0;
-            text-align: center;
-            font-size: 9px;
-            font-weight: 600;
-            color: #854d0e;
-        }
+        body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9.5px; color: #1a1a2e; margin: 0; padding: 0; background: #fff; }
+        .mic-banner { text-align: center; padding: 6px 0 4px; }
+        .mic-banner img { max-height: 36px; }
+        .letterhead { display: flex; justify-content: space-between; align-items: stretch; min-height: 64px; border-bottom: 1.5px solid #dde3ed; }
+        .lh-left { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 8px 26px; min-width: 220px; }
+        .lh-left img { max-height: 34px; max-width: 180px; object-fit: contain; }
+        .lh-left .lh-fallback-name { font-size: 18px; font-weight: 800; color: #1a1a2e; display: none; }
+        .lh-left .lh-caption { margin-top: 4px; font-size: 10px; }
+        .lh-left .lh-caption .lh-company-name { font-weight: 700; color: #1a1a2e; }
+        .lh-right { flex: 1; display: flex; align-items: center; justify-content: flex-end; padding: 8px 26px; text-align: right; }
+        .lh-right p { font-size: 10px; line-height: 1.4; color: #6b7280; margin: 0; }
+        .pdf-body { padding: 10px 26px; }
+        .report-title { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; margin: 8px 0 2px; text-decoration: underline; }
+        .meta-line { font-size: 9.5px; color: #6b7280; margin: 0 0 8px; line-height: 1.5; }
+        .section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #1a1a2e; margin: 10px 0 4px; padding-bottom: 3px; border-bottom: 1.5px solid #dde3ed; }
+        table { width: 100%; border-collapse: collapse; margin: 5px 0; font-size: 9.5px; }
+        th { background: #f0f4fa; padding: 4px 8px; text-align: left; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; border: 1px solid #dde3ed; width: 22%; }
+        td { padding: 4px 8px; border: 1px solid #dde3ed; }
+        .total-row td { background: #263B8B; color: #fff; font-weight: bold; font-size: 11px; }
+        .pdf-footer-text { padding: 8px 26px; background: #f8f9fb; border-top: 1px solid #dde3ed; font-size: 9px; color: #6b7280; line-height: 1.4; }
+
+        /* Cut-out windscreen sticker */
+        .cutout-hint { margin: 14px 26px 4px; font-size: 8.5px; color: #94a3b8; text-align: center; letter-spacing: .05em; text-transform: uppercase; }
+        .sticker { margin: 0 26px 12px; border: 2px dashed #263B8B; border-radius: 8px; padding: 10px 14px; page-break-inside: avoid; }
+        .sticker .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #dde3ed; padding-bottom: 6px; margin-bottom: 6px; }
+        .sticker .brand { font-weight: 800; font-size: 12px; color: #263B8B; }
+        .sticker .num { font-family: 'Courier New', monospace; font-size: 18px; font-weight: 900; letter-spacing: 1px; }
+        .sticker .grid { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 9.5px; }
+        .sticker .grid b { color: #64748b; font-weight: 600; text-transform: uppercase; font-size: 7.5px; display: block; }
+        .notice { margin-top: 8px; padding: 5px 8px; background: #fef9c3; border: 1px solid #facc15; color: #854d0e; font-size: 8.5px; font-weight: 600; text-align: center; }
+
+        .toolbar { position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; justify-content: flex-end; padding: 8px 26px; background: #263B8B; }
+        .toolbar button { font: 600 12px sans-serif; padding: 6px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; cursor: pointer; }
+        .toolbar button.primary { background: #fff; color: #263B8B; }
         @media print {
-            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .no-print { display: none; }
+            .toolbar { display: none; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
 <body>
-    <div class="no-print" style="text-align:center;margin-bottom:10px;font-size:12px;color:#64748b;">
-        Print this page in <strong>color</strong>, cut along the border and affix to your windscreen.
+    @php
+        $company = $sticker->company;
+        $generated = $sticker->generated_at ?? $sticker->created_at;
+        $fmtDate = fn ($d) => $d ? \Illuminate\Support\Carbon::parse($d)->format('d M Y') : '—';
+    @endphp
+
+    <div class="toolbar">
+        <button class="primary" onclick="window.print()">Print</button>
+        <button onclick="window.close()">Close</button>
     </div>
 
-    <div class="certificate-wrapper">
-        <div class="certificate-header">
-            <h1>{{ $sticker->company->name }}</h1>
-            <span class="badge">{{ $sticker->cover_type }}</span>
+    @include('pdf.partials.report-head', ['company' => $company, 'mode' => 'html'])
+
+    <div class="pdf-body">
+        <div class="report-title">Motor Insurance Certificate</div>
+        <p class="meta-line">
+            Certificate Ref: {{ $sticker->sticker_number }}
+            @if($sticker->underwriter_sticker_no)&nbsp;&middot;&nbsp; Underwriter Ref: {{ $sticker->underwriter_sticker_no }}@endif
+            &nbsp;&middot;&nbsp; Underwriter: {{ $company->name }}
+            &nbsp;&middot;&nbsp; Generated: {{ $generated->format('d F Y, h:i A') }}
+        </p>
+
+        <div class="section-title">Vehicle Details</div>
+        <table>
+            <tr><th>Registration</th><td>{{ $sticker->vehicle_registration ?? 'N/A' }}</td><th>Vehicle</th><td>{{ $sticker->car_make }} {{ $sticker->car_model }} ({{ $sticker->car_year }})</td></tr>
+            <tr><th>Chassis No.</th><td>{{ $sticker->chassis_number ?? '—' }}</td><th>Engine No.</th><td>{{ $sticker->engine_number ?? '—' }}</td></tr>
+            <tr><th>Colour</th><td>{{ $sticker->color ?? '—' }}</td><th>Client Type</th><td>{{ ucfirst($sticker->client_type ?? 'individual') }}</td></tr>
+        </table>
+
+        <div class="section-title">Cover Details</div>
+        <table>
+            <tr><th>Cover Type</th><td>{{ $sticker->cover_type ?? '—' }}</td><th>Valuation</th><td>KES {{ number_format((float) $sticker->car_valuation) }}</td></tr>
+            <tr><th>Cover Start</th><td>{{ $fmtDate($sticker->cover_start_date) }}</td><th>Cover End</th><td>{{ $fmtDate($sticker->cover_end_date) }}</td></tr>
+            <tr class="total-row"><td colspan="2">Premium Paid</td><td colspan="2" style="text-align:right">KES {{ number_format((float) $sticker->premium) }}</td></tr>
+        </table>
+    </div>
+
+    <div class="cutout-hint">&#9986; Cut along the dashed border and affix to the inside of the windscreen</div>
+    <div class="sticker">
+        <div class="top">
+            <span class="brand">{{ $company->name }}</span>
+            <span class="num">{{ $sticker->sticker_number }}</span>
         </div>
-
-        <div class="certificate-body">
-            <div class="sticker-number-display">
-                <div class="label">Sticker ID</div>
-                <div class="num">{{ $sticker->sticker_number }}</div>
-            </div>
-
-            <div class="company-name-display">MOTOR INSURANCE STICKER</div>
-
-            <hr class="divider">
-
-            <div class="info-grid">
-                <div class="item">
-                    <div class="lbl">Client Type</div>
-                    <div class="val">{{ ucfirst($sticker->client_type ?? 'individual') }}</div>
-                </div>
-                <div class="item">
-                    <div class="lbl">Registration</div>
-                    <div class="val">{{ $sticker->vehicle_registration ?? 'N/A' }}</div>
-                </div>
-                <div class="item">
-                    <div class="lbl">Vehicle</div>
-                    <div class="val">{{ $sticker->car_make }} {{ $sticker->car_model }} ({{ $sticker->car_year }})</div>
-                </div>
-                <div class="item">
-                    <div class="lbl">Insurance Company</div>
-                    <div class="val">{{ $sticker->company->name }}</div>
-                </div>
-                <div class="item">
-                    <div class="lbl">Valuation</div>
-                    <div class="val">KES {{ number_format($sticker->car_valuation) }}</div>
-                </div>
-                <div class="item">
-                    <div class="lbl">Cover Type</div>
-                    <div class="val">{{ $sticker->cover_type }}</div>
-                </div>
-            </div>
-
-            <div class="premium-row">
-                <span class="lbl">Premium Paid</span>
-                <span class="amt">KES {{ number_format($sticker->premium) }}</span>
-            </div>
-
-            <div class="windscreen-notice">
-                This sticker must be displayed on the vehicle windscreen at all times.
-                Print in color on standard paper and affix to the inside of the windscreen.
-            </div>
-
-            <div class="terms">
-                <strong>{{ $sticker->company->name }}</strong> &mdash; Policy subject to standard terms and conditions.<br>
-                Generated: {{ $sticker->generated_at?->format('d M Y h:i A') ?? $sticker->created_at->format('d M Y h:i A') }}<br>
-                Sticker ID #{{ $sticker->sticker_number }} &mdash; LOLC Microfinance Bank
-            </div>
+        <div class="grid">
+            <div><b>Registration</b>{{ $sticker->vehicle_registration ?? 'N/A' }}</div>
+            <div><b>Vehicle</b>{{ $sticker->car_make }} {{ $sticker->car_model }}</div>
+            <div><b>Cover</b>{{ $sticker->cover_type ?? '—' }}</div>
+            <div><b>Valid Until</b>{{ $fmtDate($sticker->cover_end_date) }}</div>
         </div>
+        <div class="notice">This sticker must be displayed on the vehicle windscreen at all times.</div>
     </div>
 
-    <div class="no-print" style="text-align:center;margin-top:14px;">
-        <button onclick="window.print()" style="padding:10px 28px;background:#0066B3;color:white;border:none;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;">
-            Print Sticker
-        </button>
+    <div class="pdf-footer-text">
+        KENYA | UGANDA | TANZANIA | Policy subject to {{ $company->name }} standard terms and conditions.<br>
+        LOLC Microfinance Bank &middot; www.micglobalrisks.com
     </div>
 
-    <script>
-    window.onload = function() { setTimeout(function() { window.print(); }, 500); };
-    </script>
+    <script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 500); });</script>
 </body>
 </html>

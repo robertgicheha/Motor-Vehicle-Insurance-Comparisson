@@ -16,14 +16,12 @@ class CompareAllQuotationsMail extends Mailable
     use Queueable, SerializesModels;
 
     /**
-     * @param Collection $quotations Unsaved Quotation instances (one per insurer), as built by
-     *                                QuotationController::buildCompareAllQuotations() — used for the email body summary table.
-     * @param array $pdfData Combined comparison data built by QuotationController::buildCompareAllPdfData(),
-     *                        used to render the same side-by-side comparison PDF as quotation-compare.blade.php.
+     * @param  Collection  $quotations  Unsaved Quotation instances (one per insurer), as built by
+     *                                  QuotationController::buildCompareAllQuotations() — used for the email body summary table.
+     * @param  array  $pdfData  Combined comparison data built by QuotationController::buildCompareAllPdfData(),
+     *                          used to render the same side-by-side comparison PDF as quotation-compare.blade.php.
      */
-    public function __construct(public Collection $quotations, public array $pdfData = [])
-    {
-    }
+    public function __construct(public Collection $quotations, public array $pdfData = []) {}
 
     public function envelope(): Envelope
     {
@@ -49,8 +47,8 @@ class CompareAllQuotationsMail extends Mailable
 
         return [
             Attachment::fromData(
-                fn() => $pdf->output(),
-                'compare-all-insurers-' . now()->format('Ymd-His') . '.pdf'
+                fn () => $pdf->output(),
+                'compare-all-insurers-'.now()->format('Ymd-His').'.pdf'
             )->withMime('application/pdf'),
         ];
     }

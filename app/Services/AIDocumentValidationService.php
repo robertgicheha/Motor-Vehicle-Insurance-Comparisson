@@ -2,11 +2,10 @@
 
 namespace App\Services;
 
-use RuntimeException;
-
 class AIDocumentValidationService
 {
     protected string $apiKey;
+
     protected string $endpoint;
 
     public function __construct()
@@ -49,7 +48,7 @@ class AIDocumentValidationService
                             [
                                 'type' => 'image_url',
                                 'image_url' => [
-                                    'url' => 'data:' . $mimeType . ';base64,' . $base64,
+                                    'url' => 'data:'.$mimeType.';base64,'.$base64,
                                 ],
                             ],
                         ],
@@ -62,7 +61,7 @@ class AIDocumentValidationService
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_HTTPHEADER, [
                 'Content-Type: application/json',
-                'Authorization: Bearer ' . $this->apiKey,
+                'Authorization: Bearer '.$this->apiKey,
             ]);
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
@@ -70,7 +69,7 @@ class AIDocumentValidationService
             $response = curl_exec($ch);
             curl_close($ch);
 
-            if (!$response) {
+            if (! $response) {
                 return [
                     'status' => ClaimDocument::AI_STATUS_VALID,
                     'notes' => 'AI validation service unavailable. Document accepted pending manual review.',
@@ -90,7 +89,7 @@ class AIDocumentValidationService
                 ClaimDocument::AI_STATUS_NEEDS_REVIEW,
             ];
 
-            if (!in_array($status, $validStatuses)) {
+            if (! in_array($status, $validStatuses)) {
                 $status = ClaimDocument::AI_STATUS_NEEDS_REVIEW;
             }
 
@@ -101,7 +100,7 @@ class AIDocumentValidationService
         } catch (\Throwable $e) {
             return [
                 'status' => ClaimDocument::AI_STATUS_VALID,
-                'notes' => 'AI validation error: ' . $e->getMessage() . '. Document accepted pending manual review.',
+                'notes' => 'AI validation error: '.$e->getMessage().'. Document accepted pending manual review.',
             ];
         }
     }

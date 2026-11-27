@@ -152,7 +152,7 @@ return new class extends Migration
 
                 $candidates = array_filter([
                     trim((string) $user->name),
-                    trim(((string) $user->first_name) . ' ' . ((string) $user->last_name)),
+                    trim(((string) $user->first_name).' '.((string) $user->last_name)),
                 ]);
 
                 foreach ($candidates as $candidate) {

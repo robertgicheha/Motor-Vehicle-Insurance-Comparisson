@@ -18,6 +18,7 @@ class QuotationMail extends Mailable
     use Queueable, SerializesModels, UsesEmailTemplate;
 
     public Quotation $quotation;
+
     protected array $breakdown;
 
     public function __construct(Quotation $quotation)
@@ -44,7 +45,7 @@ class QuotationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: $this->envelopeSubject($this->template('quotation'), 'A Quotation ' . $this->quotation->quotation_number . ' has been created successfully', $this->variables()),
+            subject: $this->envelopeSubject($this->template('quotation'), 'A Quotation '.$this->quotation->quotation_number.' has been created successfully', $this->variables()),
         );
     }
 
@@ -72,7 +73,7 @@ class QuotationMail extends Mailable
             'customer_name' => 'Customer',
             'quotation_number' => $this->quotation->quotation_number,
             'company' => $this->quotation->company?->name ?? 'N/A',
-            'vehicle' => trim(($this->quotation->car_make ?? '') . ' ' . ($this->quotation->car_model ?? '')),
+            'vehicle' => trim(($this->quotation->car_make ?? '').' '.($this->quotation->car_model ?? '')),
             'valuation' => number_format($this->quotation->car_valuation, 2),
             'premium' => number_format($this->breakdown['basic_premium'] ?? $this->quotation->premium, 2),
             'total_premium' => number_format($this->breakdown['total_premium'] ?? $this->quotation->total_premium, 2),
@@ -84,9 +85,10 @@ class QuotationMail extends Mailable
     public function attachments(): array
     {
         $pdf = Pdf::loadView('pdf.quotation', ['quotation' => $this->quotation]);
+
         return [
             Attachment::fromData(
-                fn() => $pdf->output(),
+                fn () => $pdf->output(),
                 "quotation-{$this->quotation->quotation_number}.pdf"
             )->withMime('application/pdf'),
         ];

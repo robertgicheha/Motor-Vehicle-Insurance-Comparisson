@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Media;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class MediaController extends Controller
@@ -31,6 +30,7 @@ class MediaController extends Controller
                 $item['created_at'] = null;
                 $item['in_db'] = false;
             }
+
             return $item;
         })->sortByDesc('created_at');
 
@@ -41,7 +41,7 @@ class MediaController extends Controller
     {
         $dir = public_path('images');
         $items = collect();
-        if (!is_dir($dir)) {
+        if (! is_dir($dir)) {
             return $items;
         }
         $extensions = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp', 'ico'];
@@ -51,7 +51,7 @@ class MediaController extends Controller
             if ($file->isFile() && in_array(strtolower($file->getExtension()), $extensions)) {
                 $subPathname = $files->getSubPathname();
                 $subPathname = str_replace('\\', '/', $subPathname);
-                $relativePath = 'images/' . $subPathname;
+                $relativePath = 'images/'.$subPathname;
                 $encodedSegments = array_map('rawurlencode', explode('/', $relativePath));
                 $items->push([
                     'filename' => $file->getFilename(),
@@ -62,6 +62,7 @@ class MediaController extends Controller
                 ]);
             }
         }
+
         return $items;
     }
 
@@ -77,20 +78,20 @@ class MediaController extends Controller
             }
 
             $targetDir = public_path('images');
-            if (!is_dir($targetDir)) {
+            if (! is_dir($targetDir)) {
                 mkdir($targetDir, 0755, true);
             }
 
             $file = $request->file('file');
             $originalFilename = $file->getClientOriginalName();
-            $filename = time() . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '', $originalFilename);
+            $filename = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/', '', $originalFilename);
 
             $file->move($targetDir, $filename);
 
             $media = Media::create([
                 'filename' => $filename,
                 'original_filename' => $originalFilename,
-                'path' => 'images/' . $filename,
+                'path' => 'images/'.$filename,
                 'mime_type' => $file->getMimeType(),
                 'file_size' => $file->getSize(),
                 'disk' => 'public_images',
@@ -112,11 +113,11 @@ class MediaController extends Controller
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'error' => 'Upload failed: ' . $e->getMessage(),
+                    'error' => 'Upload failed: '.$e->getMessage(),
                 ], 500);
             }
 
-            return back()->withErrors(['file' => 'Upload failed: ' . $e->getMessage()]);
+            return back()->withErrors(['file' => 'Upload failed: '.$e->getMessage()]);
         }
     }
 
@@ -128,12 +129,12 @@ class MediaController extends Controller
     private function resolveMediaPath(string $relativePath): ?string
     {
         $mediaRoot = realpath(public_path('images'));
-        if (!$mediaRoot) {
+        if (! $mediaRoot) {
             return null;
         }
 
         $real = realpath(public_path(ltrim($relativePath, '/')));
-        if ($real === false || !str_starts_with($real, $mediaRoot . DIRECTORY_SEPARATOR)) {
+        if ($real === false || ! str_starts_with($real, $mediaRoot.DIRECTORY_SEPARATOR)) {
             return null;
         }
 
@@ -153,12 +154,12 @@ class MediaController extends Controller
 
         $oldPath = $this->resolveMediaPath($request->old_path);
 
-        if (!$oldPath) {
+        if (! $oldPath) {
             return back()->withErrors(['file' => 'File not found.']);
         }
 
         $dir = dirname($oldPath);
-        $newPath = $dir . DIRECTORY_SEPARATOR . $request->new_name;
+        $newPath = $dir.DIRECTORY_SEPARATOR.$request->new_name;
 
         if (file_exists($newPath)) {
             return back()->withErrors(['file' => 'A file with that name already exists.']);
@@ -167,11 +168,11 @@ class MediaController extends Controller
         rename($oldPath, $newPath);
 
         $relativeOld = ltrim($request->old_path, '/');
-        $relativeNew = dirname($relativeOld) . '/' . $request->new_name;
+        $relativeNew = dirname($relativeOld).'/'.$request->new_name;
 
         Media::where('path', $relativeOld)->update(['path' => $relativeNew, 'filename' => $request->new_name]);
 
-        AuditService::activity('media_renamed', "Media file renamed: " . basename($oldPath) . " → {$request->new_name}");
+        AuditService::activity('media_renamed', 'Media file renamed: '.basename($oldPath)." → {$request->new_name}");
 
         return back()->with('success', 'File renamed successfully.');
     }
@@ -195,7 +196,7 @@ class MediaController extends Controller
         $decodedPath = base64_decode($path);
         $filePath = $this->resolveMediaPath($decodedPath);
 
-        if (!$filePath) {
+        if (! $filePath) {
             return back()->withErrors(['file' => 'File not found.']);
         }
 
@@ -205,7 +206,7 @@ class MediaController extends Controller
 
         Media::where('path', $decodedPath)->delete();
 
-        AuditService::activity('media_deleted', "Media file deleted: " . basename($decodedPath));
+        AuditService::activity('media_deleted', 'Media file deleted: '.basename($decodedPath));
 
         return back()->with('success', 'File deleted successfully.');
     }

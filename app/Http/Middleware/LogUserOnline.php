@@ -12,10 +12,11 @@ class LogUserOnline
     {
         if (auth()->check()) {
             $user = auth()->user();
-            if (!$user->last_online_at || $user->last_online_at->lt(now()->subMinute())) {
+            if (! $user->last_online_at || $user->last_online_at->lt(now()->subMinute())) {
                 $user->update(['last_online_at' => now()]);
             }
         }
+
         return $next($request);
     }
 }

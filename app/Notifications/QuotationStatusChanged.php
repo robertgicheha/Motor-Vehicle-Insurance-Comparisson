@@ -11,7 +11,9 @@ class QuotationStatusChanged extends Notification
     use Queueable;
 
     public Quotation $quotation;
+
     public string $oldStatus;
+
     public string $newStatus;
 
     public function __construct(Quotation $quotation, string $oldStatus, string $newStatus)

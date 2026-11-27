@@ -7,6 +7,8 @@ use App\Models\Company;
 use App\Models\Quotation;
 use App\Models\Rate;
 use App\Models\Sticker;
+use App\Services\AuditService;
+use App\Services\PremiumCalculationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -23,6 +25,7 @@ class PublicController extends Controller
             ->groupBy('company_id')
             ->get()
             ->keyBy('company_id');
+
         return view('motor-quote', compact('companies', 'coverage', 'companyStats'));
     }
 
@@ -31,17 +34,18 @@ class PublicController extends Controller
         $companies = Company::active()->with('rates')->get();
         $vehicleType = 'private';
         $companyColors = ['#003087', '#0066B3', '#00205B', '#ED1D25'];
-        $companyData = $companies->filter(fn($c) => in_array($c->company_type, ['private', 'both']))->map(function ($c, $i) use ($companyColors, $vehicleType) {
+        $companyData = $companies->filter(fn ($c) => in_array($c->company_type, ['private', 'both']))->map(function ($c, $i) use ($companyColors, $vehicleType) {
             $rate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate');
             $pvtRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PVT Rate');
             $pllRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PLL Per Person');
             $rateAbove = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate Above 2.5M');
+
             return [
                 'slug' => $c->slug,
                 'name' => $c->name,
                 'logo' => $c->logoUrl(),
                 'rate' => $rate ? (float) $rate->percentage / 100 : 0,
-                'rate_display' => $rate ? ((float)$rate->percentage) . '%' : '—',
+                'rate_display' => $rate ? ((float) $rate->percentage).'%' : '—',
                 'minPremium' => $rate ? (float) $rate->min_premium : 0,
                 'isPvtInclusive' => $rate ? (bool) $rate->is_pvt_inclusive : false,
                 'pvtRate' => $pvtRate ? (float) $pvtRate->percentage / 100 : 0,
@@ -58,6 +62,7 @@ class PublicController extends Controller
             ->groupBy('company_id')
             ->get()
             ->keyBy('company_id');
+
         return view('motor-private', compact('companies', 'companyData', 'companyStats'));
     }
 
@@ -66,17 +71,18 @@ class PublicController extends Controller
         $companies = Company::active()->with('rates')->get();
         $vehicleType = 'psv';
         $companyColors = ['#003087', '#0066B3', '#00205B', '#ED1D25'];
-        $companyData = $companies->filter(fn($c) => in_array($c->company_type, ['psv', 'both']))->map(function ($c, $i) use ($companyColors, $vehicleType) {
+        $companyData = $companies->filter(fn ($c) => in_array($c->company_type, ['psv', 'both']))->map(function ($c, $i) use ($companyColors, $vehicleType) {
             $rate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate');
             $pvtRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PVT Rate');
             $pllRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PLL Per Person');
             $rateAbove = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate Above 2.5M');
+
             return [
                 'slug' => $c->slug,
                 'name' => $c->name,
                 'logo' => $c->logoUrl(),
                 'rate' => $rate ? (float) $rate->percentage / 100 : 0,
-                'rate_display' => $rate ? ((float)$rate->percentage) . '%' : '—',
+                'rate_display' => $rate ? ((float) $rate->percentage).'%' : '—',
                 'minPremium' => $rate ? (float) $rate->min_premium : 0,
                 'isPvtInclusive' => $rate ? (bool) $rate->is_pvt_inclusive : false,
                 'pvtRate' => $pvtRate ? (float) $pvtRate->percentage / 100 : 0,
@@ -93,6 +99,7 @@ class PublicController extends Controller
             ->groupBy('company_id')
             ->get()
             ->keyBy('company_id');
+
         return view('motor-psv', compact('companies', 'companyData', 'companyStats'));
     }
 
@@ -107,11 +114,11 @@ class PublicController extends Controller
             $selectedCompany = $companies->firstWhere('slug', $company);
         }
 
-        $companiesForType = $companies->filter(fn($c) => in_array($c->company_type, ['both', $vehicleType]));
+        $companiesForType = $companies->filter(fn ($c) => in_array($c->company_type, ['both', $vehicleType]));
         $coverage = $this->getCoverageData($companiesForType);
 
         $companyColors = ['#003087', '#0066B3', '#00205B', '#ED1D25'];
-        $companyData = $companiesForType->values()->map(function ($c, $i) use ($companyColors, $vehicleType) {
+        $companyData = $companiesForType->values()->map(function ($c, $i) use ($vehicleType) {
             $rate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate');
             $pvtRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PVT Rate');
             $pllRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PLL Per Person');
@@ -121,6 +128,7 @@ class PublicController extends Controller
             $geoAreaRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Geographical Area');
             $minSumInsuredRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Minimum Sum Insured');
             $minSumInsured = $vehicleType === 'psv' ? (float) $c->min_sum_insured_psv : (float) $c->min_sum_insured_private;
+
             return [
                 'slug' => $c->slug,
                 'name' => $c->name,
@@ -136,10 +144,10 @@ class PublicController extends Controller
                 'minPremiumAbove2_5M' => $rateAbove ? (float) $rateAbove->min_premium : 0,
                 'maxAge' => $maxAgeRate ? (int) $maxAgeRate->value : 99,
                 'minSumInsured' => $minSumInsured,
-                'minSumInsuredText' => $minSumInsured ? 'KES ' . number_format($minSumInsured, 0) : ($minSumInsuredRate?->notes ?? '—'),
-                'maxAgeText' => $maxAgeRate ? $maxAgeRate->value . ' years' : '—',
+                'minSumInsuredText' => $minSumInsured ? 'KES '.number_format($minSumInsured, 0) : ($minSumInsuredRate?->notes ?? '—'),
+                'maxAgeText' => $maxAgeRate ? $maxAgeRate->value.' years' : '—',
                 'excessProtector' => $excessProtectorRate?->notes ?? null,
-                'geoArea' => $geoAreaRate?->notes ?? ($geoAreaRate?->value ? 'KES ' . number_format($geoAreaRate->value, 0) : null),
+                'geoArea' => $geoAreaRate?->notes ?? ($geoAreaRate?->value ? 'KES '.number_format($geoAreaRate->value, 0) : null),
             ];
         })->values();
 
@@ -182,7 +190,7 @@ class PublicController extends Controller
 
         // No company picked (or an unknown slug) — show the standalone all-insurers
         // comparison view instead of the single-quotation one.
-        if (!$selectedCompany) {
+        if (! $selectedCompany) {
             $benefitsComparison = $this->benefitsComparisonMatrix($companiesForType, $vehicleType, $carValuation);
 
             return view('quotation-compare', compact('companies', 'taxRate', 'coverage', 'companyData', 'userQuotation', 'hardcodedLogos', '__compareAllLogoUrl', 'vehicleType', 'numPassengers', 'benefitsComparison'));
@@ -208,7 +216,7 @@ class PublicController extends Controller
         // Excess Protector and Loss of Use are always shown with the fixed
         // wording below (see SPECIAL CONDITIONS) instead of whatever the rate
         // settings say for these two items, so drop the real rows here.
-        $isExcessProtectorOrLossOfUse = fn($r) => stripos($r->item_name, 'excess protector') !== false || stripos($r->item_name, 'loss of use') !== false;
+        $isExcessProtectorOrLossOfUse = fn ($r) => stripos($r->item_name, 'excess protector') !== false || stripos($r->item_name, 'loss of use') !== false;
 
         $additionalInfo = $rates->get('Optional Benefits', collect())
             ->merge($rates->get('Premium Rate', collect())->whereIn('item_name', ['Max Age New Business', 'Minimum Sum Insured']))
@@ -245,11 +253,11 @@ class PublicController extends Controller
         return [
             'BENEFITS / COVER LIMITS' => $rates->get('Cover Limits', collect())
                 ->merge($rates->get('Extras', collect()))
-                ->reject(fn($r) => $r->item_name === 'Geographical Area'),
+                ->reject(fn ($r) => $r->item_name === 'Geographical Area'),
             'THIRD PARTY LIMITS OF LIABILITY' => $rates->get('Third Party Limits', collect()),
             'POLICY EXCESSES' => $rates->get('Excess', collect()),
             'SPECIAL CONDITIONS' => $specialConditions,
-            'ADDITIONAL INFO' => $additionalInfo->reject(fn($r) => $r->item_name === 'Minimum Sum Insured'),
+            'ADDITIONAL INFO' => $additionalInfo->reject(fn ($r) => $r->item_name === 'Minimum Sum Insured'),
         ];
     }
 
@@ -268,7 +276,8 @@ class PublicController extends Controller
 
         $perCompany = $companiesForType->values()->map(function ($c) use ($vehicleType, $movedToDetailedTable) {
             $categories = $this->rateCategoriesFor($c, $vehicleType);
-            $categories['SPECIAL CONDITIONS'] = $categories['SPECIAL CONDITIONS']->reject(fn($r) => in_array($r->item_name, $movedToDetailedTable));
+            $categories['SPECIAL CONDITIONS'] = $categories['SPECIAL CONDITIONS']->reject(fn ($r) => in_array($r->item_name, $movedToDetailedTable));
+
             return [
                 'slug' => $c->slug,
                 'name' => $c->name,
@@ -282,14 +291,14 @@ class PublicController extends Controller
         }
 
         $categoryLabels = array_keys($perCompany->first()['categories']);
-        $companyColumns = $perCompany->map(fn($c) => ['slug' => $c['slug'], 'name' => $c['name'], 'logo' => $c['logo']])->values();
+        $companyColumns = $perCompany->map(fn ($c) => ['slug' => $c['slug'], 'name' => $c['name'], 'logo' => $c['logo']])->values();
 
         $matrix = [];
         foreach ($categoryLabels as $label) {
             $itemNames = collect();
             foreach ($perCompany as $company) {
                 foreach ($company['categories'][$label] as $item) {
-                    if (!$itemNames->contains($item->item_name)) {
+                    if (! $itemNames->contains($item->item_name)) {
                         $itemNames->push($item->item_name);
                     }
                 }
@@ -304,6 +313,7 @@ class PublicController extends Controller
                     'item' => $itemName,
                     'values' => $perCompany->mapWithKeys(function ($company) use ($itemName, $label, $valuation) {
                         $match = $company['categories'][$label]->firstWhere('item_name', $itemName);
+
                         return [$company['slug'] => $this->formatRateItemValue($match, $valuation, $itemName)];
                     }),
                 ];
@@ -320,7 +330,7 @@ class PublicController extends Controller
         // A benefit that another underwriter has but this one doesn't isn't
         // "unknown" (a dash) — it means this underwriter simply doesn't offer
         // it, so say so explicitly instead of leaving a blank-looking dash.
-        if (!$item) {
+        if (! $item) {
             return 'No Cover';
         }
         // Decimal-cast columns (value/percentage) come back as numeric strings
@@ -332,19 +342,22 @@ class PublicController extends Controller
         $percentage = (float) ($item->percentage ?? 0);
 
         if ($item->item_name === 'Max Age New Business' && $value > 0) {
-            return number_format($value, 0) . ' years';
+            return number_format($value, 0).' years';
         }
         if ($percentage > 0) {
             if ($valuation > 0) {
-                $formula = $item->notes ?: (Rate::fmtPercent($item->percentage) . '% Min KES ' . number_format((float) ($item->min_value ?? 0), 0));
-                return 'KES ' . number_format((float) ($item->computeAmountFor($valuation) ?? 0), 2)
-                    . ' <span class="text-[10px] text-gray-400 font-normal">(' . e($formula) . ')</span>';
+                $formula = $item->notes ?: (Rate::fmtPercent($item->percentage).'% Min KES '.number_format((float) ($item->min_value ?? 0), 0));
+
+                return 'KES '.number_format((float) ($item->computeAmountFor($valuation) ?? 0), 2)
+                    .' <span class="text-[10px] text-gray-400 font-normal">('.e($formula).')</span>';
             }
-            return Rate::fmtPercent($item->percentage) . '%';
+
+            return Rate::fmtPercent($item->percentage).'%';
         }
         if ($value > 0) {
             $additional = (stripos($item->item_name, 'novice') !== false || stripos($item->item_name, 'young driver') !== false) ? ' additional' : '';
-            return 'KES ' . number_format($value, 0) . $additional;
+
+            return 'KES '.number_format($value, 0).$additional;
         }
         if ($item->notes) {
             return $item->notes;
@@ -352,6 +365,7 @@ class PublicController extends Controller
         if (stripos($item->item_name, 'tracking device') !== false) {
             return 'No Cover';
         }
+
         return '—';
     }
 
@@ -361,7 +375,7 @@ class PublicController extends Controller
 
         $quotation = Quotation::where('quotation_number', $request->number)->with(['company', 'user', 'items'])->first();
 
-        if (!$quotation) {
+        if (! $quotation) {
             return back()->with('error', 'No quotation found with that number.');
         }
 
@@ -374,7 +388,7 @@ class PublicController extends Controller
 
         $sticker = Sticker::where('sticker_number', $request->number)->with('company')->first();
 
-        if (!$sticker) {
+        if (! $sticker) {
             return back()->with('error', 'No certificate found with that number.');
         }
 
@@ -405,9 +419,10 @@ class PublicController extends Controller
             ->with(['user', 'company'])
             ->firstOrFail();
 
-        \App\Services\AuditService::activity('quotation_downloaded', "Quotation {$quotation->quotation_number} downloaded as PDF");
+        AuditService::activity('quotation_downloaded', "Quotation {$quotation->quotation_number} downloaded as PDF");
 
         $pdf = Pdf::loadView('pdf.quotation', ['quotation' => $quotation]);
+
         return $pdf->download("quotation-{$quotation->quotation_number}.pdf");
     }
 
@@ -424,10 +439,12 @@ class PublicController extends Controller
 
         try {
             Mail::to($request->email)->send(new QuotationMail($quotation));
-            \App\Services\AuditService::activity('quotation_emailed', "Quotation {$quotation->quotation_number} emailed to the address provided by the requester");
-            return back()->with('success', 'Quotation sent to ' . $request->email);
+            AuditService::activity('quotation_emailed', "Quotation {$quotation->quotation_number} emailed to the address provided by the requester");
+
+            return back()->with('success', 'Quotation sent to '.$request->email);
         } catch (\Exception $e) {
-            \App\Services\AuditService::activity('quotation_email_failed', "Failed to email quotation {$quotation->quotation_number} to the address provided by the requester", 'error');
+            AuditService::activity('quotation_email_failed', "Failed to email quotation {$quotation->quotation_number} to the address provided by the requester", 'error');
+
             return back()->with('error', 'Failed to send email. Please try again.');
         }
     }
@@ -453,7 +470,7 @@ class PublicController extends Controller
         $vehicleType = $request->input('vehicle_type', 'private');
         $numPassengers = $request->input('num_passengers', 1);
 
-        $calculator = app(\App\Services\PremiumCalculationService::class);
+        $calculator = app(PremiumCalculationService::class);
         $result = $calculator->calculate(
             $company,
             $request->car_valuation,
@@ -488,8 +505,8 @@ class PublicController extends Controller
             'breakdown' => $result,
         ]);
 
-        \App\Services\AuditService::log('create', 'Quotation', $quotation->id, null, $quotation->toArray());
-        \App\Services\AuditService::activity('quotation_generated', "Quotation {$quotation->quotation_number} generated for {$company->name}");
+        AuditService::log('create', 'Quotation', $quotation->id, null, $quotation->toArray());
+        AuditService::activity('quotation_generated', "Quotation {$quotation->quotation_number} generated for {$company->name}");
 
         return response()->json([
             'success' => true,
@@ -505,7 +522,7 @@ class PublicController extends Controller
     public function globalSearch(Request $request)
     {
         $q = $request->q;
-        if (!$q || strlen($q) < 2) {
+        if (! $q || strlen($q) < 2) {
             return response()->json(['quotations' => [], 'stickers' => []]);
         }
 
@@ -522,36 +539,38 @@ class PublicController extends Controller
         // than OR, so appending a bare ->where() after ->orWhere() chains
         // would otherwise only scope the final term).
         $quotations = Quotation::where(function ($query) use ($q) {
-                $query->where('quotation_number', 'like', "%{$q}%")
-                    ->orWhereLikeCI('car_registration', $q)
-                    ->orWhere('car_make', 'like', "%{$q}%")
-                    ->orWhere('car_model', 'like', "%{$q}%");
-            })
-            ->when(!$isSuperAdmin, function ($query) use ($user, $isAdmin) {
+            $query->where('quotation_number', 'like', "%{$q}%")
+                ->orWhereLikeCI('car_registration', $q)
+                ->orWhere('car_make', 'like', "%{$q}%")
+                ->orWhere('car_model', 'like', "%{$q}%");
+        })
+            ->when(! $isSuperAdmin, function ($query) use ($user, $isAdmin) {
                 if ($isAdmin) {
                     return $query->where(function ($sub) use ($user) {
                         $sub->where('user_id', $user->id)
-                            ->orWhereHas('user', fn($uq) => $uq->role('user'));
+                            ->orWhereHas('user', fn ($uq) => $uq->role('user'));
                     });
                 }
+
                 return $query->where('user_id', $user->id);
             })
             ->limit(5)
             ->get(['id', 'quotation_number', 'car_make', 'car_model', 'car_registration']);
 
         $stickers = Sticker::where(function ($query) use ($q) {
-                $query->where('sticker_number', 'like', "%{$q}%")
-                    ->orWhereLikeCI('vehicle_registration', $q)
-                    ->orWhere('car_make', 'like', "%{$q}%")
-                    ->orWhere('car_model', 'like', "%{$q}%");
-            })
-            ->when(!$isSuperAdmin, function ($query) use ($user, $isAdmin) {
+            $query->where('sticker_number', 'like', "%{$q}%")
+                ->orWhereLikeCI('vehicle_registration', $q)
+                ->orWhere('car_make', 'like', "%{$q}%")
+                ->orWhere('car_model', 'like', "%{$q}%");
+        })
+            ->when(! $isSuperAdmin, function ($query) use ($user, $isAdmin) {
                 if ($isAdmin) {
                     return $query->where(function ($sub) use ($user) {
                         $sub->where('issued_by', $user->id)
-                            ->orWhereHas('issuedBy', fn($uq) => $uq->role('user'));
+                            ->orWhereHas('issuedBy', fn ($uq) => $uq->role('user'));
                     });
                 }
+
                 return $query->where('issued_by', $user->id);
             })
             ->limit(5)
@@ -582,14 +601,15 @@ class PublicController extends Controller
 
         $companyColors = ['#003087', '#0066B3', '#00205B', '#ED1D25', '#7c3aed', '#0f7a65'];
 
-        $buildData = function($companies, $vehicleType) use ($companyColors) {
-            return $companies->filter(function($c) use ($vehicleType) {
+        $buildData = function ($companies, $vehicleType) use ($companyColors) {
+            return $companies->filter(function ($c) use ($vehicleType) {
                 return in_array($c->company_type, ['both', $vehicleType]);
             })->values()->map(function ($c, $i) use ($companyColors, $vehicleType) {
                 $rate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate');
                 $pvtRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PVT Rate');
                 $pllRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PLL Per Person');
-            $rateAbove = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate Above 2.5M');
+                $rateAbove = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate Above 2.5M');
+
                 return [
                     'slug' => $c->slug,
                     'name' => $c->name,
@@ -601,8 +621,8 @@ class PublicController extends Controller
                     'pvtRate' => $pvtRate ? (float) $pvtRate->percentage / 100 : 0,
                     'pvtMinValue' => $pvtRate ? (float) $pvtRate->min_value : 0,
                     'pllPerPerson' => $pllRate ? (float) $pllRate->value : 0,
-                'rateAbove2_5M' => $rateAbove ? (float) $rateAbove->percentage / 100 : 0,
-                'minPremiumAbove2_5M' => $rateAbove ? (float) $rateAbove->min_premium : 0,
+                    'rateAbove2_5M' => $rateAbove ? (float) $rateAbove->percentage / 100 : 0,
+                    'minPremiumAbove2_5M' => $rateAbove ? (float) $rateAbove->min_premium : 0,
                     'color' => $companyColors[$i % count($companyColors)],
                     'prefix' => $c->getInitials(),
                 ];
@@ -617,8 +637,8 @@ class PublicController extends Controller
         $maxSumInsured = 10000000;
         if ($selectedCompany) {
             $minSumInsured = $vehicleType === 'private'
-                ? (float)($selectedCompany->min_sum_insured_private ?? 500000)
-                : (float)($selectedCompany->min_sum_insured_psv ?? 800000);
+                ? (float) ($selectedCompany->min_sum_insured_private ?? 500000)
+                : (float) ($selectedCompany->min_sum_insured_psv ?? 800000);
         }
 
         $coverage = $this->getCoverageData($companies);
@@ -673,6 +693,7 @@ class PublicController extends Controller
 
         $data = $companies->map(function ($c) use ($companyStats) {
             $stats = $companyStats->get($c->id);
+
             return [
                 'slug' => $c->slug,
                 'quote_count' => $stats ? (int) $stats->total : 0,
@@ -690,7 +711,7 @@ class PublicController extends Controller
     {
         $companies = Company::active()->with('rates')->get();
         $selectedCompany = $companies->firstWhere('slug', $company);
-        if (!$selectedCompany) {
+        if (! $selectedCompany) {
             abort(404, 'Insurance company not found.');
         }
 
@@ -698,14 +719,15 @@ class PublicController extends Controller
         $companyColors = ['#003087', '#0066B3', '#00205B', '#ED1D25', '#7c3aed', '#0f7a65'];
         $numPassengers = request()->query('num_passengers', 1);
 
-        $buildData = function($companies, $vehicleType) use ($companyColors) {
-            return $companies->filter(function($c) use ($vehicleType) {
+        $buildData = function ($companies, $vehicleType) use ($companyColors) {
+            return $companies->filter(function ($c) use ($vehicleType) {
                 return in_array($c->company_type, ['both', $vehicleType]);
             })->values()->map(function ($c, $i) use ($companyColors, $vehicleType) {
                 $rate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate');
                 $pvtRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PVT Rate');
                 $pllRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PLL Per Person');
-            $rateAbove = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate Above 2.5M');
+                $rateAbove = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate Above 2.5M');
+
                 return [
                     'slug' => $c->slug,
                     'name' => $c->name,
@@ -717,8 +739,8 @@ class PublicController extends Controller
                     'pvtRate' => $pvtRate ? (float) $pvtRate->percentage / 100 : 0,
                     'pvtMinValue' => $pvtRate ? (float) $pvtRate->min_value : 0,
                     'pllPerPerson' => $pllRate ? (float) $pllRate->value : 0,
-                'rateAbove2_5M' => $rateAbove ? (float) $rateAbove->percentage / 100 : 0,
-                'minPremiumAbove2_5M' => $rateAbove ? (float) $rateAbove->min_premium : 0,
+                    'rateAbove2_5M' => $rateAbove ? (float) $rateAbove->percentage / 100 : 0,
+                    'minPremiumAbove2_5M' => $rateAbove ? (float) $rateAbove->min_premium : 0,
                     'color' => $companyColors[$i % count($companyColors)],
                     'prefix' => $c->getInitials(),
                 ];
@@ -729,7 +751,7 @@ class PublicController extends Controller
         $privateCompanyData = $buildData($companies, 'private');
         $psvCompanyData = $buildData($companies, 'psv');
 
-        $minSumInsured = (float)($selectedCompany->min_sum_insured_psv ?? 800000);
+        $minSumInsured = (float) ($selectedCompany->min_sum_insured_psv ?? 800000);
         $maxSumInsured = 10000000;
 
         $coverage = $this->getCoverageData($companies);
@@ -744,21 +766,22 @@ class PublicController extends Controller
     {
         $companies = Company::active()->with('rates')->get();
         $selectedCompany = $companies->firstWhere('slug', $company);
-        if (!$selectedCompany) {
+        if (! $selectedCompany) {
             abort(404, 'Insurance company not found.');
         }
 
         $vehicleType = 'private';
         $companyColors = ['#003087', '#0066B3', '#00205B', '#ED1D25', '#7c3aed', '#0f7a65'];
 
-        $buildData = function($companies, $vehicleType) use ($companyColors) {
-            return $companies->filter(function($c) use ($vehicleType) {
+        $buildData = function ($companies, $vehicleType) use ($companyColors) {
+            return $companies->filter(function ($c) use ($vehicleType) {
                 return in_array($c->company_type, ['both', $vehicleType]);
             })->values()->map(function ($c, $i) use ($companyColors, $vehicleType) {
                 $rate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate');
                 $pvtRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PVT Rate');
                 $pllRate = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'PLL Per Person');
-            $rateAbove = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate Above 2.5M');
+                $rateAbove = $c->rates->where('vehicle_type', $vehicleType)->firstWhere('item_name', 'Premium Rate Above 2.5M');
+
                 return [
                     'slug' => $c->slug,
                     'name' => $c->name,
@@ -770,8 +793,8 @@ class PublicController extends Controller
                     'pvtRate' => $pvtRate ? (float) $pvtRate->percentage / 100 : 0,
                     'pvtMinValue' => $pvtRate ? (float) $pvtRate->min_value : 0,
                     'pllPerPerson' => $pllRate ? (float) $pllRate->value : 0,
-                'rateAbove2_5M' => $rateAbove ? (float) $rateAbove->percentage / 100 : 0,
-                'minPremiumAbove2_5M' => $rateAbove ? (float) $rateAbove->min_premium : 0,
+                    'rateAbove2_5M' => $rateAbove ? (float) $rateAbove->percentage / 100 : 0,
+                    'minPremiumAbove2_5M' => $rateAbove ? (float) $rateAbove->min_premium : 0,
                     'color' => $companyColors[$i % count($companyColors)],
                     'prefix' => $c->getInitials(),
                 ];
@@ -782,7 +805,7 @@ class PublicController extends Controller
         $privateCompanyData = $buildData($companies, 'private');
         $psvCompanyData = $buildData($companies, 'psv');
 
-        $minSumInsured = (float)($selectedCompany->min_sum_insured_private ?? 500000);
+        $minSumInsured = (float) ($selectedCompany->min_sum_insured_private ?? 500000);
         $maxSumInsured = 5000000;
 
         $coverage = $this->getCoverageData($companies);

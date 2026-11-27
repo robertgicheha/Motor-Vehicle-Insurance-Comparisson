@@ -22,7 +22,7 @@ return [
     'privacy_policy_url' => env('PRIVACY_POLICY_URL', '/privacy-policy'),
 
     'sticker_text' => 'I consent to MIC Global Risks collecting and processing my logbook details, '
-        . 'which constitute Sensitive Personal Data, for the purpose of processing this sticker '
-        . 'request and sharing them with the underwriter, in accordance with the Data Protection Policy.',
+        .'which constitute Sensitive Personal Data, for the purpose of processing this sticker '
+        .'request and sharing them with the underwriter, in accordance with the Data Protection Policy.',
 
 ];

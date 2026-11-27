@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
-
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -16,11 +15,11 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasRoles, SoftDeletes;
+    use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
     /**
-     * Passwords are issued by an admin and must be rotated every 30 days.
-     * A dashboard reminder starts showing once the password is within
+     * Passwords are issued by an admin and must be rotated every 30 days
+     * (super-admins are exempt, see passwordNeverExpires()). A dashboard reminder starts showing once the password is within
      * WARNING_DAYS of expiring.
      */
     public const PASSWORD_LIFETIME_DAYS = 30;
@@ -30,7 +29,6 @@ class User extends Authenticatable
     protected $fillable = ['username', 'branch', 'password', 'password_changed_at', 'is_active', 'verified_at', 'profile_completed', 'avatar', 'last_online_at'];
 
     #[Hidden(['password', 'remember_token'])]
-
     protected function casts(): array
     {
         return [
@@ -100,11 +98,19 @@ class User extends Authenticatable
         $candidate = $base;
         $number = 2;
         while (static::withTrashed()->where('username', $candidate)->exists()) {
-            $candidate = $base . $number;
+            $candidate = $base.$number;
             $number++;
         }
 
         return $candidate;
+    }
+
+    /**
+     * Super-admin accounts are exempt from the rotation policy.
+     */
+    public function passwordNeverExpires(): bool
+    {
+        return $this->hasRole('super-admin');
     }
 
     public function passwordExpiresAt(): ?Carbon
@@ -120,6 +126,10 @@ class User extends Authenticatable
     public function isPasswordExpired(): bool
     {
         try {
+            if ($this->passwordNeverExpires()) {
+                return false;
+            }
+
             $expiresAt = $this->passwordExpiresAt();
 
             return $expiresAt === null || now()->greaterThanOrEqualTo($expiresAt);
@@ -133,6 +143,10 @@ class User extends Authenticatable
     public function daysUntilPasswordExpiry(): ?int
     {
         try {
+            if ($this->passwordNeverExpires()) {
+                return null;
+            }
+
             $expiresAt = $this->passwordExpiresAt();
             if ($expiresAt === null) {
                 return 0;

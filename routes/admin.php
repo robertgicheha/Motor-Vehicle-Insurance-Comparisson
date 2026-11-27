@@ -1,25 +1,28 @@
 <?php
 
+use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\ChangeRequestController;
+use App\Http\Controllers\Admin\ClaimController as AdminClaimController;
+use App\Http\Controllers\Admin\ClaimReportController;
+use App\Http\Controllers\Admin\CompanyController;
+use App\Http\Controllers\Admin\CompareAllController;
+use App\Http\Controllers\Admin\EmailAnalyticsController;
+use App\Http\Controllers\Admin\EmailConfigController;
+use App\Http\Controllers\Admin\EmailSettingController;
+use App\Http\Controllers\Admin\ErrorLogController;
+use App\Http\Controllers\Admin\HealthCheckController;
+use App\Http\Controllers\Admin\HelpController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
+use App\Http\Controllers\Admin\RateSettingController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StickerAdminController;
+use App\Http\Controllers\Admin\StickerAnalyticsController;
 use App\Http\Controllers\Admin\StickerSettingsController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\RoleController;
-use App\Http\Controllers\Admin\CompanyController;
-use App\Http\Controllers\Admin\ReportController;
-use App\Http\Controllers\Admin\SettingController;
-use App\Http\Controllers\Admin\AuditLogController;
-use App\Http\Controllers\Admin\AnalyticsController;
-use App\Http\Controllers\Admin\HelpController;
-use App\Http\Controllers\Admin\CompareAllController;
-use App\Http\Controllers\Admin\RateSettingController;
-use App\Http\Controllers\Admin\HealthCheckController;
-use App\Http\Controllers\Admin\ChangeRequestController;
-use App\Http\Controllers\Admin\MediaController;
-use App\Http\Controllers\Admin\EmailSettingController;
-use App\Http\Controllers\Admin\EmailConfigController;
-use App\Http\Controllers\Admin\ClaimController as AdminClaimController;
-use App\Http\Controllers\Admin\EmailAnalyticsController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,11 +34,12 @@ Route::middleware(['auth', 'online', 'role:super-admin|admin'])->prefix('admin')
     Route::get('/users/trash', [UserController::class, 'trash'])->name('users.trash')->middleware('role:super-admin');
     Route::post('/users/{id}/restore', [UserController::class, 'restore'])->name('users.restore')->middleware('role:super-admin');
 
+    Route::get('/users/export', [UserController::class, 'export'])->name('users.export');
+
     Route::get('/email-analytics', [EmailAnalyticsController::class, 'index'])->name('email-analytics.index');
 
     Route::resource('users', UserController::class)->middlewareFor('destroy', 'role:super-admin');
     Route::patch('/users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
-    Route::get('/users/export', [UserController::class, 'export'])->name('users.export');
     Route::post('/users/import', [UserController::class, 'import'])->name('users.import')->middleware('throttle:3,1');
     Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
 
@@ -59,11 +63,11 @@ Route::middleware(['auth', 'online', 'role:super-admin|admin'])->prefix('admin')
     Route::get('/stickers/update', [StickerAdminController::class, 'updateStickerForm'])->name('stickers.update-form');
     Route::post('/stickers/update', [StickerAdminController::class, 'updateSticker'])->name('stickers.update');
     Route::post('/stickers/search', [StickerAdminController::class, 'searchSticker'])->name('stickers.search');
-    Route::get('/stickers/analytics', [App\Http\Controllers\Admin\StickerAnalyticsController::class, 'index'])->name('stickers.analytics');
-    Route::get('/stickers/settings', [App\Http\Controllers\Admin\StickerSettingsController::class, 'index'])->name('stickers.settings');
-    Route::get('/stickers/email-settings', [App\Http\Controllers\Admin\StickerSettingsController::class, 'emailSettings'])->name('stickers.email-settings');
-    Route::post('/stickers/settings/email', [App\Http\Controllers\Admin\StickerSettingsController::class, 'updateEmailConfig'])->name('stickers.settings.email');
-    Route::post('/stickers/{sticker}/response', [App\Http\Controllers\Admin\StickerSettingsController::class, 'logResponse'])->name('stickers.response');
+    Route::get('/stickers/analytics', [StickerAnalyticsController::class, 'index'])->name('stickers.analytics');
+    Route::get('/stickers/settings', [StickerSettingsController::class, 'index'])->name('stickers.settings');
+    Route::get('/stickers/email-settings', [StickerSettingsController::class, 'emailSettings'])->name('stickers.email-settings');
+    Route::post('/stickers/settings/email', [StickerSettingsController::class, 'updateEmailConfig'])->name('stickers.settings.email');
+    Route::post('/stickers/{sticker}/response', [StickerSettingsController::class, 'logResponse'])->name('stickers.response');
 
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::post('/reports/generate', [ReportController::class, 'generate'])->name('reports.generate')->middleware('throttle:10,1');
@@ -90,6 +94,7 @@ Route::middleware(['auth', 'online', 'role:super-admin|admin'])->prefix('admin')
 
     Route::get('/audit-logs', [AuditLogController::class, 'indexAudit'])->name('audit.index');
     Route::get('/activity-logs', [AuditLogController::class, 'indexActivity'])->name('audit.activity');
+    Route::get('/error-logs', [ErrorLogController::class, 'index'])->name('logs.errors')->middleware('role:super-admin');
     Route::get('/audit-logs/story', [AuditLogController::class, 'userStory'])->name('audit.story');
 
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
@@ -155,15 +160,15 @@ Route::middleware(['auth', 'online', 'role:super-admin|admin'])->prefix('admin')
     // Registered before the claims resource below — a static path like
     // /admin/claims/reports would otherwise be swallowed by the resource's
     // /admin/claims/{claim} wildcard (Laravel matches routes in order).
-    Route::get('/claims/reports', [App\Http\Controllers\Admin\ClaimReportController::class, 'index'])->name('claims.reports');
-    Route::post('/claims/reports/generate', [App\Http\Controllers\Admin\ClaimReportController::class, 'generate'])->name('claims.reports.generate')->middleware('throttle:20,1');
-    Route::get('/claims/reports/export-csv', [App\Http\Controllers\Admin\ClaimReportController::class, 'exportCsv'])->name('claims.reports.export-csv');
-    Route::get('/claims/reports/export-excel', [App\Http\Controllers\Admin\ClaimReportController::class, 'exportExcel'])->name('claims.reports.export-excel');
-    Route::get('/claims/reports/export-pdf', [App\Http\Controllers\Admin\ClaimReportController::class, 'exportPdf'])->name('claims.reports.export-pdf');
-    Route::get('/claims/reports/preview-pdf', [App\Http\Controllers\Admin\ClaimReportController::class, 'previewPdf'])->name('claims.reports.preview-pdf');
-    Route::post('/claims/reports/email', [App\Http\Controllers\Admin\ClaimReportController::class, 'emailReport'])->name('claims.reports.email')->middleware('throttle:5,1');
-    Route::post('/claims/reports/compare', [App\Http\Controllers\Admin\ClaimReportController::class, 'compare'])->name('claims.reports.compare')->middleware('throttle:10,1');
-    Route::post('/claims/reports/compare-pdf', [App\Http\Controllers\Admin\ClaimReportController::class, 'comparePdf'])->name('claims.reports.compare-pdf')->middleware('throttle:10,1');
+    Route::get('/claims/reports', [ClaimReportController::class, 'index'])->name('claims.reports');
+    Route::post('/claims/reports/generate', [ClaimReportController::class, 'generate'])->name('claims.reports.generate')->middleware('throttle:20,1');
+    Route::get('/claims/reports/export-csv', [ClaimReportController::class, 'exportCsv'])->name('claims.reports.export-csv');
+    Route::get('/claims/reports/export-excel', [ClaimReportController::class, 'exportExcel'])->name('claims.reports.export-excel');
+    Route::get('/claims/reports/export-pdf', [ClaimReportController::class, 'exportPdf'])->name('claims.reports.export-pdf');
+    Route::get('/claims/reports/preview-pdf', [ClaimReportController::class, 'previewPdf'])->name('claims.reports.preview-pdf');
+    Route::post('/claims/reports/email', [ClaimReportController::class, 'emailReport'])->name('claims.reports.email')->middleware('throttle:5,1');
+    Route::post('/claims/reports/compare', [ClaimReportController::class, 'compare'])->name('claims.reports.compare')->middleware('throttle:10,1');
+    Route::post('/claims/reports/compare-pdf', [ClaimReportController::class, 'comparePdf'])->name('claims.reports.compare-pdf')->middleware('throttle:10,1');
 
     Route::resource('claims', AdminClaimController::class)->except(['create', 'store']);
     Route::patch('/claims/{claim}/update-status', [AdminClaimController::class, 'updateStatus'])->name('claims.update-status');

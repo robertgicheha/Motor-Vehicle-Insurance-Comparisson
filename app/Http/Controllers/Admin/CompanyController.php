@@ -176,7 +176,7 @@ class CompanyController extends Controller
         AuditService::log('update', 'Company', $company->id, $oldData, $company->toArray());
         AuditService::activity('company_updated', "Company {$company->name} updated");
 
-        return redirect()->route('admin.companies.index')->with('success', 'Company updated.');
+        return redirect()->route('admin.companies.index')->with('success', 'Underwriter updated.');
     }
 
     public function toggleStatus(Company $company)

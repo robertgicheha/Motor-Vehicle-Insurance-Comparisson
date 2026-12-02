@@ -32,6 +32,7 @@
 
 <aside
     class="fixed inset-y-0 left-0 z-40 flex flex-col sidebar-transition overflow-x-hidden bg-[#263B8B] border-r border-white/[0.08] shadow-[4px_0_24px_rgba(0,0,0,0.12)]"
+    style="background-color:#263B8B;"
     :class="sidebarOpen ? 'w-60' : 'w-[68px]'"
     x-data="{
         open: {},

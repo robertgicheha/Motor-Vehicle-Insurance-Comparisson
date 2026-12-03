@@ -39,7 +39,7 @@ class ValidateRecaptcha
 
         $token = $request->input('g-recaptcha-response');
         if (! $token) {
-            return back()->withErrors(['captcha' => 'reCAPTCHA verification required. Please try again.']);
+            return $this->reject($request, 'reCAPTCHA verification required. Please try again.');
         }
 
         $response = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
@@ -50,13 +50,32 @@ class ValidateRecaptcha
         $body = $response->json();
 
         if (! ($body['success'] ?? false) || ($body['score'] ?? 0) < 0.5) {
-            AuditService::activity('recaptcha_failed', "reCAPTCHA verification failed for {$request->path()} (score: ".($body['score'] ?? 'n/a').')', 'warning');
+            // Google's error codes say why (wrong key pair, unregistered
+            // domain, expired token), which the score alone can't.
+            $errorCodes = implode(', ', $body['error-codes'] ?? []) ?: 'none';
+            AuditService::activity('recaptcha_failed', "reCAPTCHA verification failed for {$request->path()} (score: ".($body['score'] ?? 'n/a').", errors: {$errorCodes})", 'warning');
 
-            return back()->withErrors(['captcha' => 'We could not verify you are human. Please try again.']);
+            return $this->reject($request, 'We could not verify you are human. Please try again.');
         }
 
         $request->merge(['recaptcha_score' => $body['score'] ?? null]);
 
         return $next($request);
+    }
+
+    /**
+     * fetch() callers parse the response as JSON, so a redirect back would
+     * surface only as their generic failure message.
+     */
+    private function reject(Request $request, string $message)
+    {
+        if ($request->is('api/*') || $request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'errors' => ['captcha' => [$message]],
+            ], 422);
+        }
+
+        return back()->withErrors(['captcha' => $message]);
     }
 }

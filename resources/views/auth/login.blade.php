@@ -17,9 +17,8 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('login') }}" class="space-y-6" id="loginForm" onsubmit="showLoginSpinner(this)">
+    <form method="POST" action="{{ route('login') }}" class="space-y-6" id="loginForm" onsubmit="showLoginSpinner()">
         @csrf
-        <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response">
 
         <div>
             <label for="username" class="block text-sm font-medium text-gray-700">Username <span class="text-red-500">*</span></label>
@@ -71,22 +70,18 @@
     </p>
 
     <script>
-    function showLoginSpinner(form) {
+    function showLoginSpinner() {
         document.getElementById('loginBtnText').style.display = 'none';
         document.getElementById('loginBtnSpinner').style.display = 'inline-flex';
         document.getElementById('loginBtn').disabled = true;
     }
 
-    document.getElementById('loginForm').addEventListener('submit', function (e) {
-        if (typeof grecaptcha === 'undefined' || !window.mvipRecaptchaSiteKey) return;
-        e.preventDefault();
-        var form = this;
-        grecaptcha.ready(function () {
-            grecaptcha.execute(window.mvipRecaptchaSiteKey, { action: 'login' }).then(function (token) {
-                document.getElementById('g-recaptcha-response').value = token;
-                form.submit();
-            });
-        });
-    });
+    function resetLoginButton() {
+        document.getElementById('loginBtnText').style.display = '';
+        document.getElementById('loginBtnSpinner').style.display = 'none';
+        document.getElementById('loginBtn').disabled = false;
+    }
+
+    window.addEventListener('pageshow', resetLoginButton);
     </script>
 </x-auth-layout>

@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\ChangeRequest;
 use App\Models\Claim;
 use App\Models\Company;
+use App\Models\Enquiry;
 use App\Models\HealthCheck;
 use App\Models\Quotation;
 use App\Models\QuoteSession;
@@ -45,7 +46,26 @@ class DashboardController extends Controller
             'date' => $time->format('l, F j, Y'),
         ];
 
-        if (auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('admin')) {
+        $user = auth()->user();
+        $enquiryQuery = Enquiry::query();
+        if (! $user->hasAnyRole(['super-admin', 'admin'])) {
+            $enquiryQuery->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id);
+                if ($user->email) {
+                    $query->orWhere('email', $user->email);
+                }
+            });
+        }
+        $data['dashboardEnquiryCount'] = (clone $enquiryQuery)->count();
+        $data['dashboardEnquiryOpenCount'] = (clone $enquiryQuery)->where('status', '!=', 'resolved')->count();
+        $data['dashboardEnquiries'] = (clone $enquiryQuery)
+            ->with(['user', 'replies.user'])
+            ->withCount('replies')
+            ->latest()
+            ->take(6)
+            ->get();
+
+        if ($user->hasRole('super-admin') || $user->hasRole('admin')) {
             return $this->adminDashboard($data);
         }
 
@@ -372,12 +392,26 @@ class DashboardController extends Controller
 
         $userQuotationIds = $user->quotations()->pluck('id');
 
-        $data['stickersCount'] = Sticker::whereIn('quotation_id', $userQuotationIds)->count();
+        $stickerQuery = Sticker::whereIn('quotation_id', $userQuotationIds);
+        $data['stickersCount'] = (clone $stickerQuery)->count();
+        $data['stickerPeriodCounts'] = [
+            'today' => (clone $stickerQuery)->whereDate('created_at', today())->count(),
+            'week' => (clone $stickerQuery)->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
+            'month' => (clone $stickerQuery)->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
+            'six_months' => (clone $stickerQuery)->where('created_at', '>=', now()->subMonths(6))->count(),
+        ];
 
         $claimQuery = function ($q) use ($userId) {
             $q->where('user_id', $userId)->orWhere('on_behalf_of_user_id', $userId);
         };
-        $data['myClaimsCount'] = Claim::where($claimQuery)->count();
+        $claimQueryBuilder = Claim::where($claimQuery);
+        $data['myClaimsCount'] = (clone $claimQueryBuilder)->count();
+        $data['claimPeriodCounts'] = [
+            'today' => (clone $claimQueryBuilder)->whereDate('created_at', today())->count(),
+            'week' => (clone $claimQueryBuilder)->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
+            'month' => (clone $claimQueryBuilder)->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
+            'six_months' => (clone $claimQueryBuilder)->where('created_at', '>=', now()->subMonths(6))->count(),
+        ];
         $data['myOpenClaimsCount'] = Claim::where($claimQuery)
             ->whereIn('status', ['reported'])
             ->count();
@@ -443,6 +477,12 @@ class DashboardController extends Controller
         $data['recentQuotations'] = $user->quotations()->with('company:id,name')->latest()->take(5)->get();
         $data['totalQuotations'] = $userQuotationIds->count();
         $data['todayQuotations'] = $user->quotations()->whereDate('created_at', today())->count();
+        $data['quotationPeriodCounts'] = [
+            'today' => $data['todayQuotations'],
+            'week' => $data['weeklyQuotations'],
+            'month' => $data['monthQuotations'],
+            'six_months' => $user->quotations()->where('created_at', '>=', now()->subMonths(6))->count(),
+        ];
         $data['companies'] = Company::active()->get();
         $data['recentQuotation'] = $user->quotations()->latest()->first();
         $data['recentNotifications'] = $user->unreadNotifications()->latest()->take(5)->get();

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\QuotationMail;
 use App\Models\Company;
 use App\Models\Quotation;
 use App\Models\Rate;
@@ -12,7 +11,6 @@ use App\Services\PremiumCalculationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Mail;
 
 class PublicController extends Controller
 {
@@ -150,6 +148,13 @@ class PublicController extends Controller
                 'geoArea' => $geoAreaRate?->notes ?? ($geoAreaRate?->value ? 'KES '.number_format($geoAreaRate->value, 0) : null),
             ];
         })->values();
+
+        if ($company === 'ALL' && request()->filled('insurers')) {
+            $selectedInsurers = collect(explode(',', (string) request()->query('insurers')))->filter()->values();
+            if ($selectedInsurers->isNotEmpty()) {
+                $companyData = $companyData->whereIn('slug', $selectedInsurers)->values();
+            }
+        }
 
         $hardcodedLogos = [];
         foreach (Company::hardcodedLogoMap() as $slug => $path) {
@@ -428,25 +433,7 @@ class PublicController extends Controller
 
     public function sendQuotationEmail(Request $request)
     {
-        $request->validate([
-            'number' => 'required|string',
-            'email' => 'required|email',
-        ]);
-
-        $quotation = Quotation::where('quotation_number', $request->number)
-            ->with(['company', 'user'])
-            ->firstOrFail();
-
-        try {
-            Mail::to($request->email)->send(new QuotationMail($quotation));
-            AuditService::activity('quotation_emailed', "Quotation {$quotation->quotation_number} emailed to the address provided by the requester");
-
-            return back()->with('success', 'Quotation sent to '.$request->email);
-        } catch (\Exception $e) {
-            AuditService::activity('quotation_email_failed', "Failed to email quotation {$quotation->quotation_number} to the address provided by the requester", 'error');
-
-            return back()->with('error', 'Failed to send email. Please try again.');
-        }
+        return back()->with('warning', 'Email delivery is currently disabled.');
     }
 
     public function storeQuotationFromSession(Request $request)
@@ -460,6 +447,7 @@ class PublicController extends Controller
             'color' => 'nullable|string|max:50',
             'car_valuation' => 'required|numeric|min:800000|max:1300000',
             'vehicle_type' => 'sometimes|string|in:psv,private',
+            'client_type' => 'sometimes|string|in:individual,corporate',
             'num_passengers' => 'sometimes|integer|min:1',
             'chassis_number' => 'nullable|string|max:100',
             'engine_number' => 'nullable|string|max:100',
@@ -495,6 +483,7 @@ class PublicController extends Controller
             'color' => $request->color,
             'car_valuation' => $request->car_valuation,
             'vehicle_type' => $vehicleType,
+            'client_type' => $request->input('client_type', 'individual'),
             'num_passengers' => $numPassengers,
             'premium' => $result['basic_premium'],
             'pvt_premium' => $result['pvt_premium'],

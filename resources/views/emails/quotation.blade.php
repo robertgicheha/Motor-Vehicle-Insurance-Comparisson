@@ -31,7 +31,13 @@
             @if($__logoPath && file_exists($__logoPath))
                 <img src="{{ $message->embed($__logoPath) }}" alt="{{ $__company->name }}" style="max-height:50px;max-width:160px;margin-bottom:8px;">
             @else
-                <img src="{{ $message->embed(public_path('images/LOLC-Kenya.webp')) }}" alt="LOLC Microfinance Bank" style="max-height:50px;max-width:160px;margin-bottom:8px;filter:brightness(0) invert(1)">
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 8px;">
+                    <tr>
+                        <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya.webp')) }}" alt="LOLC Microfinance Bank" style="max-height:28px;max-width:90px;filter:brightness(0) invert(1)"></td>
+                        <td style="padding:0 6px;vertical-align:middle;color:rgba(255,255,255,.65);font-size:7px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.2;">In partnership with</td>
+                        <td style="vertical-align:middle;"><span style="display:inline-block;background:#fff;border-radius:3px;padding:2px 5px;"><img src="{{ $message->embed(public_path('images/mic_logo.webp')) }}" alt="MIC Global Risks Limited" style="max-height:20px;max-width:80px;"></span></td>
+                    </tr>
+                </table>
             @endif
             <h1>Insurance Quotation Generated</h1>
             <p>{{ $quotation->quotation_number }}</p>
@@ -78,13 +84,16 @@
                 <a href="{{ $url ?? '#' }}" class="btn">View Quotation Online</a>
             </div>
 
-            <p style="margin-top:16px;font-size:12px;color:#94a3b8">
-                This quotation is valid for 15 days from the date of issue. Subject to sanction limitation and exclusion clause and standard policy terms and conditions.
-            </p>
         </div>
 
         <div class="footer">
-            <p><strong>LOLC Microfinance Bank</strong></p>
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 6px;">
+                <tr>
+                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya.webp')) }}" alt="LOLC Microfinance Bank" style="max-height:18px;max-width:70px;"></td>
+                    <td style="padding:0 5px;vertical-align:middle;color:#94a3b8;font-size:6px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">In partnership with</td>
+                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/mic_logo.webp')) }}" alt="MIC Global Risks Limited" style="max-height:16px;max-width:64px;"></td>
+                </tr>
+            </table>
             <p>www.micglobalrisks.com | This is a computer-generated quotation.</p>
         </div>
     </div>

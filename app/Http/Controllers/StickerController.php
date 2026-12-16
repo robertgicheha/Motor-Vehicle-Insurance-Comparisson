@@ -15,6 +15,8 @@ use App\Notifications\StickerCompletedReminder;
 use App\Services\AuditService;
 use App\Services\EsetScanService;
 use App\Services\FileSecurityService;
+use App\Services\MailDeliveryService;
+use App\Services\ProcessEmailService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -101,7 +103,8 @@ class StickerController extends Controller
                     'underwriter_email' => $q->company->underwriter_email,
                     'breakdown' => $q->breakdown ?: [],
                     'sticker_id' => $q->stickers->first()?->id,
-                    'client_type' => $q->stickers->first()?->client_type ?? 'individual',
+                    'client_type' => $q->client_type ?? $q->stickers->first()?->client_type ?? 'individual',
+                    'client_type_from_quotation' => (bool) $q->client_type,
                     'cover_start_date' => optional($q->stickers->first()?->cover_start_date)->format('Y-m-d'),
                     'cover_end_date' => optional($q->stickers->first()?->cover_end_date)->format('Y-m-d'),
                     'cover_duration_unit' => $q->stickers->first()?->cover_duration_unit,
@@ -358,6 +361,8 @@ class StickerController extends Controller
             'other_documents.*' => 'file|mimes:pdf,jpg,jpeg|max:5120',
             'other_labels' => 'nullable|array',
             'other_labels.*' => 'nullable|string|max:255',
+            'customer_name' => 'nullable|string|max:255',
+            'customer_email' => 'nullable|email|max:255',
         ]);
 
         $quotation = Quotation::with('company')->findOrFail($request->quotation_id);
@@ -366,6 +371,12 @@ class StickerController extends Controller
         if (! $user->hasRole('super-admin') && ! $user->hasRole('admin') && $quotation->user_id !== $user->id) {
             return response()->json(['error' => 'You do not have access to this quotation.'], 403);
         }
+
+        $customer = [
+            'name' => trim((string) ($request->customer_name ?: ($quotation->user?->name ?? $user->name))),
+            'email' => trim((string) ($request->customer_email ?: ($quotation->user?->email ?? $user->email))),
+            'phone' => $quotation->user?->phone ?? $user->phone ?? null,
+        ];
 
         $sticker = Sticker::where('quotation_id', $quotation->id)
             ->where('status', 'pending')
@@ -448,7 +459,8 @@ class StickerController extends Controller
 
         $fromAddress = $this->stickerEmailFromAddress();
         $fromName = $this->stickerEmailFromName();
-        $ccAddress = $this->stickerEmailCc($quotation->company);
+        $ccAddress = $this->stickerEmailCc();
+        $ccAddresses = $ccAddress ? [$ccAddress] : [];
 
         // The consent record is written in the same transaction as the sticker
         // request state change. If it cannot be saved, the whole transaction
@@ -459,7 +471,7 @@ class StickerController extends Controller
                 $sticker->update([
                     'status' => 'issued',
                     'admin_notes' => $request->admin_notes,
-                    'email_subject' => 'Sticker Issuance Request - '.$sticker->sticker_number,
+                    'email_subject' => 'Sticker Request - '.$sticker->sticker_number,
                     'email_from_address' => $fromAddress,
                     'reply_to_address' => $fromAddress,
                 ]);
@@ -512,9 +524,10 @@ class StickerController extends Controller
             // inside the mailable). There is no path to read back and nothing
             // on disk to purge afterwards — the whole point of the zero-storage
             // lifecycle.
-            $mailable = new CertificateIssuedMail($sticker, $kycAttachments, $ccAddress, $fromAddress, $fromName);
+            $mailable = new CertificateIssuedMail($sticker, $kycAttachments, $ccAddress, $fromAddress, $fromName, null, $customer);
+            $toAddress = $mailable->toOverride ?: $sticker->underwriter_email;
 
-            Mail::send($mailable);
+            Mail::mailer(MailDeliveryService::mailerName())->send($mailable);
 
             $emailStatus = 'sent';
             $sticker->update([
@@ -549,11 +562,11 @@ class StickerController extends Controller
         StickerEmailLog::create([
             'sticker_id' => $sticker->id,
             'type' => 'outbound_to_underwriter',
-            'subject' => 'Sticker Issuance Request - '.$sticker->sticker_number,
+            'subject' => 'Sticker Request - '.$sticker->sticker_number,
             'status' => $emailStatus,
             'error_message' => $emailError,
-            'attachments' => ['kyc_documents' => count($auditRows), 'certificate_pdf' => true],
-            'metadata' => ['cc' => $ccAddress, 'via' => $emailVia],
+            'attachments' => ['kyc_documents' => count($auditRows), 'quotation_pdf' => true],
+            'metadata' => ['cc_configured' => $ccAddresses !== [], 'via' => $emailVia],
             'triggered_by' => $user->id,
             'sent_at' => $emailStatus === 'sent' ? now() : null,
         ]);
@@ -563,9 +576,57 @@ class StickerController extends Controller
             'email_sent_at' => now()->toISOString(),
             'turnaround_deadline' => now()->addMinutes(config('services.sticker.turnaround_minutes', 30))->toISOString(),
         ]);
-        AuditService::activity('sticker_request', "Sticker {$sticker->sticker_number} issued for quotation {$quotation->quotation_number} to underwriter {$sticker->underwriter_email}. Turnaround deadline: ".now()->addMinutes(config('services.sticker.turnaround_minutes', 30))->format('d M Y H:i'));
+        AuditService::activity('sticker_request', "Sticker {$sticker->sticker_number} issued for quotation {$quotation->quotation_number} to the underwriter. Turnaround deadline: ".now()->addMinutes(config('services.sticker.turnaround_minutes', 30))->format('d M Y H:i'));
         AuditService::activity('consent_captured', 'DPA consent ('.config('consent.clause').', version '.config('consent.version').") captured for sticker {$sticker->sticker_number}.");
         AuditService::activity('kyc_documents_submitted', "KYC documents submitted (in-memory, zero-storage) for sticker {$sticker->sticker_number}: ".collect($auditRows)->pluck('document_type')->implode(', '));
+
+        $stickerDetails = [
+            'Sticker Number' => $sticker->sticker_number,
+            'Registration No' => $sticker->vehicle_registration ?: 'N/A',
+            'Underwriter' => $quotation->company?->name ?? 'N/A',
+            'Premium' => 'KES '.number_format((float) $sticker->premium, 2),
+            'Cover Type' => $sticker->cover_type,
+        ];
+
+        if (! empty($customer['email']) && filter_var($customer['email'], FILTER_VALIDATE_EMAIL)) {
+            $customerSent = ProcessEmailService::sendTo(
+                recipient: $customer['email'],
+                action: 'sticker_request_acknowledgement',
+                subject: 'Sticker Request - '.$sticker->sticker_number,
+                title: 'Sticker Request',
+                intro: 'Your sticker request has been submitted to the underwriter for review.',
+                sections: [['heading' => 'Request Details', 'rows' => $stickerDetails]],
+                paragraphs: ['Dear '.$customer['name'].',', 'We have forwarded your request and supporting documents to '.$stickerDetails['Underwriter'].'. The underwriter will respond through this process with the sticker and policy document.'],
+                actionUrl: route('stickers.show', $sticker),
+                actionLabel: 'View Sticker Request',
+                highlightLabel: 'Sticker Number',
+                highlightValue: $sticker->sticker_number,
+            );
+
+            StickerEmailLog::create([
+                'sticker_id' => $sticker->id,
+                'type' => 'acknowledgement_to_customer',
+                'subject' => 'Sticker Request - '.$sticker->sticker_number,
+                'status' => $customerSent ? 'sent' : 'failed',
+                'error_message' => $customerSent ? null : 'Customer acknowledgement email failed.',
+                'metadata' => ['via' => $emailVia],
+                'triggered_by' => $user->id,
+                'sent_at' => $customerSent ? now() : null,
+            ]);
+        }
+
+        ProcessEmailService::notifyAdmins(
+            action: 'sticker_request',
+            subject: 'Sticker Request - '.$sticker->sticker_number,
+            title: 'Sticker Request Notification',
+            intro: 'A new sticker request has been submitted and sent to the underwriter.',
+            sections: [['heading' => 'Request Details', 'rows' => $stickerDetails]],
+            paragraphs: ['Dear Administrator,', 'A sticker request was submitted for vehicle '.($sticker->vehicle_registration ?: 'N/A').'.'],
+            actionUrl: route('stickers.show', $sticker),
+            actionLabel: 'Open Sticker Request',
+            highlightLabel: 'Sticker Number',
+            highlightValue: $sticker->sticker_number,
+        );
 
         return response()->json([
             'success' => true,
@@ -858,25 +919,29 @@ class StickerController extends Controller
      */
     protected function stickerEmailFromAddress(): string
     {
+        if (MailDeliveryService::isTest()) {
+            return (string) MailDeliveryService::setting('test_mail_from_address', config('mail.from.address'));
+        }
+
         return EmailSetting::where('key', 'sticker_email_from_address')->value('value')
             ?: config('mail.from.address');
     }
 
     protected function stickerEmailFromName(): string
     {
+        if (MailDeliveryService::isTest()) {
+            return (string) MailDeliveryService::setting('test_mail_from_name', config('mail.from.name'));
+        }
+
         return EmailSetting::where('key', 'sticker_email_from_name')->value('value')
             ?: config('mail.from.name');
     }
 
-    /**
-     * CC address for underwriter emails: the company's own CC address takes
-     * priority, then the global Sticker Settings CC, then the app default.
-     */
-    protected function stickerEmailCc(?Company $company): ?string
+    protected function stickerEmailCc(): ?string
     {
-        return $company?->sticker_notification_emails
-            ?: EmailSetting::where('key', 'sticker_email_cc')->value('value')
-            ?: config('mail.from.address');
+        $address = trim((string) config('services.sticker.mic_cc_email'));
+
+        return $address !== '' && filter_var($address, FILTER_VALIDATE_EMAIL) ? $address : null;
     }
 
     /**

@@ -43,6 +43,9 @@
                         <span x-html="emoji">🌤️</span>
                         <span><span x-text="temp">--</span>°C</span>
                         <span class="text-white/60 hidden sm:inline" id="weather-city">Nairobi</span>
+                        <button type="button" @click="detectLocation()" title="Use my location" class="ml-0.5 text-white/60 hover:text-white transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21s7-5.686 7-11a7 7 0 10-14 0c0 5.314 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        </button>
                     </div>
 
 
@@ -57,30 +60,69 @@
     
 
         {{-- ─── KPI CARDS (4-COLUMN) ────────────────────────────────────── --}}
-        <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3">
-            <a href="{{ route('quotations.index') }}" class="kpi-card p-4 block hover:opacity-80 transition" style="background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);">
+        @php
+            $__periods = [
+                'today' => 'Today',
+                'week' => 'This Week',
+                'month' => 'This Month',
+                'six_months' => 'Last 6 Months',
+            ];
+        @endphp
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <a href="{{ route('quotations.index') }}" class="kpi-card p-4 block hover:opacity-90 transition h-full min-h-[168px]" style="background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);">
                 <div class="accent-bar" style="background:linear-gradient(90deg,#ED1D25,#F4737A)"></div>
-                <p class="kpi-eyebrow" style="color:rgba(255,255,255,0.75)">Total Quotations</p>
-                <p class="kpi-value mt-1 text-white">{{ $totalQuotations }}</p>
-                <span class="kpi-delta neutral mt-1.5 inline-block" style="color:rgba(255,255,255,0.7)">All your quotes</span>
+                <div class="flex items-start justify-between gap-2">
+                    <p class="kpi-eyebrow" style="color:rgba(255,255,255,0.75)">Total Quotation</p>
+                    <span class="text-lg font-extrabold text-white leading-none">{{ $totalQuotations }}</span>
+                </div>
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                    @foreach($__periods as $__key => $__label)
+                        <div class="rounded-lg px-2 py-1.5" style="background:rgba(255,255,255,0.08)">
+                            <span class="block text-[9px] font-medium" style="color:rgba(255,255,255,0.62)">{{ $__label }}</span>
+                            <span class="block text-sm font-bold text-white">{{ $quotationPeriodCounts[$__key] ?? 0 }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </a>
-            <a href="{{ route('quotations.index') }}" class="kpi-card p-4 block hover:opacity-80 transition" style="background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);">
+            <a href="{{ route('stickers.my-stickers') }}" class="kpi-card p-4 block hover:opacity-90 transition h-full min-h-[168px]" style="background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);">
                 <div class="accent-bar" style="background:linear-gradient(90deg,#ED1D25,#F4737A)"></div>
-                <p class="kpi-eyebrow" style="color:rgba(255,255,255,0.75)">This Week</p>
-                <p class="kpi-value mt-1 text-white">{{ $weeklyQuotations }}</p>
-                <span class="kpi-delta up mt-1.5 inline-block" style="color:rgba(255,255,255,0.7)">Generated this week</span>
+                <div class="flex items-start justify-between gap-2">
+                    <p class="kpi-eyebrow" style="color:rgba(255,255,255,0.75)">Stickers Generated</p>
+                    <span class="text-lg font-extrabold text-white leading-none">{{ $stickersCount }}</span>
+                </div>
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                    @foreach($__periods as $__key => $__label)
+                        <div class="rounded-lg px-2 py-1.5" style="background:rgba(255,255,255,0.08)">
+                            <span class="block text-[9px] font-medium" style="color:rgba(255,255,255,0.62)">{{ $__label }}</span>
+                            <span class="block text-sm font-bold text-white">{{ $stickerPeriodCounts[$__key] ?? 0 }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </a>
-            <a href="{{ route('stickers.issue') }}" class="kpi-card p-4 block hover:opacity-80 transition" style="background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);">
+            <a href="{{ route('claims.mine') }}" class="kpi-card p-4 block hover:opacity-90 transition h-full min-h-[168px]" style="background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);">
                 <div class="accent-bar" style="background:linear-gradient(90deg,#ED1D25,#F4737A)"></div>
-                <p class="kpi-eyebrow" style="color:rgba(255,255,255,0.75)">Stickers</p>
-                <p class="kpi-value mt-1 text-white">{{ $stickersCount }}</p>
-                <span class="kpi-delta up mt-1.5 inline-block" style="color:rgba(255,255,255,0.7)">Stickers issued</span>
+                <div class="flex items-start justify-between gap-2">
+                    <p class="kpi-eyebrow" style="color:rgba(255,255,255,0.75)">Claims Logged</p>
+                    <span class="text-lg font-extrabold text-white leading-none">{{ $myClaimsCount }}</span>
+                </div>
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                    @foreach($__periods as $__key => $__label)
+                        <div class="rounded-lg px-2 py-1.5" style="background:rgba(255,255,255,0.08)">
+                            <span class="block text-[9px] font-medium" style="color:rgba(255,255,255,0.62)">{{ $__label }}</span>
+                            <span class="block text-sm font-bold text-white">{{ $claimPeriodCounts[$__key] ?? 0 }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </a>
-            <a href="{{ route('profile.edit') }}" class="kpi-card p-4 block hover:opacity-80 transition" style="background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);">
+            <a href="{{ route('profile.edit') }}" class="kpi-card p-4 block hover:opacity-90 transition h-full min-h-[168px]" style="background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);">
                 <div class="accent-bar" style="background:linear-gradient(90deg,#ED1D25,#F4737A)"></div>
                 <p class="kpi-eyebrow" style="color:rgba(255,255,255,0.75)">Profile</p>
-                <p class="kpi-value mt-1 text-white">{{ $profileCompletion }}%</p>
-                <span class="kpi-delta up mt-1.5 inline-block" style="color:rgba(255,255,255,0.7)">Profile complete</span>
+                <p class="mt-2 text-sm font-bold text-white truncate">{{ auth()->user()->username }}</p>
+                <p class="text-[10px] mt-0.5" style="color:rgba(255,255,255,0.62)">{{ auth()->user()->branch ?: 'Update your account details' }}</p>
+                <span class="inline-flex items-center justify-center gap-1 mt-4 w-full px-3 py-2 text-[10px] font-bold bg-[#ED1D25] hover:bg-[#B6161C] text-white rounded-lg transition">
+                    Edit Profile
+                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </span>
             </a>
         </div>
 
@@ -137,47 +179,7 @@
         @endif
     </div>
 
-    {{-- ─── PROFILE COMPLETION ALERT ─────────────────────────────────────── --}}
-    @if(!auth()->user()->profile_completed)
-    <div id="profile-alert-banner" class="rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 px-5 py-4 flex items-center justify-between gap-4 fade-in">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-            </div>
-            <div>
-                <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">Complete Your Profile</p>
-                <p class="text-xs text-amber-700 dark:text-amber-400 mt-0.5">Your profile is incomplete. Please add your phone number and other details to finish setting up your account.</p>
-            </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-            <a href="{{ route('profile.edit') }}" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition">
-                Complete Profile
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </a>
-            <button type="button" onclick="dismissProfileAlert()" title="Dismiss" class="w-8 h-8 flex items-center justify-center rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-        </div>
-    </div>
-    <script>
-        (function() {
-            var banner = document.getElementById('profile-alert-banner');
-            if (!banner) return;
-            try {
-                if (sessionStorage.getItem('profile_alert_dismissed') === '1') {
-                    banner.style.display = 'none';
-                }
-            } catch (e) {}
-        })();
-        function dismissProfileAlert() {
-            var banner = document.getElementById('profile-alert-banner');
-            if (banner) banner.style.display = 'none';
-            try { sessionStorage.setItem('profile_alert_dismissed', '1'); } catch (e) {}
-        }
-    </script>
-    @endif
+    @include('dashboard.partials.enquiries')
 
     {{-- ─── TWO-COLUMN GRID ─────────────────────────────────────────────── --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -276,7 +278,7 @@
                         <div class="chart-card bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
                             <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700">
                                 <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Quotations by Company</h2>
-                                <p class="text-[10px] text-gray-400 mt-0.5">Volume per insurer</p>
+                                <p class="text-[10px] text-gray-400 mt-0.5">Volume per underwriter</p>
                             </div>
                             <div class="p-4">
                                 @if(isset($companyQuotationCounts) && count($companyQuotationCounts) > 0)
@@ -330,7 +332,7 @@
                 <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
                     <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700">
                         <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Company Comparison</h2>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Your totals per insurer</p>
+                        <p class="text-[10px] text-gray-400 mt-0.5">Your totals per underwriter</p>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-xs">
@@ -443,7 +445,7 @@
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
                 <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700">
                     <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Company Breakdown</h2>
-                    <p class="text-[10px] text-gray-400 mt-0.5">Quotations by insurer</p>
+                    <p class="text-[10px] text-gray-400 mt-0.5">Quotations by underwriter</p>
                 </div>
                 <div class="p-4 flex justify-center">
                     <canvas id="userCompanyChart" style="max-width:260px;max-height:260px"></canvas>
@@ -1058,7 +1060,7 @@ window.MIC_QUOTE_COMPANY_DATA_PSV = @json($quoteCompanyDataPsv ?? []);
 function userWeather() {
     return {
         emoji: '{{ $we ?? "🌤️" }}',
-        temp: '{{ $weather["temperature"] ?? 25 }}',
+        temp: '{{ $weather["temperature"] ?? "--" }}',
         pollTimer: null,
         coords: null,
         init() {
@@ -1091,7 +1093,7 @@ function userWeather() {
             fetch(url, { headers: { 'Accept': 'application/json' } })
                 .then(r => r.json())
                 .then(w => {
-                    this.temp = w.temperature;
+                    this.temp = w.temperature ?? '--';
                     var cond = (w.condition || '').toLowerCase();
                     if (cond.includes('clear')) this.emoji = '☀️';
                     else if (cond.includes('cloud')) this.emoji = '☁️';

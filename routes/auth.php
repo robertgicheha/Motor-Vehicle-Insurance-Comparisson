@@ -26,7 +26,7 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store'])
-        ->middleware(['throttle:5,1', 'recaptcha']);
+        ->middleware('throttle:5,1');
 
     Route::get('password/reset', [PasswordResetController::class, 'show'])
         ->name('password.reset');

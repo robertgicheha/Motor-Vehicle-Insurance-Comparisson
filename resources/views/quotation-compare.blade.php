@@ -235,6 +235,7 @@ window.MIC_QUOTATION_SLUG  = null;
         'quoteNum'  => $userQuotation->quotation_number ?? '',
         'numPassengers' => (int)($userQuotation->num_passengers ?? 1),
         'vehicleType'   => $userQuotation->vehicle_type ?? 'private',
+        'clientType'    => $userQuotation->client_type ?? 'individual',
     ] : null;
 @endphp
 <script>

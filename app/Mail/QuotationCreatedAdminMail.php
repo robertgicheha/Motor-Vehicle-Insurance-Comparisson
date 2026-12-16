@@ -28,7 +28,7 @@ class QuotationCreatedAdminMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            markdown: 'emails.quotation-created-admin',
+            view: 'emails.quotation-created-admin',
             with: [
                 'quotation' => $this->quotation,
                 'admin' => $this->admin,

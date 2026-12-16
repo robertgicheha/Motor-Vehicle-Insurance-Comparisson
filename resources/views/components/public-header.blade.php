@@ -7,21 +7,21 @@
 <nav class="bg-white border-b border-gray-200 sticky top-0 z-200 shadow-sm">
   <div class="bg-[#263B8B] flex flex-wrap gap-x-5 gap-y-1 justify-end px-4 sm:px-10 py-1.5 text-[11px]">
     <a href="#" class="text-white/75 hover:text-white no-underline py-1 inline-block">About Us</a>
-    <a href="#" class="text-white/75 hover:text-white no-underline py-1 inline-block">Contact Us</a>
+    <a href="{{ route('contact') }}" class="text-white/75 hover:text-white no-underline py-1 inline-block">Contact Us</a>
     <a href="#" class="text-white/75 hover:text-white no-underline py-1 inline-block">Affiliates</a>
     <a href="#" class="text-white/75 hover:text-white no-underline py-1 inline-block">Careers</a>
   </div>
   <div class="flex items-center justify-between px-4 sm:px-10 py-3.5">
     <a href="{{ url('/') }}">
-        <img src="{{ $__logoUrl }}" alt="LOLC Microfinance Bank" class="h-[42px] object-contain">
+        <x-brand-lockup :height="40" :mic-height="34" />
     </a>
 
     {{-- Desktop nav --}}
     <div class="hidden md:flex gap-7 items-center">
       <a href="{{ url('/') }}" class="text-[13.5px] font-semibold text-[#1a1a2e] no-underline hover:text-[#0066B3]">Home</a>
       <a href="{{ url('/motor-quote') }}" class="text-[13.5px] font-semibold text-[#1a1a2e] no-underline hover:text-[#0066B3]">Get a Quote</a>
-      <a href="{{ url('/motor-private') }}" class="text-[13.5px] font-semibold text-[#1a1a2e] no-underline hover:text-[#0066B3]">Motor Vehicle Private</a>
       <a href="{{ url('/motor-psv') }}" class="text-[13.5px] font-semibold text-[#1a1a2e] no-underline hover:text-[#0066B3]">Motor Vehicle PSV</a>
+      <a href="{{ url('/motor-private') }}" class="text-[13.5px] font-semibold text-[#1a1a2e] no-underline hover:text-[#0066B3]">Motor Vehicle Private</a>
       <a href="{{ route('stickers.lookup') }}" class="text-[13.5px] font-semibold text-[#1a1a2e] no-underline hover:text-[#0066B3]">Get a Sticker</a>
       @auth
         <a href="{{ route('dashboard') }}" class="bg-[#0066B3] text-white text-[13.5px] font-semibold px-5 py-2 rounded-md no-underline hover:bg-[#263B8B]">Dashboard</a>
@@ -44,8 +44,8 @@
   <div id="mobile-nav-menu" class="hidden md:hidden border-t border-gray-100 px-4 py-3 space-y-1">
     <a href="{{ url('/') }}" class="block py-2 text-[14px] font-semibold text-[#1a1a2e] no-underline">Home</a>
     <a href="{{ url('/motor-quote') }}" class="block py-2 text-[14px] font-semibold text-[#1a1a2e] no-underline">Get a Quote</a>
-    <a href="{{ url('/motor-private') }}" class="block py-2 text-[14px] font-semibold text-[#1a1a2e] no-underline">Motor Vehicle Private</a>
-    <a href="{{ url('/motor-psv') }}" class="block py-2 text-[14px] font-semibold text-[#1a1a2e] no-underline">Motor Vehicle PSV</a>
+      <a href="{{ url('/motor-psv') }}" class="block py-2 text-[14px] font-semibold text-[#1a1a2e] no-underline">Motor Vehicle PSV</a>
+      <a href="{{ url('/motor-private') }}" class="block py-2 text-[14px] font-semibold text-[#1a1a2e] no-underline">Motor Vehicle Private</a>
     <a href="{{ route('stickers.lookup') }}" class="block py-2 text-[14px] font-semibold text-[#1a1a2e] no-underline">Get a Sticker</a>
     @auth
       <a href="{{ route('dashboard') }}" class="block text-center bg-[#0066B3] text-white text-[14px] font-semibold px-5 py-2.5 rounded-md no-underline mt-2">Dashboard</a>

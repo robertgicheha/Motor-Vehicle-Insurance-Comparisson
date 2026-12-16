@@ -22,19 +22,25 @@
 <body>
     <div class="wrapper">
         <div class="header">
-            <img src="{{ $message->embed(public_path('images/LOLC-Kenya.webp')) }}" alt="LOLC Microfinance Bank" style="max-height:50px;max-width:160px;margin-bottom:8px;filter:brightness(0) invert(1)">
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 8px;">
+                    <tr>
+                        <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya.webp')) }}" alt="LOLC Microfinance Bank" style="max-height:28px;max-width:90px;filter:brightness(0) invert(1)"></td>
+                        <td style="padding:0 6px;vertical-align:middle;color:rgba(255,255,255,.65);font-size:7px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.2;">In partnership with</td>
+                        <td style="vertical-align:middle;"><span style="display:inline-block;background:#fff;border-radius:3px;padding:2px 5px;"><img src="{{ $message->embed(public_path('images/mic_logo.webp')) }}" alt="MIC Global Risks Limited" style="max-height:20px;max-width:80px;"></span></td>
+                    </tr>
+                </table>
             <h1>Your Quotation Comparison</h1>
-            <p>{{ $quotations->count() }} insurer{{ $quotations->count() === 1 ? '' : 's' }} compared</p>
+            <p>{{ $quotations->count() }} underwriter{{ $quotations->count() === 1 ? '' : 's' }} compared</p>
         </div>
 
         <div class="body-content">
             <h2>Dear Customer,</h2>
 
-            <p>As requested, here is a side-by-side comparison of your motor insurance quotation across every underwriter that covers your vehicle. The full quotation document for each insurer is attached as a single combined PDF.</p>
+            <p>As requested, here is a side-by-side comparison of your motor insurance quotation across every underwriter that covers your vehicle. The full quotation document for each underwriter is attached as a single combined PDF.</p>
 
             <table class="details-table">
                 <thead>
-                    <tr><th>Insurer</th><th style="text-align:right">Rate</th><th style="text-align:right">Total Premium (KES)</th></tr>
+                    <tr><th>Underwriter</th><th style="text-align:right">Rate</th><th style="text-align:right">Total Premium (KES)</th></tr>
                 </thead>
                 <tbody>
                     @foreach($quotations as $q)
@@ -53,7 +59,13 @@
         </div>
 
         <div class="footer">
-            <p><strong>LOLC Microfinance Bank</strong></p>
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 6px;">
+                <tr>
+                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya.webp')) }}" alt="LOLC Microfinance Bank" style="max-height:18px;max-width:70px;"></td>
+                    <td style="padding:0 5px;vertical-align:middle;color:#94a3b8;font-size:6px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">In partnership with</td>
+                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/mic_logo.webp')) }}" alt="MIC Global Risks Limited" style="max-height:16px;max-width:64px;"></td>
+                </tr>
+            </table>
             <p>www.micglobalrisks.com | This is a computer-generated email.</p>
         </div>
     </div>

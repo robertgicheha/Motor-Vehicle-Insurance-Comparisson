@@ -23,6 +23,8 @@
     <form method="POST" action="{{ route('claims.store') }}" id="claimForm">
     @csrf
     <input type="hidden" name="upload_token" value="{{ $uploadToken }}">
+    <input type="hidden" name="customer_name" x-bind:value="customerName">
+    <input type="hidden" name="customer_email" x-bind:value="customerEmail">
 
     {{-- Vehicle Lookup --}}
     <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700">
@@ -108,7 +110,7 @@
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Underwriter</label>
                     <select name="insurance_company_id" x-model="vehicle.company_id"
                             class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <option value="">Select insurer...</option>
+                        <option value="">Select underwriter...</option>
                         @foreach($companies as $c)
                             <option value="{{ $c->id }}">{{ $c->name }}</option>
                         @endforeach
@@ -317,6 +319,8 @@
 function claimForm() {
     return {
         uploadToken: {{ \Illuminate\Support\Js::from($uploadToken) }},
+        customerName: '',
+        customerEmail: '',
 
         // --- Vehicle lookup ---
         registrationNumber: {{ \Illuminate\Support\Js::from(old('registration_number', '')) }},
@@ -349,6 +353,17 @@ function claimForm() {
         nextRowId: 1,
 
         init() {
+            try {
+                const quote = JSON.parse(sessionStorage.getItem('micQuoteData') || 'null');
+                if (quote) {
+                    this.customerName = [quote.firstName, quote.lastName].filter(Boolean).join(' ').trim();
+                    this.customerEmail = quote.email || '';
+                }
+            } catch (e) {
+                this.customerName = '';
+                this.customerEmail = '';
+            }
+
             const staged = {{ \Illuminate\Support\Js::from($stagedDocuments) }};
             staged.forEach(d => {
                 if (d.document_type === 'police_abstract') {
@@ -426,7 +441,7 @@ function claimForm() {
                 } else {
                     this.vehicleFound = false;
                     this.statusType = 'warning';
-                    this.statusMessage = '<span class="font-semibold">No vehicle found.</span> Please fill in the vehicle details manually and select the insurer.';
+                    this.statusMessage = '<span class="font-semibold">No vehicle found.</span> Please fill in the vehicle details manually and select the underwriter.';
                 }
             } catch (e) {
                 this.statusType = 'error';

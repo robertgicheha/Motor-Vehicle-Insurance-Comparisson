@@ -30,46 +30,153 @@
 
         <div class="p-6">
             @if($tab === 'email-config')
-                <form method="POST" action="{{ route('admin.stickers.settings.email') }}" class="space-y-5">
+                <form method="POST" action="{{ route('admin.stickers.settings.email') }}" class="space-y-6">
                     @csrf
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">From Email Address</label>
-                            <input type="email" name="from_address" value="{{ $emailConfig['sticker_email_from_address'] ?? config('mail.from.address') }}"
-                                   class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
-                            <p class="text-[10px] text-gray-400 mt-1">Outbound emails will be sent from this address (e.g. a noreply@ address)</p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">From Name</label>
-                            <input type="text" name="from_name" value="{{ $emailConfig['sticker_email_from_name'] ?? config('mail.from.name') }}"
-                                   class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Reply-To Address</label>
-                            <input type="email" name="reply_to" value="{{ $emailConfig['sticker_email_reply_to'] ?? config('mail.from.address') }}"
-                                   class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
-                            <p class="text-[10px] text-gray-400 mt-1">Underwriters should reply to this address</p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">CC Address (MIC)</label>
-                            <input type="email" name="cc_address" value="{{ $emailConfig['sticker_email_cc'] ?? config('mail.from.address') }}"
-                                   class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
-                            <p class="text-[10px] text-gray-400 mt-1">Used when a company has no CC address of its own set</p>
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Subject Template</label>
-                            <input type="text" name="subject_template" value="{{ $emailConfig['sticker_email_subject_template'] ?? 'Sticker Issuance Request - {sticker_number}' }}"
-                                   class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
-                            <p class="text-[10px] text-gray-400 mt-1">Available variables: {!! '{'.'{sticker_number}'.'}' !!}, {!! '{'.'{quotation_number}'.'}' !!}, {!! '{'.'{company}'.'}' !!}, {!! '{'.'{registration}'.'}' !!}</p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Turnaround Time (minutes)</label>
-                            <input type="number" name="turnaround_minutes" value="{{ $emailConfig['sticker_turnaround_minutes'] ?? 30 }}" min="5" max="1440"
-                                   class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
-                            <p class="text-[10px] text-gray-400 mt-1">Expected response time from underwriter</p>
+                    <div class="rounded-xl border border-gray-200 dark:border-gray-700 p-4 bg-gray-50/70 dark:bg-gray-900/20">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-semibold text-gray-800 dark:text-white">Email Environment</p>
+                                <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Use <strong>Test</strong> for Postmark test emails, or <strong>Live</strong> for normal production delivery.</p>
+                            </div>
+                            <div class="w-full md:w-56">
+                                <select name="mail_environment" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                                    <option value="test" {{ ($emailConfig['mail_environment'] ?? 'live') === 'test' ? 'selected' : '' }}>Test Environment</option>
+                                    <option value="live" {{ ($emailConfig['mail_environment'] ?? 'live') === 'live' ? 'selected' : '' }}>Live Environment</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-3 pt-4">
+
+                    <div class="rounded-xl border border-amber-200 dark:border-amber-800 p-4">
+                        <h3 class="text-xs font-semibold text-amber-800 dark:text-amber-300">Test Environment (Postmark)</h3>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1 mb-4">Used when Test Environment is selected. Quotations, claim notifications, and KYC package emails will be sent using these credentials.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Test SMTP Host</label>
+                                <input type="text" name="test_mail_host" value="{{ $emailConfig['test_mail_host'] ?? 'smtp.postmarkapp.com' }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Test SMTP Port</label>
+                                <input type="number" name="test_mail_port" value="{{ $emailConfig['test_mail_port'] ?? 587 }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Test Username</label>
+                                <input type="text" name="test_mail_username" value="{{ $emailConfig['test_mail_username'] ?? '' }}" autocomplete="off" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Test Password</label>
+                                <input type="password" name="test_mail_password" value="" autocomplete="new-password" placeholder="{{ !empty($emailConfig['test_mail_password']) ? 'Leave blank to keep current password' : 'Enter Postmark password/token' }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Test Encryption</label>
+                                <select name="test_mail_encryption" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                                    <option value="tls" {{ ($emailConfig['test_mail_encryption'] ?? 'tls') === 'tls' ? 'selected' : '' }}>TLS</option>
+                                    <option value="ssl" {{ ($emailConfig['test_mail_encryption'] ?? '') === 'ssl' ? 'selected' : '' }}>SSL</option>
+                                    <option value="" {{ ($emailConfig['test_mail_encryption'] ?? '') === '' ? 'selected' : '' }}>None</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Test From Address</label>
+                                <input type="email" name="test_mail_from_address" value="{{ $emailConfig['test_mail_from_address'] ?? config('mail.from.address') }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Test From Name</label>
+                                <input type="text" name="test_mail_from_name" value="{{ $emailConfig['test_mail_from_name'] ?? config('mail.from.name') }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Test CC (Claims/General)</label>
+                                <input type="email" name="test_mail_cc_address" value="{{ $emailConfig['test_mail_cc_address'] ?? '' }}" placeholder="optional test cc address" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Test KYC CC</label>
+                                <input type="email" name="test_mail_kyc_cc_address" value="{{ $emailConfig['test_mail_kyc_cc_address'] ?? '' }}" placeholder="KYC copy recipient in test mode" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+                        <h3 class="text-xs font-semibold text-gray-800 dark:text-white">Live Environment Settings</h3>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1 mb-4">Used when Live Environment is selected (or when LOLC provider is active, LOLC transport takes precedence for delivery).</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">From Email Address</label>
+                                <input type="email" name="from_address" value="{{ $emailConfig['sticker_email_from_address'] ?? config('mail.from.address') }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                                <p class="text-[10px] text-gray-400 mt-1">Outbound emails will be sent from this address (e.g. a noreply@ address)</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">From Name</label>
+                                <input type="text" name="from_name" value="{{ $emailConfig['sticker_email_from_name'] ?? config('mail.from.name') }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Reply-To Address</label>
+                                <input type="email" name="reply_to" value="{{ $emailConfig['sticker_email_reply_to'] ?? config('mail.from.address') }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">CC Address (MIC / Claims)</label>
+                                <input type="email" name="cc_address" value="{{ $emailConfig['sticker_email_cc'] ?? config('mail.from.address') }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">KYC Documents CC (Live)</label>
+                                <input type="email" name="kyc_documents_cc_email" value="{{ $emailConfig['kyc_documents_cc_email'] ?? '' }}" placeholder="e.g. kyc@micglobalrisks.com" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                                <p class="text-[10px] text-gray-400 mt-1">Receives KYC copy on claim/sticker document package emails.</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Turnaround Time (minutes)</label>
+                                <input type="number" name="turnaround_minutes" value="{{ $emailConfig['sticker_turnaround_minutes'] ?? 30 }}" min="5" max="1440" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Subject Template</label>
+                                <input type="text" name="subject_template" value="{{ $emailConfig['sticker_email_subject_template'] ?? 'Sticker Request - {sticker_number}' }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                                <p class="text-[10px] text-gray-400 mt-1">Available variables: {!! '{'.'{sticker_number}'.'}' !!}, {!! '{'.'{quotation_number}'.'}' !!}, {!! '{'.'{company}'.'}' !!}, {!! '{'.'{registration}'.'}' !!}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-emerald-200 dark:border-emerald-800 p-4">
+                        <h3 class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Postmark Broadcast SMTP (Account &amp; Password Emails)</h3>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1 mb-4">Used for user account creation, password reset/change, and expiry notices. Requires the X-PM-Message-Stream: broadcast header.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Broadcast SMTP Host</label>
+                                <input type="text" name="postmark_broadcast_host" value="{{ $emailConfig['postmark_broadcast_host'] ?? config('mail.mailers.postmark_broadcast.host') }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Broadcast SMTP Port</label>
+                                <input type="number" name="postmark_broadcast_port" value="{{ $emailConfig['postmark_broadcast_port'] ?? config('mail.mailers.postmark_broadcast.port') }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Broadcast Username / Server Token</label>
+                                <input type="text" name="postmark_broadcast_username" value="{{ $emailConfig['postmark_broadcast_username'] ?? config('mail.mailers.postmark_broadcast.username') }}" autocomplete="off" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Broadcast Password / Server Token</label>
+                                <input type="password" name="postmark_broadcast_password" value="" autocomplete="new-password" placeholder="{{ !empty($emailConfig['postmark_broadcast_password']) ? 'Leave blank to keep current token' : 'Enter server token' }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Broadcast Encryption</label>
+                                <select name="postmark_broadcast_encryption" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                                    <option value="tls" {{ ($emailConfig['postmark_broadcast_encryption'] ?? 'tls') === 'tls' ? 'selected' : '' }}>TLS</option>
+                                    <option value="ssl" {{ ($emailConfig['postmark_broadcast_encryption'] ?? '') === 'ssl' ? 'selected' : '' }}>SSL</option>
+                                    <option value="" {{ ($emailConfig['postmark_broadcast_encryption'] ?? '') === '' ? 'selected' : '' }}>None</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Message Stream</label>
+                                <input type="text" name="postmark_broadcast_message_stream_id" value="{{ $emailConfig['postmark_broadcast_message_stream_id'] ?? config('mail.mailers.postmark_broadcast.stream_id', 'broadcast') }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                                <p class="text-[10px] text-gray-400 mt-1">Sets X-PM-Message-Stream header.</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Broadcast From Address</label>
+                                <input type="email" name="postmark_broadcast_from_address" value="{{ $emailConfig['postmark_broadcast_from_address'] ?? config('mail.from.address') }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Broadcast From Name</label>
+                                <input type="text" name="postmark_broadcast_from_name" value="{{ $emailConfig['postmark_broadcast_from_name'] ?? config('mail.from.name') }}" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 pt-1">
                         <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-blue-500 hover:bg-blue-400 text-white rounded-lg transition">
                             Save Configuration
                         </button>

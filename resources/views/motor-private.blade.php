@@ -292,9 +292,31 @@
           <div class="value-error" id="f-year-error-private" style="display:none;color:var(--red);font-size:11px;margin-top:4px"></div>
         </div>
         <div class="form-group">
-          <label>Body Type <span class="req">*</span></label>
-          <input type="text" id="f-body-private" placeholder="e.g. Saloon, SUV, Pick-up" pattern="[A-Za-z\s\-]{2,50}" title="Letters only, 2-50 characters" autocomplete="off">
-          <div class="value-error" id="f-body-error-private" style="display:none">Please enter a valid body type (letters only).</div>
+          <label for="f-body-select-private">Body Type <span class="req">*</span></label>
+          <select id="f-body-select-private" onchange="syncBodyType('private')">
+            <option value="">Select body type...</option>
+            <option value="Saloon (sedan)">Saloon (sedan)</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Station Wagon">Station Wagon</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="hidden" id="f-body-private">
+          <input type="text" id="f-body-other-private" oninput="syncBodyType('private')" style="display:none;margin-top:8px" placeholder="Specify body type">
+          <div class="value-error" id="f-body-error-private" style="display:none">Please select a body type.</div>
+        </div>
+        <div class="form-group">
+          <label for="f-client-type-private">Client Type <span class="req">*</span></label>
+          <select id="f-client-type-private">
+            <option value="individual">Individual</option>
+            <option value="corporate">Corporate</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-cover-private">Type of Cover <span class="req">*</span></label>
+          <select id="f-cover-private" onchange="applyCoverType('private', this.value)">
+            <option value="psv">PSV</option>
+            <option value="private" selected>Private</option>
+          </select>
         </div>
         <div class="form-group">
           <label>Value of Vehicle (KES) <span class="req">*</span></label>

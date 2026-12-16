@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -50,7 +51,19 @@ class LoginRequest extends FormRequest
         $username = $this->string('username')->toString();
         $password = $this->string('password')->toString();
 
-        $user = User::where('username', $username)->first();
+        $user = null;
+
+        if (Schema::hasColumn('users', 'username')) {
+            $user = User::where('username', $username)->first();
+        }
+
+        if (! $user && Schema::hasColumn('users', 'name')) {
+            $user = User::where('name', $username)->first();
+        }
+
+        if (! $user && Schema::hasColumn('users', 'email')) {
+            $user = User::where('email', $username)->first();
+        }
 
         if (! $user) {
             RateLimiter::hit($this->throttleKey());

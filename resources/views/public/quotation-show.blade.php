@@ -13,7 +13,7 @@
     <a href="#">About Us</a><a href="#">Contact Us</a><a href="#">Affiliates</a><a href="#">Careers</a>
   </div>
   <div class="nav-main">
-    <a href="{{ url('/') }}"><img src="{{ asset('images/LOLC-Kenya.webp') }}" alt="LOLC Microfinance Bank" class="nav-logo" width="417" height="67"></a>
+    <a href="{{ url('/') }}"><x-brand-lockup :height="30" :mic-height="26" /></a>
     <div class="nav-links">
       <a href="{{ url('/motor-quote') }}">Motor Quote</a>
       <a href="{{ route('stickers.create') }}">Certificates</a>
@@ -263,8 +263,8 @@
 <footer>
   <div class="footer-top">
     <div class="footer-brand">
-      <img src="{{ asset('images/LOLC-Kenya.webp') }}" alt="LOLC Microfinance Bank" width="417" height="67">
-      <p>Your trusted insurance intermediary — connecting you to Kenya's leading insurers with transparency, speed and expertise.</p>
+      <x-brand-lockup :height="26" :mic-height="22" invert class="mb-4" />
+      <p>Your trusted insurance intermediary — connecting you to Kenya's leading underwriters with transparency, speed and expertise.</p>
     </div>
     <div class="footer-col">
       <h5>Company</h5>

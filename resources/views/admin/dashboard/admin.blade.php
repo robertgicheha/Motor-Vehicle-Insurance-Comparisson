@@ -1022,6 +1022,8 @@
     </div>
 </div>
 
+@include('dashboard.partials.enquiries')
+
 @push('scripts')
 @php
     $_companyColors = ['#003087', '#0066B3', '#00205B', '#ED1D25'];

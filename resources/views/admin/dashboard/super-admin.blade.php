@@ -110,7 +110,7 @@
 
         <a href="{{ route('admin.companies.index') }}" class="db-kpi" style="--accent:#ED1D25;--icon-bg:rgba(255,255,255,0.15);background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);cursor:pointer;text-decoration:none;">
         <div class="db-kpi-icon" style="color:#fff"><x-icon name="building" class="w-4 h-4" aria-hidden="true" /></div>
-        <div class="db-kpi-label" style="color:rgba(255,255,255,0.75)">Total Companies</div>
+        <div class="db-kpi-label" style="color:rgba(255,255,255,0.75)">Total Underwriters</div>
         <div class="db-kpi-value" style="color:#fff">{{ $totalCompanies }}</div>
         <div class="text-[10px] text-blue-200/70">{!! $trendBadge($trends['companies'], 'this week') !!}</div>
       </a>
@@ -275,7 +275,7 @@
           </div>
         </div>
         <div class="db-card">
-          <div class="db-card-header"><span><span class="dot"></span>Companies Breakdown</span></div>
+          <div class="db-card-header"><span><span class="dot"></span>Underwriters Breakdown</span></div>
           <div class="db-company-grid">
             @foreach($companies as $company)
             <div class="db-company-card">
@@ -553,7 +553,7 @@
         </div>
       </div>
 
-      <div class="db-section-label">Companies Breakdown</div>
+      <div class="db-section-label">Underwriters Breakdown</div>
       <div class="db-company-grid">
         @foreach($companies as $company)
         <div class="db-company-card">
@@ -664,7 +664,7 @@
       </script>
 
       <!-- ── COMPARISON GRID ── -->
-      <div class="db-section-label">Compare Insurance Companies</div>
+      <div class="db-section-label">Compare Underwriters</div>
       <div class="comparison-grid">
         @foreach($companies as $company)
         <div class="compare-card">
@@ -782,7 +782,9 @@
         @endforeach
       </div>
 
-    @push('scripts')
+    @include('dashboard.partials.enquiries')
+
+@push('scripts')
     <script src="{{ asset('js/dashboard-quote.js') }}"></script>
     <script>
     function weatherWidget() {

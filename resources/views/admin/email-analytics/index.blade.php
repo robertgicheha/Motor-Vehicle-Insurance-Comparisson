@@ -116,7 +116,7 @@
                 <thead>
                     <tr class="text-gray-400 uppercase tracking-wider text-[10px] border-b border-gray-100 dark:border-gray-700">
                         <th class="px-4 py-3 text-left">Type</th>
-                        <th class="px-4 py-3 text-left">Recipient</th>
+                        <th class="px-4 py-3 text-left">Reference</th>
                         <th class="px-4 py-3 text-left">Subject</th>
                         <th class="px-4 py-3 text-left">Status</th>
                         <th class="px-4 py-3 text-right">Sent</th>

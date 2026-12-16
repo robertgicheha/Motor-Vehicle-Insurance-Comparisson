@@ -4,7 +4,7 @@
     {{-- ─── HERO ───────────────────────────────────────────────────────── --}}
     <div class="rounded-2xl bg-micblue px-6 py-7 shadow-sm print:hidden">
         <p class="text-[10px] font-semibold uppercase tracking-widest text-blue-400">Motor Insurance</p>
-        <h1 class="mt-0.5 text-2xl font-bold text-white tracking-tight">Compare All Insurers</h1>
+        <h1 class="mt-0.5 text-2xl font-bold text-white tracking-tight">Compare All Underwriters</h1>
         <p class="mt-1 text-xs text-blue-200">Side-by-side premium comparison across every underwriter that covers your vehicle. Pick one to proceed and save your quotation.</p>
     </div>
 
@@ -15,7 +15,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
             </svg>
-            <p class="text-xs text-gray-400 mt-3">Comparing insurers...</p>
+            <p class="text-xs text-gray-400 mt-3">Comparing underwriters...</p>
         </div>
 
         <template x-if="!loading && !data">
@@ -95,14 +95,14 @@
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden print:hidden">
                 <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                     <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Comparison</p>
-                    <h2 class="text-xs font-bold text-gray-800 dark:text-white mt-0.5">Premium Comparison — All Insurers</h2>
+                    <h2 class="text-xs font-bold text-gray-800 dark:text-white mt-0.5">Premium Comparison — All Underwriters</h2>
                 </div>
                 <div class="p-6 overflow-x-auto">
                     <table class="w-full text-xs">
                         <thead>
                             <tr class="text-gray-400 uppercase tracking-wider text-[10px]">
                                 <th class="text-left font-semibold pb-2">Description</th>
-                                <template x-for="r in results" :key="r.company.slug">
+                                <template x-for="r in visibleResults" :key="r.company.slug">
                                     <th class="text-right font-semibold pb-2 px-3" x-text="r.company.name"></th>
                                 </template>
                             </tr>
@@ -110,43 +110,43 @@
                         <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                             <tr>
                                 <td class="px-0 py-2">Estimated Vehicle Value</td>
-                                <template x-for="r in results" :key="r.company.slug">
+                                <template x-for="r in visibleResults" :key="r.company.slug">
                                     <td class="px-3 py-2 text-right font-semibold tabular-nums" x-text="fmt(vehicleValue)"></td>
                                 </template>
                             </tr>
                             <tr>
                                 <td class="px-0 py-2">Premium Rate</td>
-                                <template x-for="r in results" :key="r.company.slug">
+                                <template x-for="r in visibleResults" :key="r.company.slug">
                                     <td class="px-3 py-2 text-right font-semibold tabular-nums" x-text="Number(r.breakdown.premium_rate).toFixed(2) + '%'"></td>
                                 </template>
                             </tr>
                             <tr>
                                 <td class="px-0 py-2">Basic Annual Premium</td>
-                                <template x-for="r in results" :key="r.company.slug">
+                                <template x-for="r in visibleResults" :key="r.company.slug">
                                     <td class="px-3 py-2 text-right font-semibold tabular-nums" x-text="fmt(r.breakdown.basic_premium)"></td>
                                 </template>
                             </tr>
                             <tr>
                                 <td class="px-0 py-2">PVT(Political Violence &amp; Terrorism Extension)</td>
-                                <template x-for="r in results" :key="r.company.slug">
+                                <template x-for="r in visibleResults" :key="r.company.slug">
                                     <td class="px-3 py-2 text-right font-semibold tabular-nums" x-text="fmt(r.breakdown.pvt_premium)"></td>
                                 </template>
                             </tr>
-                            <tr x-show="results.some(r => r.breakdown.pll_total > 0)">
+                            <tr x-show="visibleResults.some(r => r.breakdown.pll_total > 0)">
                                 <td class="px-0 py-2">Passenger Legal Liability (PLL)</td>
-                                <template x-for="r in results" :key="r.company.slug">
+                                <template x-for="r in visibleResults" :key="r.company.slug">
                                     <td class="px-3 py-2 text-right font-semibold tabular-nums" x-text="fmt(r.breakdown.pll_total)"></td>
                                 </template>
                             </tr>
                             <tr>
                                 <td class="px-0 py-2">Levis</td>
-                                <template x-for="r in results" :key="r.company.slug">
+                                <template x-for="r in visibleResults" :key="r.company.slug">
                                     <td class="px-3 py-2 text-right font-semibold tabular-nums" x-text="fmt(r.breakdown.levis)"></td>
                                 </template>
                             </tr>
                             <tr>
                                 <td class="px-0 py-2">Stamp Duty</td>
-                                <template x-for="r in results" :key="r.company.slug">
+                                <template x-for="r in visibleResults" :key="r.company.slug">
                                     <td class="px-3 py-2 text-right font-semibold tabular-nums" x-text="fmt(r.breakdown.stamp_duty)"></td>
                                 </template>
                             </tr>
@@ -154,7 +154,7 @@
                         <tfoot>
                             <tr class="border-t-2 border-gray-200 dark:border-gray-600">
                                 <td class="px-0 pt-3 font-bold text-gray-800 dark:text-white">Total Premium (incl. taxes)</td>
-                                <template x-for="r in results" :key="r.company.slug">
+                                <template x-for="r in visibleResults" :key="r.company.slug">
                                     <td class="px-3 pt-3 text-right font-extrabold text-blue-600 dark:text-blue-400 tabular-nums" x-text="fmt(r.breakdown.total_premium)"></td>
                                 </template>
                             </tr>
@@ -163,7 +163,7 @@
                 </div>
             </div>
 
-            {{-- ─── ACTION BAR (combined document across all insurers) ──── --}}
+            {{-- ─── ACTION BAR (combined document across all underwriters) ──── --}}
             <div class="action-bar bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 flex items-center gap-3 print:hidden">
                 <span class="action-bar-label text-[11px] font-semibold uppercase tracking-widest text-gray-400 flex-1">Compare All — Combined Document</span>
                 <button type="button" class="action-btn action-btn-download inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold bg-blue-500 hover:bg-blue-400 text-white rounded-lg transition" @click="submitCompareAllPdf('download', false)">
@@ -184,10 +184,10 @@
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden print:hidden">
                 <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                     <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Actions</p>
-                    <h2 class="text-xs font-bold text-gray-800 dark:text-white mt-0.5">Select an Insurer to Proceed</h2>
+                    <h2 class="text-xs font-bold text-gray-800 dark:text-white mt-0.5">Select an Underwriter to Proceed</h2>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-6">
-                    <template x-for="r in results" :key="r.company.slug">
+                    <template x-for="r in visibleResults" :key="r.company.slug">
                         <div class="group relative bg-white dark:bg-gray-800 rounded-2xl shadow-sm border-2 border-gray-200 dark:border-gray-700 p-5 text-center transition hover:-translate-y-0.5 hover:shadow-lg hover:border-blue-500 flex flex-col">
                             <span x-show="r.company.slug === cheapestSlug" class="absolute top-3 right-3 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500 text-white">Lowest Premium</span>
                             <div class="h-11 flex items-center justify-center mb-3">
@@ -262,13 +262,18 @@ function compareAllApp() {
         get vehicleValue() {
             return parseFloat((this.data?.value || '0').toString().replace(/,/g, '')) || 0;
         },
+        get visibleResults() {
+            const raw = new URLSearchParams(window.location.search).get('insurers');
+            const selected = raw ? raw.split(',').filter(Boolean) : (this.data?.selectedInsurers || []);
+            return selected.length ? this.results.filter(r => selected.includes(r.company.slug)) : this.results;
+        },
         fmt(n) {
             n = Number(n) || 0;
             return 'KES ' + n.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         },
         get cheapestSlug() {
-            if (!this.results.length) return null;
-            return this.results.reduce((min, r) => (
+            if (!this.visibleResults.length) return null;
+            return this.visibleResults.reduce((min, r) => (
                 !min || r.breakdown.total_premium < min.breakdown.total_premium ? r : min
             ), null)?.company.slug || null;
         },

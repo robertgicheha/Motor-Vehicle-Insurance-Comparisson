@@ -78,14 +78,14 @@ class EmailAnalyticsController extends Controller
 
         $recentLogs = $claimLogs->map(fn ($l) => [
             'type' => 'Claim',
-            'recipient' => $l->recipient,
+            'recipient' => $l->claim?->claim_number,
             'subject' => $l->subject,
             'status' => $l->status,
             'at' => $l->sent_at ?? $l->created_at,
         ])
             ->concat($stickerLogs->map(fn ($l) => [
                 'type' => 'Sticker',
-                'recipient' => $l->recipient,
+                'recipient' => $l->sticker?->sticker_number,
                 'subject' => $l->subject,
                 'status' => $l->status,
                 'at' => $l->sent_at ?? $l->created_at,

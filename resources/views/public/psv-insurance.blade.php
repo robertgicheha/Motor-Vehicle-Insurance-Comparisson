@@ -159,7 +159,7 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       </div>
       <h4>PLL (Passenger Legal Liability)</h4>
-      <p>Passenger legal liability calculated at Kshs. 500 per passenger seat across all PSV insurers.</p>
+      <p>Passenger legal liability calculated at Kshs. 500 per passenger seat across all PSV underwriters.</p>
     </div>
   </div>
 </section>
@@ -271,9 +271,31 @@
           <select id="f-year"><option value="">Select year...</option></select>
         </div>
         <div class="form-group">
-          <label>Body Type <span class="req">*</span></label>
-          <input type="text" id="f-body" placeholder="e.g. Saloon, SUV, Pick-up" pattern="[A-Za-z\s\-]{2,50}" title="Letters only, 2-50 characters" autocomplete="off">
-          <div class="value-error" id="f-body-error" style="display:none">Please enter a valid body type (letters only).</div>
+          <label for="f-body-select">Body Type <span class="req">*</span></label>
+          <select id="f-body-select" onchange="syncBodyType('')">
+            <option value="">Select body type...</option>
+            <option value="Saloon (sedan)">Saloon (sedan)</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Station Wagon">Station Wagon</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="hidden" id="f-body">
+          <input type="text" id="f-body-other" oninput="syncBodyType('')" style="display:none;margin-top:8px" placeholder="Specify body type">
+          <div class="value-error" id="f-body-error" style="display:none">Please select a body type.</div>
+        </div>
+        <div class="form-group">
+          <label for="f-client-type">Client Type <span class="req">*</span></label>
+          <select id="f-client-type">
+            <option value="individual">Individual</option>
+            <option value="corporate">Corporate</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-cover">Type of Cover <span class="req">*</span></label>
+          <select id="f-cover" onchange="applyCoverType('', this.value)">
+            <option value="psv" selected>PSV</option>
+            <option value="private">Private</option>
+          </select>
         </div>
         <div class="form-group">
           <label>Value of Vehicle (KES) <span class="req">*</span></label>

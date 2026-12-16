@@ -27,13 +27,25 @@
     </style>
 </head>
 <body>
+    @include('pdf.partials.watermark')
     {{-- MIC banner + underwriter letterhead — same double-logo pattern used
          on the quotation PDF: MIC's own logo at the top, then the specific
          underwriter's letterhead when the report is filtered to one company. --}}
-    @php $__micLogoPath = public_path('images/LOLC-Kenya.webp'); @endphp
+    @php
+        $__micLogoPath = public_path('images/LOLC-Kenya.webp');
+        $__micPartnerLogoPath = public_path('images/mic_logo.webp');
+    @endphp
     @if(file_exists($__micLogoPath))
-    <div style="text-align:center;padding:8px 0 4px">
-        <img src="{{ $__micLogoPath }}" alt="LOLC Microfinance Bank" style="max-height:34px">
+    <div style="text-align:center;padding:4px 0 2px">
+        <table style="margin:0 auto;border-collapse:collapse">
+            <tr>
+                <td style="padding:0 4px;vertical-align:middle"><img src="{{ $__micLogoPath }}" alt="LOLC Microfinance Bank" style="max-height:18px;max-width:110px"></td>
+                <td style="padding:0 4px;vertical-align:middle;font-size:5.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b">In partnership with</td>
+                @if(file_exists($__micPartnerLogoPath))
+                <td style="padding:0 4px;vertical-align:middle"><img src="{{ $__micPartnerLogoPath }}" alt="MIC Global Risks Limited" style="max-height:16px;max-width:72px"></td>
+                @endif
+            </tr>
+        </table>
     </div>
     @endif
 

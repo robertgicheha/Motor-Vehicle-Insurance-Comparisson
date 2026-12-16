@@ -27,6 +27,32 @@
                 </div>
             </div>
 
+            @if($enquiry->replies->isNotEmpty())
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700">
+                        <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Conversation</h2>
+                        <p class="text-[10px] text-gray-400 mt-0.5">{{ $enquiry->replies->count() }} repl{{ $enquiry->replies->count() === 1 ? 'y' : 'ies' }}</p>
+                    </div>
+                    <div class="px-5 py-4 space-y-3">
+                        @foreach($enquiry->replies as $reply)
+                            <div class="flex gap-2.5">
+                                <div class="w-7 h-7 rounded-full bg-[#263B8B] text-white flex items-center justify-center text-[10px] font-bold shrink-0">{{ strtoupper(substr($reply->author_name ?: 'U', 0, 2)) }}</div>
+                                <div class="min-w-0 flex-1 rounded-xl border border-gray-100 dark:border-gray-700 bg-slate-50 dark:bg-gray-700/30 px-3 py-2">
+                                    <div class="flex items-center gap-2 flex-wrap text-[9px] text-gray-400">
+                                        <span class="font-bold text-gray-700 dark:text-gray-200">{{ $reply->author_name }}</span>
+                                        @if($reply->author_role)
+                                            <span class="px-1.5 py-0.5 rounded-full bg-[#e9ecf7] dark:bg-blue-900/30 text-[#263B8B] dark:text-blue-300 font-semibold">{{ ucfirst(str_replace('-', ' ', $reply->author_role)) }}</span>
+                                        @endif
+                                        <span>{{ $reply->created_at->format('d M Y, h:i A') }}</span>
+                                    </div>
+                                    <p class="mt-1 text-[11px] leading-relaxed text-gray-600 dark:text-gray-300 whitespace-pre-wrap">{{ $reply->message }}</p>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
                 <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700">
                     <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Send Response</h2>

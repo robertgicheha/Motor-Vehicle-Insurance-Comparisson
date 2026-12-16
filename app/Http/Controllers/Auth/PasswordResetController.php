@@ -3,23 +3,29 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\PasswordChangedMail;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Services\MailDeliveryService;
+use App\Services\ProcessEmailService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Self-service password reset from the login page. Accounts are username-only
- * (no email/SMS), so a user proves identity with their username *plus* the
- * password they are currently using/remember. This covers passwords that have
- * expired after 30 days; a completely forgotten password still falls back to an
- * administrator resetting it from User Management.
+ * Self-service password reset from the login page. Accounts are identified by
+ * username, so a user proves identity with their username *plus* the password
+ * they are currently using/remember. This covers passwords that have expired
+ * after 30 days; a completely forgotten password still falls back to an
+ * administrator resetting it from User Management. The new password is also
+ * emailed to the user when the account has an email address.
  */
 class PasswordResetController extends Controller
 {
@@ -60,7 +66,19 @@ class PasswordResetController extends Controller
         $username = (string) $request->input('username');
         $currentPassword = (string) $request->input('current_password');
 
-        $user = User::where('username', $username)->first();
+        $user = null;
+
+        if (Schema::hasColumn('users', 'username')) {
+            $user = User::where('username', $username)->first();
+        }
+
+        if (! $user && Schema::hasColumn('users', 'name')) {
+            $user = User::where('name', $username)->first();
+        }
+
+        if (! $user && Schema::hasColumn('users', 'email')) {
+            $user = User::where('email', $username)->first();
+        }
 
         // Username and current password are checked together so a wrong pair
         // reveals nothing about which part was wrong.
@@ -107,11 +125,36 @@ class PasswordResetController extends Controller
             $user->id
         );
 
-        // The plaintext is flashed once so the success screen can offer a copy
-        // button (there is no email channel to send it through).
+        $emailSent = false;
+        if ($user->email) {
+            try {
+                Mail::mailer(MailDeliveryService::broadcastMailerName())
+                    ->to($user->email)
+                    ->send(new PasswordChangedMail(
+                        username: $user->username,
+                        loginUrl: route('login'),
+                        eventLabel: 'Your password was reset',
+                        newPassword: $newPassword,
+                        recipientName: $user->username,
+                    ));
+                $emailSent = true;
+            } catch (\Throwable $e) {
+                \Log::error('Failed to send password reset email: '.$e->getMessage(), ['user_id' => $user->id]);
+            }
+        }
+
+        ProcessEmailService::notifyAdmins(
+            action: 'password_reset',
+            subject: 'Password Reset - '.$user->username,
+            title: 'Password Reset Completed',
+            intro: 'A user completed a password reset from the login page.',
+            sections: [['heading' => 'Account', 'rows' => ['Username' => $user->username, 'Email delivery' => $emailSent ? 'Sent' : 'Not sent']]],
+        );
+
         return redirect()->route('password.reset.success')
             ->with('reset_username', $user->username)
-            ->with('reset_password', $newPassword);
+            ->with('reset_password', $newPassword)
+            ->with('reset_email_sent', $emailSent);
     }
 
     /**

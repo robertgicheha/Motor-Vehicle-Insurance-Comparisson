@@ -232,9 +232,36 @@
                     <select id="f-year" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
                 </div>
                 <div>
-                    <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="f-body">Body Type <span class="text-rose-500">*</span></label>
-                    <input type="text" id="f-body" value="{{ $prefill['body'] }}" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none" placeholder="e.g. Saloon, SUV, Pick-up" pattern="[A-Za-z\s\-]{2,50}" title="Letters only, 2-50 characters" autocomplete="off">
-                    <div class="text-[10px] text-red-500 font-semibold mt-1" id="f-body-error" style="display:none">Please enter a valid body type (letters only).</div>
+                    <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="f-body-select">Body Type <span class="text-rose-500">*</span></label>
+                    @php
+                        $__bodyOptions = ['Saloon (sedan)', 'Hatchback', 'Station Wagon'];
+                        $__bodyValue = $prefill['body'] ?? '';
+                        $__bodyIsKnown = in_array($__bodyValue, $__bodyOptions, true);
+                    @endphp
+                    <select id="f-body-select" onchange="syncBodyType()" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="">Select body type...</option>
+                        @foreach($__bodyOptions as $__bodyOption)
+                            <option value="{{ $__bodyOption }}" @selected($__bodyValue === $__bodyOption)>{{ $__bodyOption }}</option>
+                        @endforeach
+                        <option value="Other" @selected($__bodyValue && ! $__bodyIsKnown)>Other</option>
+                    </select>
+                    <input type="hidden" id="f-body" value="{{ $__bodyValue }}">
+                    <input type="text" id="f-body-other" oninput="syncBodyType()" value="{{ $__bodyValue && ! $__bodyIsKnown ? $__bodyValue : '' }}" class="w-full mt-1.5 px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Specify body type" style="display:{{ $__bodyValue && ! $__bodyIsKnown ? '' : 'none' }}">
+                    <div class="text-[10px] text-red-500 font-semibold mt-1" id="f-body-error" style="display:none">Please select a body type.</div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="f-client-type">Client Type <span class="text-rose-500">*</span></label>
+                    <select id="f-client-type" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="individual" @selected(($prefill['client_type'] ?? 'individual') === 'individual')>Individual</option>
+                        <option value="corporate" @selected(($prefill['client_type'] ?? 'individual') === 'corporate')>Corporate</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="f-cover">Type of Cover <span class="text-rose-500">*</span></label>
+                    <select id="f-cover" onchange="applyCoverType(this.value)" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="psv" @selected(($prefill['vehicle_type'] ?? 'private') === 'psv')>PSV</option>
+                        <option value="private" @selected(($prefill['vehicle_type'] ?? 'private') === 'private')>Private</option>
+                    </select>
                 </div>
                 <div>
                     <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Value of Vehicle (KES) <span class="text-rose-500">*</span></label>
@@ -255,7 +282,7 @@
         <div class="p-6 step-panel" id="panel-3">
             <div class="mb-5">
                 <p class="text-xs font-bold text-gray-800 dark:text-white">Premium Estimate</p>
-                <p class="text-[10px] text-gray-400 mt-0.5">Select an insurer card to open its full quotation, or compare all side by side.</p>
+                <p class="text-[10px] text-gray-400 mt-0.5">Select an underwriter card to open its full quotation, or compare all side by side.</p>
             </div>
 
             {{-- Empty state --}}
@@ -273,7 +300,7 @@
                         $colors = ['#1756c8', '#7c3aed', '#0f7a65', '#d4860e', '#c0392b'];
                         $colorIdx = $loop->index % count($colors);
                     @endphp
-                    <div onclick="openQuotePage('{{ $company->slug }}')" class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4 text-center cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition flex flex-col items-center gap-1.5" data-slug="{{ $company->slug }}" data-rate="{{ $rateVal }}">
+                    <div onclick="selectPremiumCard('{{ $company->slug }}', this)" class="premium-select-card bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4 text-center cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition flex flex-col items-center gap-1.5" data-slug="{{ $company->slug }}" data-rate="{{ $rateVal }}">
                         <div class="h-9 flex items-center justify-center mb-1">
                             <img src="{{ $company->logoUrl() }}" alt="{{ $company->name }}" class="max-h-8 max-w-[90px] object-contain"
                                  onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
@@ -287,17 +314,21 @@
                     @endforeach
 
                     {{-- Compare All --}}
-                    <div onclick="openQuotePage('ALL')" class="bg-white dark:bg-gray-800 border-2 border-red-300 dark:border-red-700 rounded-xl p-4 text-center cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition flex flex-col items-center gap-1.5">
+                    <div onclick="selectPremiumCard('ALL', this)" class="premium-select-card bg-white dark:bg-gray-800 border-2 border-red-300 dark:border-red-700 rounded-xl p-4 text-center cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition flex flex-col items-center gap-1.5" data-slug="ALL">
                         <div class="h-9 flex items-center justify-center mb-1">
                             <img src="{{ asset('images/benchmarking.png') }}" alt="Compare All" class="max-h-8 max-w-[90px] object-contain"
                                  onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
                             <div class="text-xs" style="display:none">📊</div>
                         </div>
                         <div class="text-[10px] font-bold text-red-700 dark:text-red-400 uppercase tracking-wider">Compare All</div>
-                        <div class="text-[10px] text-gray-400">All insurers</div>
+                        <div class="text-[10px] text-gray-400">All underwriters</div>
                         <div class="text-base font-extrabold text-red-700 dark:text-red-400" id="compare-all-count">{{ $companies->count() }} Quotes</div>
                         <div class="w-full text-[10px] font-bold text-white bg-red-700 rounded-md py-1.5 mt-1">Compare →</div>
                     </div>
+                </div>
+
+                <div class="flex justify-end mt-3">
+                    <button type="button" id="premium-generate-btn" onclick="proceedWithSelectedPremium()" class="px-5 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">Generate Quote</button>
                 </div>
 
                 {{-- Summary row --}}
@@ -372,10 +403,37 @@ function toggleUserSelector(val) {
     }
 }
 
+function syncBodyType() {
+    var select = document.getElementById('f-body-select');
+    var other = document.getElementById('f-body-other');
+    var hidden = document.getElementById('f-body');
+    if (!select || !hidden) return;
+    var value = select.value;
+    if (value === 'Other') {
+        if (other) { other.style.display = ''; value = (other.value || '').trim(); }
+    } else if (other) {
+        other.style.display = 'none';
+    }
+    hidden.value = value || '';
+}
+
+function applyCoverType(type) {
+    type = type === 'psv' ? 'psv' : 'private';
+    var hidden = document.getElementById('f-vehicle-type');
+    if (hidden) hidden.value = type;
+    var cover = document.getElementById('f-cover');
+    if (cover) cover.value = type;
+    var paxGroup = document.getElementById('f-pax-group');
+    if (paxGroup) paxGroup.style.display = type === 'psv' ? 'block' : 'none';
+    updatePremiumPreview();
+}
+
 // ── Vehicle type selection ──
 function selectVehicleType(type) {
     var hidden = document.getElementById('f-vehicle-type');
     if (hidden) hidden.value = type;
+    var cover = document.getElementById('f-cover');
+    if (cover) cover.value = type;
     var paxGroup = document.getElementById('f-pax-group');
     if (paxGroup) paxGroup.style.display = type === 'psv' ? 'block' : 'none';
     ['private', 'psv'].forEach(function (t) {
@@ -508,6 +566,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (mv) mv.value = prefillModel;
     }
 
+    syncBodyType();
+
     var vt = document.getElementById('f-vehicle-type')?.value || 'private';
     if (vt) selectVehicleType(vt);
 
@@ -529,6 +589,34 @@ function fmt(n) { return 'KES ' + n.toLocaleString('en-KE', {minimumFractionDigi
 
 var _premiumPreviewDebounce = null;
 var _premiumPreviewRequestId = 0;
+var _selectedPremium = [];
+
+function selectPremiumCard(slug, el) {
+    if (slug === 'ALL') {
+        _selectedPremium = ['ALL'];
+    } else {
+        _selectedPremium = _selectedPremium.filter(function(item) { return item !== 'ALL'; });
+        var index = _selectedPremium.indexOf(slug);
+        if (index > -1) _selectedPremium.splice(index, 1);
+        else _selectedPremium.push(slug);
+    }
+    document.querySelectorAll('.premium-select-card').forEach(function(card) {
+        var active = _selectedPremium.indexOf(card.dataset.slug) > -1;
+        card.style.outline = active ? '3px solid #263B8B' : 'none';
+        card.style.outlineOffset = active ? '2px' : '0';
+        card.style.boxShadow = active ? '0 0 0 3px rgba(38,59,139,.18)' : '';
+    });
+    var btn = document.getElementById('premium-generate-btn');
+    if (btn) btn.textContent = _selectedPremium.indexOf('ALL') > -1 ? 'Compare All' : (_selectedPremium.length > 1 ? 'Compare Selected' : 'Generate Quote');
+}
+
+function proceedWithSelectedPremium() {
+    if (!_selectedPremium.length) {
+        micToastError('Please select an underwriter or Compare All.');
+        return;
+    }
+    openQuotePage(_selectedPremium.indexOf('ALL') > -1 || _selectedPremium.length > 1 ? 'ALL' : _selectedPremium[0]);
+}
 
 function updatePremiumPreview() {
     var raw = (document.getElementById('f-value').value || '').replace(/,/g, '');
@@ -616,7 +704,7 @@ function openQuotePage(insurer) {
         return;
     }
     var bodyVal = (document.getElementById('f-body').value || '').trim();
-    if (!bodyVal || !/^[A-Za-z\s-]{2,50}$/.test(bodyVal)) {
+    if (!bodyVal || bodyVal.trim().length < 2) {
         var bodyErr = document.getElementById('f-body-error');
         if (bodyErr) bodyErr.style.display = '';
         micToastError('Please enter a valid body type.');
@@ -640,6 +728,7 @@ function openQuotePage(insurer) {
     var rawValue   = (document.getElementById('f-value').value || '').replace(/,/g, '');
     var data = {
         insurer: insurer,
+        selectedInsurers: insurer === 'ALL' ? _selectedPremium.filter(function(s) { return s !== 'ALL'; }) : [],
         salutation : document.getElementById('f-salutation').value,
         first      : document.getElementById('f-first').value,
         middle     : document.getElementById('f-middle').value,
@@ -656,6 +745,7 @@ function openQuotePage(insurer) {
         color      : color,
         value      : rawValue,
         vehicle_type : (document.getElementById('f-vehicle-type') || {}).value || 'private',
+        client_type : (document.getElementById('f-client-type') || {}).value || 'individual',
         num_passengers : parseInt((document.getElementById('f-pax') || {}).value) || 1,
         _signed    : document.getElementById('f-signed').value,
         userId: userId,
@@ -666,7 +756,9 @@ function openQuotePage(insurer) {
     micFlagFlashToast('Quote generated successfully');
     var params = '?insurer=' + insurer;
     if (userId) params += '&on_behalf_of=' + userId;
+    var selected = insurer === 'ALL' ? _selectedPremium.filter(function(s) { return s !== 'ALL'; }) : [];
     var destination = insurer === 'ALL' ? "{{ route('quotations.compare-all') }}" : "{{ route('quotations.preview') }}";
+    if (insurer === 'ALL' && selected.length > 1) params = '?insurers=' + encodeURIComponent(selected.join(','));
     window.location.href = destination + params;
 }
 
@@ -816,7 +908,7 @@ function openQuotePage(insurer) {
         'f-salutation', 'f-first', 'f-middle', 'f-last', 'f-phone', 'f-email',
         'f-reg', 'f-chassis', 'f-engine', 'f-make', 'f-make-value', 'f-make-other',
         'f-model', 'f-model-value', 'f-model-other', 'f-body',
-        'f-year', 'f-color', 'f-color-other', 'f-value', 'f-signed', 'f-vehicle-type', 'f-pax'
+        'f-year', 'f-color', 'f-color-other', 'f-value', 'f-signed', 'f-vehicle-type', 'f-client-type', 'f-pax'
     ];
 
     function saveDraft() {

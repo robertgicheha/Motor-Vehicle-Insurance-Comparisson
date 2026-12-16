@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -26,7 +27,7 @@ class User extends Authenticatable
 
     public const PASSWORD_WARNING_DAYS = 7;
 
-    protected $fillable = ['username', 'branch', 'password', 'password_changed_at', 'is_active', 'verified_at', 'profile_completed', 'avatar', 'last_online_at'];
+    protected $fillable = ['username', 'email', 'branch', 'password', 'password_changed_at', 'is_active', 'verified_at', 'profile_completed', 'avatar', 'last_online_at'];
 
     #[Hidden(['password', 'remember_token'])]
     protected function casts(): array
@@ -126,7 +127,7 @@ class User extends Authenticatable
     public function isPasswordExpired(): bool
     {
         try {
-            if ($this->passwordNeverExpires()) {
+            if ($this->passwordNeverExpires() || ! Schema::hasColumn('users', 'password_changed_at')) {
                 return false;
             }
 
@@ -211,6 +212,16 @@ class User extends Authenticatable
     public function isOnline()
     {
         return $this->last_online_at && $this->last_online_at->gt(now()->subMinutes(5));
+    }
+
+    /**
+     * Some deployed databases predate the username migration and still store
+     * the login identifier in `name` or `email`. Keep those accounts usable
+     * without blocking on a deployment-time schema change.
+     */
+    public function getUsernameAttribute($value): ?string
+    {
+        return $value ?: ($this->attributes['name'] ?? $this->attributes['email'] ?? null);
     }
 
     /**

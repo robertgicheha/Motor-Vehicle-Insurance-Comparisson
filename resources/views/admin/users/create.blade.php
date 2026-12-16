@@ -55,6 +55,12 @@
                            class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
                     <p class="text-[10px] text-gray-400 mt-1">User-role accounts get a branch-based username, e.g. <span class="font-mono">user1_westlands</span>. Admin and Super Admin accounts use a fixed username (<span class="font-mono">admin</span> / <span class="font-mono">superadmin</span>).</p>
                 </div>
+                <div>
+                    <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">User Email</label>
+                    <input type="email" name="email" value="{{ old('email') }}" placeholder="user@example.com"
+                           class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    <p class="text-[10px] text-gray-400 mt-1">If provided, the username and generated password will be emailed to this address.</p>
+                </div>
                 <div class="md:col-span-2">
                     <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Role *</label>
                     <select name="role" required

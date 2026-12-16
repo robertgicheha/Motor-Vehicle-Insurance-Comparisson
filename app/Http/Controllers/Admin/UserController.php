@@ -5,11 +5,16 @@ namespace App\Http\Controllers\Admin;
 use App\Exports\UsersExport;
 use App\Http\Controllers\Controller;
 use App\Imports\UsersImport;
+use App\Mail\PasswordChangedMail;
+use App\Mail\UserAccountCreatedMail;
 use App\Models\User;
 use App\Notifications\UserDeleted;
 use App\Services\AuditService;
+use App\Services\MailDeliveryService;
+use App\Services\ProcessEmailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
 
@@ -78,6 +83,7 @@ class UserController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'branch' => 'required|string|max:255',
+            'email' => 'nullable|email|max:255',
             'role' => 'required|exists:roles,id',
             'password' => 'nullable|string|min:12',
         ]);
@@ -96,6 +102,7 @@ class UserController extends Controller
 
         $user = User::create([
             'username' => User::generateUsername($request->branch, $requestedRole->name),
+            'email' => $request->input('email'),
             'branch' => $request->branch,
             'password' => Hash::make($generatedPassword),
             'is_active' => true,
@@ -109,8 +116,54 @@ class UserController extends Controller
         AuditService::log('create', 'User', $user->id, null, $user->toArray());
         AuditService::activity('user_created', "User {$user->username} created by admin");
 
+        $emailSent = false;
+        if ($user->email) {
+            try {
+                Mail::mailer(MailDeliveryService::broadcastMailerName())
+                    ->to($user->email)
+                    ->send(new UserAccountCreatedMail(
+                        username: $user->username,
+                        plainPassword: $generatedPassword,
+                        loginUrl: route('login'),
+                        recipientName: $user->username,
+                    ));
+                $emailSent = true;
+                AuditService::activity('user_account_email_sent', "Account credentials emailed to {$user->username}");
+            } catch (\Throwable $e) {
+                \Log::error('Failed to send account creation email: '.$e->getMessage(), ['user_id' => $user->id]);
+                AuditService::activity('user_account_email_failed', "Failed to email account credentials for {$user->username}: {$e->getMessage()}", 'error');
+            }
+        }
+
+        ProcessEmailService::notifyAdmins(
+            action: 'user_registration',
+            subject: 'User Registration - '.$user->username,
+            title: 'User Registration Acknowledgement',
+            intro: 'A new user account has been registered on the LOLC insurance portal.',
+            sections: [[
+                'heading' => 'Account Details',
+                'rows' => [
+                    'Username' => $user->username,
+                    'Email' => $user->email ?: 'N/A',
+                    'Role' => $requestedRole->name,
+                    'Branch' => $user->branch ?: 'N/A',
+                    'Credentials Email' => $emailSent ? 'Sent' : ($user->email ? 'Failed' : 'Not applicable'),
+                ],
+            ]],
+            paragraphs: ['Dear Administrator,', 'A user account was created by '.auth()->user()->username.'.'],
+            actionUrl: route('admin.users.index'),
+            actionLabel: 'Open Users',
+        );
+
+        $message = 'User created successfully. Login username: '.$user->username;
+        if ($emailSent) {
+            $message .= ' Credentials emailed to '.$user->email.'.';
+        } elseif ($user->email) {
+            $message .= ' Warning: credentials email could not be sent.';
+        }
+
         return redirect()->route('admin.users.index')
-            ->with('success', 'User created successfully. Login username: '.$user->username)
+            ->with($emailSent ? 'success' : 'warning', $message)
             ->with('generated_password', $generatedPassword);
     }
 
@@ -131,6 +184,7 @@ class UserController extends Controller
 
         $validator = Validator::make($request->all(), [
             'branch' => 'required|string|max:255',
+            'email' => 'nullable|email|max:255',
             'role' => 'required|exists:roles,id',
             'is_active' => 'boolean',
         ]);
@@ -145,6 +199,7 @@ class UserController extends Controller
 
         $data = [
             'branch' => $request->branch,
+            'email' => $request->input('email'),
             'is_active' => $request->boolean('is_active', true),
         ];
 
@@ -255,6 +310,12 @@ class UserController extends Controller
         $result = $importer->import(storage_path('app/'.$path), $type);
 
         $message = $result['imported'].' users imported successfully.';
+        if (! empty($result['emailed'])) {
+            $message .= " {$result['emailed']} credential email(s) sent.";
+        }
+        if (! empty($result['email_failures'])) {
+            $message .= ' Email failures: '.implode('; ', array_slice($result['email_failures'], 0, 5));
+        }
         if (! empty($result['errors'])) {
             $message .= ' Errors: '.implode('; ', array_slice($result['errors'], 0, 5));
         }
@@ -282,8 +343,36 @@ class UserController extends Controller
         AuditService::log('password_reset', 'User', $user->id, null, null, auth()->id());
         AuditService::activity('password_reset_admin', "Password reset for {$user->username} by ".auth()->user()->username, 'info', $user->id);
 
+        $emailSent = false;
+        if ($user->email) {
+            try {
+                Mail::mailer(MailDeliveryService::broadcastMailerName())
+                    ->to($user->email)
+                    ->send(new PasswordChangedMail(
+                        username: $user->username,
+                        loginUrl: route('login'),
+                        eventLabel: 'Your password was reset by an administrator',
+                        newPassword: $generatedPassword,
+                        recipientName: $user->username,
+                    ));
+                $emailSent = true;
+            } catch (\Throwable $e) {
+                \Log::error('Failed to send admin password reset email: '.$e->getMessage(), ['user_id' => $user->id]);
+            }
+        }
+
+        ProcessEmailService::notifyAdmins(
+            action: 'admin_password_reset',
+            subject: 'Password Reset - '.$user->username,
+            title: 'Administrator Reset a Password',
+            intro: 'An administrator reset a user password.',
+            sections: [['heading' => 'Account', 'rows' => ['Username' => $user->username, 'Credentials email' => $emailSent ? 'Sent' : 'Not sent']]],
+        );
+
+        $message = "Password reset for {$user->username}.";
+
         return redirect()->route('admin.users.index')
-            ->with('success', "Password reset for {$user->username}.")
+            ->with('success', $message)
             ->with('generated_password', $generatedPassword)
             ->with('generated_password_for', $user->username);
     }

@@ -68,8 +68,8 @@
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Type of Cover *</label>
                     <select name="cover_type" required class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="">Select cover type...</option>
-                        <option value="private" {{ old('cover_type') == 'private' ? 'selected' : '' }}>Private</option>
-                        <option value="psv" {{ old('cover_type') == 'psv' ? 'selected' : '' }}>PSV</option>
+<option value="psv" {{ old('cover_type', 'psv') == 'psv' ? 'selected' : '' }}>PSV</option>
+                            <option value="private" {{ old('cover_type') == 'private' ? 'selected' : '' }}>Private</option>
                     </select>
                 </div>
             </div>

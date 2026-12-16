@@ -368,6 +368,7 @@ function pdfFieldsFor(company, value, formData, numPassengers) {
         vehicle_type: formData.vehicleType || window.quotationVehicleType || "private",
         car_valuation: value,
         num_passengers: numPassengers || window.quotationNumPassengers || 1,
+        client_type: formData.client_type || formData.clientType || "individual",
         salutation: formData.salutation || "",
         first_name: formData.firstName || "",
         middle_name: "",
@@ -452,6 +453,7 @@ function compareAllFieldsFromForm() {
         vehicle_type: formData.vehicleType || window.quotationVehicleType || "private",
         car_valuation: value,
         num_passengers: numPassengers,
+        client_type: formData.client_type || formData.clientType || "individual",
         salutation: formData.salutation || "",
         first_name: formData.firstName || "",
         middle_name: "",
@@ -544,6 +546,7 @@ function saveSessionQuotation(e, t) {
                 vehicle_type:
                     r.vehicleType || window.quotationVehicleType || "private",
                 num_passengers: Number(r.numPassengers) || 1,
+                client_type: r.clientType || r.client_type || "individual",
                 salutation: r.salutation || "",
                 first_name: r.firstName || "",
                 last_name: r.lastName || "",

@@ -23,7 +23,7 @@ class HelpController extends Controller
 
     public function show($id)
     {
-        $enquiry = Enquiry::with('user')->findOrFail($id);
+        $enquiry = Enquiry::with(['user', 'replies.user'])->findOrFail($id);
 
         return view('admin.help.show', compact('enquiry'));
     }
@@ -41,6 +41,15 @@ class HelpController extends Controller
     {
         $enquiry = Enquiry::findOrFail($id);
         $request->validate(['response' => 'required|string']);
+
+        $admin = $request->user();
+        $enquiry->replies()->create([
+            'user_id' => $admin->id,
+            'author_name' => $admin->username,
+            'author_email' => $admin->email,
+            'author_role' => $admin->getRoleNames()->first() ?? 'admin',
+            'message' => $request->response,
+        ]);
 
         if ($enquiry->user_id) {
             $user = User::find($enquiry->user_id);

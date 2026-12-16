@@ -42,6 +42,13 @@
                 <div class="lh-brand">{{ $config['company'] }}</div>
             @endif
             <div class="lh-address">{{ $config['address'] }}<br>{{ $config['website'] }}</div>
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:10px;">
+                <tr>
+                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya.webp')) }}" alt="LOLC Microfinance Bank" style="max-height:18px;max-width:70px;filter:brightness(0) invert(1)"></td>
+                    <td style="padding:0 5px;vertical-align:middle;color:rgba(255,255,255,.7);font-size:6px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">In partnership with</td>
+                    <td style="vertical-align:middle;"><span style="display:inline-block;background:#fff;border-radius:3px;padding:2px 4px;"><img src="{{ $message->embed(public_path('images/mic_logo.webp')) }}" alt="MIC Global Risks Limited" style="max-height:16px;max-width:64px;"></span></td>
+                </tr>
+            </table>
         </div>
 
         <div class="body-content">
@@ -52,6 +59,13 @@
             @if($logo && ($emailSetting?->letterhead_logo_footer ?? true))
                 <img src="{{ $message->embed($logo) }}" alt="{{ $config['company'] }}">
             @endif
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 6px;">
+                <tr>
+                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya.webp')) }}" alt="LOLC Microfinance Bank" style="max-height:16px;max-width:60px;"></td>
+                    <td style="padding:0 5px;vertical-align:middle;color:#94a3b8;font-size:6px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">In partnership with</td>
+                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/mic_logo.webp')) }}" alt="MIC Global Risks Limited" style="max-height:15px;max-width:58px;"></td>
+                </tr>
+            </table>
             <div class="footer-brand">{{ $config['company'] }}</div>
             {{ $config['website'] }} | This email was sent from the Motor Vehicle Insurance Portal.
         </div>

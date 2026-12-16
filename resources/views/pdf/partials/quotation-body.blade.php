@@ -26,11 +26,22 @@
     $isPsv = strtoupper($quotation->vehicle_type ?? 'private') === 'PSV';
 @endphp
 
-{{-- LOLC MICROFINANCE BANK BANNER --}}
-@php $__micLogoPath = public_path('images/LOLC-Kenya.webp'); @endphp
-@if(file_exists($__micLogoPath))
+{{-- LOLC / MIC PARTNERSHIP BANNER --}}
+@php
+    $__lolcLogoPath = public_path('images/LOLC-Kenya.webp');
+    $__micPartnerLogoPath = public_path('images/mic_logo.webp');
+@endphp
+@if(file_exists($__lolcLogoPath))
 <div class="mic-banner">
-    <img src="{{ $__micLogoPath }}" alt="LOLC Microfinance Bank">
+    <table style="margin:0 auto;border-collapse:collapse">
+        <tr>
+            <td style="padding:0 4px;vertical-align:middle"><img src="{{ $__lolcLogoPath }}" alt="LOLC Microfinance Bank" style="max-height:14px;max-width:95px"></td>
+            <td style="padding:0 4px;vertical-align:middle;font-size:5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b">In partnership with</td>
+            @if(file_exists($__micPartnerLogoPath))
+            <td style="padding:0 4px;vertical-align:middle"><img src="{{ $__micPartnerLogoPath }}" alt="MIC Global Risks Limited" style="max-height:15px;max-width:68px"></td>
+            @endif
+        </tr>
+    </table>
 </div>
 @endif
 
@@ -179,16 +190,15 @@
         $_specialConditionItems = $__companyRates->get('Additional Cover', collect());
     @endphp
 
-    <div class="page-break"></div>
-
     @if($_benefitsItems->isNotEmpty())
     <div class="section-title">BENEFITS / COVER LIMITS</div>
     <table>
-        <thead><tr><th>Benefit</th><th style="text-align:right">Limit (KES)</th></tr></thead>
+        <thead><tr><th>Benefit</th><th style="text-align:right">Rate</th><th style="text-align:right">Limit (KES)</th></tr></thead>
         <tbody>
         @foreach($_benefitsItems as $r)
             <tr>
                 <td>{{ $r->item_name }}</td>
+                <td style="text-align:right">{{ (float) $r->percentage > 0 ? \App\Models\Rate::fmtPercent($r->percentage).'%' : '—' }}</td>
                 <td style="text-align:right">{{ $r->value > 0 ? number_format($r->value, 0) : ($r->notes ?: '—') }}</td>
             </tr>
         @endforeach
@@ -234,7 +244,7 @@
         @foreach($_specialConditionItems as $r)
             <tr>
                 <td>{{ $r->item_name }}</td>
-                <td style="text-align:right;font-size:10px">{{ $r->notes ?? '—' }}</td>
+                <td style="text-align:right;font-size:6.8px">{{ $r->notes ?? '—' }}</td>
             </tr>
         @endforeach
         </tbody>
@@ -242,7 +252,6 @@
     @endif
 
     @php
-        $_maxAgeRatePDF = $__companyRates->get('Premium Rate') ? $__companyRates->get('Premium Rate')->firstWhere('item_name', 'Max Age New Business') : null;
         $_excessProtectorPDF = $__companyRates->get('Additional Cover') ? $__companyRates->get('Additional Cover')->firstWhere('item_name', 'Excess Protector') : null;
         $_geoAreaPDF = $__companyRates->get('Cover Limits') ? $__companyRates->get('Cover Limits')->firstWhere('item_name', 'Geographical Area') : null;
         $_optionalBenefitsPDF = $__companyRates->get('Optional Benefits', collect());
@@ -251,20 +260,19 @@
     <div class="section-title">ADDITIONAL INFO</div>
     <table>
         <tbody>
-            <tr><td style="width:40%;font-weight:bold">Max Age New Business</td><td style="text-align:right">{{ $_maxAgeRatePDF ? number_format($_maxAgeRatePDF->value, 0) . ' Years' : '—' }}</td></tr>
             @if($_excessProtectorPDF)
-            <tr><td style="font-weight:bold">Excess Protector</td><td style="text-align:right;font-size:10px">{{ $_excessProtectorPDF->notes ?? '—' }}</td></tr>
+            <tr><td style="font-weight:bold">Excess Protector</td><td style="text-align:right;font-size:6.8px">{{ $_excessProtectorPDF->notes ?? '—' }}</td></tr>
             @endif
             @if($_geoAreaPDF)
-            <tr><td style="font-weight:bold">Geographical Area</td><td style="text-align:right;font-size:10px">{{ $_geoAreaPDF->notes ?? ($_geoAreaPDF->value > 0 ? 'KES ' . number_format($_geoAreaPDF->value, 0) : '—') }}</td></tr>
+            <tr><td style="font-weight:bold">Geographical Area</td><td style="text-align:right;font-size:6.8px">{{ $_geoAreaPDF->notes ?? ($_geoAreaPDF->value > 0 ? 'KES ' . number_format($_geoAreaPDF->value, 0) : '—') }}</td></tr>
             @endif
             @foreach($_optionalBenefitsPDF as $r)
-            <tr><td style="font-weight:bold">{{ $r->item_name }}</td><td style="text-align:right;font-size:10px">{{ $r->notes ?: ($r->value > 0 ? 'KES ' . number_format($r->value, 0) : '—') }}</td></tr>
+            <tr><td style="font-weight:bold">{{ $r->item_name }}</td><td style="text-align:right;font-size:6.8px">{{ $r->notes ?: ($r->value > 0 ? 'KES ' . number_format($r->value, 0) : '—') }}</td></tr>
             @endforeach
         </tbody>
     </table>
 
-    <p style="font-size:9.5px;color:#64748b;margin-top:10px">
+    <p style="font-size:6.5px;color:#64748b;margin-top:3px">
         Geographical limit: The geographical area is specified in the Special Conditions above.
     </p>
 </div>

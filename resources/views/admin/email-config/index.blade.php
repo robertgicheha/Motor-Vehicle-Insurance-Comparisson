@@ -18,7 +18,8 @@
             <div>
                 <p class="text-[10px] font-semibold uppercase tracking-widest text-blue-400">System</p>
                 <h1 class="mt-0.5 text-lg font-bold text-white">Email Settings</h1>
-                <p class="mt-0.5 text-[11px] text-slate-400">Configure LOLC's Custom SMTP server used for all system emails</p>
+                <p class="mt-0.5 text-[11px] text-slate-400">Configure the mail server used for all system emails</p>
+                <p class="mt-0.5 text-[11px] text-slate-400">Settings are stored in the email settings database and apply to outgoing mail immediately.</p>
             </div>
             <span class="inline-flex items-center gap-1 self-start px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200 text-[11px] font-semibold">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
@@ -32,8 +33,8 @@
         <div class="flex gap-3">
             <svg class="w-4 h-4 text-blue-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <div class="text-[11px] leading-relaxed text-blue-800 dark:text-blue-200">
-                <p class="font-semibold">Credentials are stored securely in the server's <code class="px-1 rounded bg-blue-100 dark:bg-blue-900/40">.env</code> file as environment variables, separate from application code and never in the database.</p>
-                <p class="mt-1">They are encrypted using Laravel's built-in environment encryption, and this page is strictly restricted to the <strong>Superadmin</strong> role. Use <strong>Encrypt environment file</strong> below to write the encrypted <code class="px-1 rounded bg-blue-100 dark:bg-blue-900/40">.env.encrypted</code> copy.</p>
+                <p class="font-semibold">Credentials are stored in the email settings database, so this page works even when the server's <code class="px-1 rounded bg-blue-100 dark:bg-blue-900/40">.env</code> file is read-only.</p>
+                <p class="mt-1">This page is strictly restricted to the <strong>Superadmin</strong> role. Leave the password blank to keep the saved value.</p>
             </div>
         </div>
     </div>
@@ -41,13 +42,27 @@
     {{-- ─── LOLC CUSTOM SMTP ─────────────────────────────────────────────── --}}
     <form action="{{ route('admin.email-config.update') }}" method="POST" class="space-y-5">
         @csrf
-        <input type="hidden" name="provider" value="lolc">
+
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
+                <h2 class="text-sm font-bold text-gray-900 dark:text-white">Delivery Provider</h2>
+                <p class="text-[11px] text-gray-400 mt-0.5">Choose the transport used for all outgoing mail.</p>
+            </div>
+            <div class="px-6 py-5">
+                <label class="block text-[11px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1.5">Provider</label>
+                <select name="provider" class="w-full md:w-1/2 px-3.5 py-2.5 text-sm rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="default" {{ old('provider', $config['provider']) === 'default' ? 'selected' : '' }}>Default mailer (server configured)</option>
+                    <option value="lolc" {{ old('provider', $config['provider']) === 'lolc' ? 'selected' : '' }}>LOLC Custom SMTP</option>
+                </select>
+                @error('provider') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+            </div>
+        </div>
 
         <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                 <div>
                     <h2 class="text-sm font-bold text-gray-900 dark:text-white">Custom SMTP — LOLC Mail Server</h2>
-                    <p class="text-[11px] text-gray-400 mt-0.5">All portal emails are sent through LOLC's SMTP server.</p>
+                    <p class="text-[11px] text-gray-400 mt-0.5">Used when LOLC Custom SMTP is selected as the delivery provider.</p>
                 </div>
                 <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">LOLC</span>
             </div>
@@ -111,38 +126,9 @@
             <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
                 Save Settings
             </button>
-            @unless($envWritable)
-                <span class="text-[11px] text-amber-600 dark:text-amber-400">The .env file is not writable — changes cannot be saved from here.</span>
-            @endunless
+            <span class="text-[11px] text-gray-500 dark:text-gray-400">No .env write or config cache clear is required.</span>
         </div>
     </form>
 
-    {{-- ─── ENVIRONMENT ENCRYPTION ───────────────────────────────────────── --}}
-    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
-            <h2 class="text-sm font-bold text-gray-900 dark:text-white">Environment Encryption</h2>
-            <p class="text-[11px] text-gray-400 mt-0.5">Encrypt the .env file at rest with Laravel's built-in environment encryption</p>
-        </div>
-        <div class="px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="text-[11px] text-gray-600 dark:text-gray-300">
-                @if($envEncryptedAt)
-                    <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        Encrypted copy present
-                    </span>
-                    <p class="mt-1 text-gray-400">Last written {{ $envEncryptedAt }}. Keep <code>.env.encrypted</code> safe and never commit it.</p>
-                @else
-                    <p class="text-gray-400">No encrypted environment copy found yet. Run the action to create <code>.env.encrypted</code>.</p>
-                @endif
-            </div>
-            <form action="{{ route('admin.email-config.encrypt') }}" method="POST" onsubmit="return confirm('Encrypt the .env file to .env.encrypted now?');">
-                @csrf
-                <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-gray-800 hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600 text-white rounded-lg transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                    Encrypt environment file
-                </button>
-            </form>
-        </div>
-    </div>
 </div>
 </x-app-layout>

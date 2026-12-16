@@ -10,7 +10,7 @@
         ['label' => 'Quotation'],
     ];
     $heroTitle = $heroTitle ?? 'Motor Insurance Quotation';
-    $heroSubtitle = $heroSubtitle ?? "Your personalised premium breakdown from Kenya's leading motor insurers. Review, compare and download your quotation below.";
+    $heroSubtitle = $heroSubtitle ?? "Your personalised premium breakdown from Kenya's leading motor underwriters. Review, compare and download your quotation below.";
     $heroShowRef = $heroShowRef ?? true;
 @endphp
 <section class="bg-gradient-to-r from-[#263B8B] via-[#0066B3] to-[#0091d5] px-10 py-[52px] text-white relative overflow-hidden">

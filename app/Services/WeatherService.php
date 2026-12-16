@@ -16,36 +16,27 @@ class WeatherService
 
     public function getWeather($city = 'Nairobi', $country = 'KE')
     {
-        $cacheKey = "weather_v2_{$city}";
+        $cacheKey = 'weather_v3_'.strtolower($city);
 
         return Cache::remember($cacheKey, 300, function () use ($city) {
             $apiKey = config('services.openweather.key');
-            if (! $apiKey) {
-                return $this->fallbackWeather($city);
-            }
 
             if (isset($this->coords[$city])) {
                 $lat = $this->coords[$city]['lat'];
                 $lon = $this->coords[$city]['lon'];
                 $tz = $this->coords[$city]['tz'];
             } else {
-                $geoRes = Http::timeout(4)->get('http://api.openweathermap.org/geo/1.0/direct', [
-                    'q' => $city,
-                    'limit' => 1,
-                    'appid' => $apiKey,
-                ]);
-                if ($geoRes->successful() && count($geoRes->json()) > 0) {
-                    $geo = $geoRes->json()[0];
-                    $lat = $geo['lat'];
-                    $lon = $geo['lon'];
-                    $tz = Carbon::now('UTC')->setTimezone(
-                        timezone_name_from_abbr('', (int) ($lon / 15) * 3600, false) ?: 'UTC'
-                    )->getTimezone()->getName();
-                } else {
-                    $lat = -1.2921;
-                    $lon = 36.8219;
-                    $tz = 'Africa/Nairobi';
-                }
+                $geo = $apiKey
+                    ? $this->geocodeOpenWeather($city, $apiKey)
+                    : $this->geocodeOpenMeteo($city);
+
+                $lat = $geo['lat'] ?? -1.2921;
+                $lon = $geo['lon'] ?? 36.8219;
+                $tz = $geo['tz'] ?? 'Africa/Nairobi';
+            }
+
+            if (! $apiKey) {
+                return $this->fetchFromOpenMeteo($lat, $lon, $city);
             }
 
             return $this->fetchFromApi($lat, $lon, $tz, $city);
@@ -56,7 +47,7 @@ class WeatherService
     {
         $apiKey = config('services.openweather.key');
         if (! $apiKey) {
-            return $this->fallbackWeather($cityName ?? 'Unknown');
+            return $this->fetchFromOpenMeteo($lat, $lon, $cityName ?? 'Your Location');
         }
 
         $tz = $this->resolveTimezone($lat, $lon, $apiKey);
@@ -97,7 +88,7 @@ class WeatherService
     {
         $apiKey = config('services.openweather.key');
         if (! $apiKey) {
-            return $this->fallbackWeather($city);
+            return $this->fetchFromOpenMeteo($lat, $lon, $city);
         }
 
         try {
@@ -113,7 +104,7 @@ class WeatherService
             );
 
             if (! $res->successful()) {
-                return $this->fallbackWeather($city);
+                return $this->fetchFromOpenMeteo($lat, $lon, $city);
             }
 
             $body = $res->json();
@@ -168,7 +159,7 @@ class WeatherService
         } catch (\Exception $e) {
             \Log::warning('Weather API failed: '.$e->getMessage());
 
-            return $this->fallbackWeather($city);
+            return $this->fetchFromOpenMeteo($lat, $lon, $city);
         }
     }
 
@@ -209,16 +200,152 @@ class WeatherService
         return null;
     }
 
+    protected function geocodeOpenWeather($city, $apiKey)
+    {
+        try {
+            $geoRes = Http::timeout(4)->get('http://api.openweathermap.org/geo/1.0/direct', [
+                'q' => $city,
+                'limit' => 1,
+                'appid' => $apiKey,
+            ]);
+            if ($geoRes->successful() && count($geoRes->json()) > 0) {
+                $geo = $geoRes->json()[0];
+                $tz = Carbon::now('UTC')->setTimezone(
+                    timezone_name_from_abbr('', (int) ($geo['lon'] / 15) * 3600, false) ?: 'UTC'
+                )->getTimezone()->getName();
+
+                return ['lat' => $geo['lat'], 'lon' => $geo['lon'], 'tz' => $tz];
+            }
+        } catch (\Exception $e) {
+        }
+
+        return null;
+    }
+
+    protected function geocodeOpenMeteo($city)
+    {
+        try {
+            $res = Http::timeout(4)->get('https://geocoding-api.open-meteo.com/v1/search', [
+                'name' => $city,
+                'count' => 1,
+                'language' => 'en',
+                'format' => 'json',
+            ]);
+            if ($res->successful() && count($res->json('results') ?? []) > 0) {
+                $geo = $res->json('results')[0];
+
+                return [
+                    'lat' => $geo['latitude'],
+                    'lon' => $geo['longitude'],
+                    'tz' => $geo['timezone'] ?? 'Africa/Nairobi',
+                ];
+            }
+        } catch (\Exception $e) {
+        }
+
+        return null;
+    }
+
+    protected function fetchFromOpenMeteo($lat, $lon, $city)
+    {
+        try {
+            $res = Http::timeout(5)->get('https://api.open-meteo.com/v1/forecast', [
+                'latitude' => $lat,
+                'longitude' => $lon,
+                'current' => 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,surface_pressure',
+                'timezone' => 'auto',
+            ]);
+
+            if (! $res->successful()) {
+                return $this->fallbackWeather($city);
+            }
+
+            $body = $res->json();
+            $current = $body['current'] ?? [];
+            if (! isset($current['temperature_2m'])) {
+                return $this->fallbackWeather($city);
+            }
+
+            $tz = $body['timezone'] ?? 'Africa/Nairobi';
+            $now = Carbon::now($tz);
+            $info = $this->weatherCodeInfo((int) ($current['weather_code'] ?? 0), (bool) ($current['is_day'] ?? 1));
+
+            return [
+                'temperature' => round((float) $current['temperature_2m']),
+                'feels_like' => round((float) ($current['apparent_temperature'] ?? $current['temperature_2m'])),
+                'condition' => $info['condition'],
+                'description' => $info['description'],
+                'icon' => $info['icon'],
+                'humidity' => $current['relative_humidity_2m'] ?? null,
+                'pressure' => isset($current['surface_pressure']) ? round($current['surface_pressure']) : null,
+                'dew_point' => null,
+                'wind_speed' => round((float) ($current['wind_speed_10m'] ?? 0)),
+                'wind_deg' => null,
+                'uvi' => null,
+                'cloud_cover' => null,
+                'visibility' => null,
+                'city' => $city,
+                'local_time' => $now->format('g:i A'),
+                'local_date' => $now->format('l, d M Y'),
+                'timezone' => $tz,
+                'sunrise' => null,
+                'sunset' => null,
+                'minute_trend' => [],
+                'alerts' => [],
+            ];
+        } catch (\Exception $e) {
+            \Log::warning('Open-Meteo weather failed: '.$e->getMessage());
+
+            return $this->fallbackWeather($city);
+        }
+    }
+
+    protected function weatherCodeInfo(int $code, bool $isDay = true): array
+    {
+        if ($code === 0) {
+            return ['condition' => 'Clear', 'description' => 'Clear sky', 'icon' => $isDay ? '01d' : '01n'];
+        }
+        if (in_array($code, [1, 2], true)) {
+            return ['condition' => 'Clouds', 'description' => 'Partly cloudy', 'icon' => '02d'];
+        }
+        if ($code === 3) {
+            return ['condition' => 'Clouds', 'description' => 'Overcast', 'icon' => '04d'];
+        }
+        if (in_array($code, [45, 48], true)) {
+            return ['condition' => 'Fog', 'description' => 'Fog', 'icon' => '50d'];
+        }
+        if ($code >= 51 && $code <= 57) {
+            return ['condition' => 'Rain', 'description' => 'Drizzle', 'icon' => '09d'];
+        }
+        if ($code >= 61 && $code <= 67) {
+            return ['condition' => 'Rain', 'description' => 'Rain', 'icon' => '10d'];
+        }
+        if ($code >= 71 && $code <= 77) {
+            return ['condition' => 'Snow', 'description' => 'Snow', 'icon' => '13d'];
+        }
+        if ($code >= 80 && $code <= 82) {
+            return ['condition' => 'Rain', 'description' => 'Rain showers', 'icon' => '09d'];
+        }
+        if ($code >= 85 && $code <= 86) {
+            return ['condition' => 'Snow', 'description' => 'Snow showers', 'icon' => '13d'];
+        }
+        if ($code >= 95) {
+            return ['condition' => 'Thunderstorm', 'description' => 'Thunderstorm', 'icon' => '11d'];
+        }
+
+        return ['condition' => 'Clouds', 'description' => 'Cloudy', 'icon' => '03d'];
+    }
+
     private function fallbackWeather($city = 'Nairobi')
     {
         return [
-            'temperature' => 25,
-            'feels_like' => 24,
-            'condition' => 'Clear',
-            'description' => 'Clear sky',
-            'icon' => '01d',
-            'humidity' => 60,
-            'wind_speed' => 3,
+            'temperature' => null,
+            'feels_like' => null,
+            'condition' => 'Unavailable',
+            'description' => 'Weather unavailable',
+            'icon' => 'unknown',
+            'humidity' => null,
+            'wind_speed' => null,
             'uvi' => null,
             'visibility' => null,
             'city' => $city,

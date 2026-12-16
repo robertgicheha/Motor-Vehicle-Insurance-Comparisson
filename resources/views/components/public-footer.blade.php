@@ -7,8 +7,8 @@
 <footer class="bg-[#263B8B] text-white mt-auto">
   <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[1.5fr_1fr_1fr_1fr] gap-8 md:gap-10 px-6 sm:px-10 py-10 md:py-[50px] pb-9 max-w-[1200px] mx-auto">
     <div>
-      <img src="{{ $__footerLogoUrl }}" alt="LOLC Microfinance Bank" class="h-10 object-contain mb-4 brightness-0 invert">
-      <p class="text-[12.5px] text-white/60 leading-relaxed">Your trusted insurance intermediary &mdash; connecting you to Kenya&rsquo;s leading insurers with transparency, speed and expertise.</p>
+      <x-brand-lockup :height="28" :mic-height="24" invert class="mb-4" />
+      <p class="text-[12.5px] text-white/60 leading-relaxed">Your trusted insurance intermediary &mdash; connecting you to Kenya&rsquo;s leading underwriters with transparency, speed and expertise.</p>
       <div class="flex gap-2 flex-wrap mt-3">
         <span class="bg-white/10 border border-white/20 rounded-full px-3 py-1 text-[11px] font-bold text-white/85">Kenya</span>
         <span class="bg-white/10 border border-white/20 rounded-full px-3 py-1 text-[11px] font-bold text-white/85">Uganda</span>
@@ -42,7 +42,7 @@
     <div>
       <a href="{{ route('legal.privacy') }}" class="text-white/60 no-underline ml-0 sm:ml-5 mr-2.5 sm:mr-0 hover:text-white py-1.5 inline-block">Privacy Policy</a>
       <a href="{{ route('legal.terms') }}" class="text-white/60 no-underline ml-0 sm:ml-5 mr-2.5 sm:mr-0 hover:text-white py-1.5 inline-block">Terms &amp; Conditions</a>
-      <a href="#" class="text-white/60 no-underline ml-0 sm:ml-5 hover:text-white py-1.5 inline-block">Contact Us</a>
+        <a href="{{ route('contact') }}" class="text-white/60 no-underline ml-0 sm:ml-5 hover:text-white py-1.5 inline-block">Contact Us</a>
     </div>
   </div>
 </footer>

@@ -19,7 +19,7 @@
     <div class="rounded-2xl bg-micblue px-6 py-7 shadow-sm print:hidden">
         <p class="text-[10px] font-semibold uppercase tracking-widest text-blue-400">Motor Insurance</p>
         <h1 class="mt-0.5 text-2xl font-bold text-white tracking-tight">Motor Insurance Quotation</h1>
-        <p class="mt-1 text-xs text-blue-200">Your personalised premium breakdown from Kenya's leading motor insurers. Review, compare and download your quotation below.</p>
+        <p class="mt-1 text-xs text-blue-200">Your personalised premium breakdown from Kenya's leading motor underwriters. Review, compare and download your quotation below.</p>
         <div class="mt-3 flex flex-wrap items-center gap-3">
             <div class="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-4 py-1.5 text-xs font-bold text-white tracking-wide">
                 <span class="opacity-70 font-medium">Ref:</span>
@@ -157,7 +157,7 @@
     <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden print:hidden">
         <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
             <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Financials</p>
-            <h2 class="text-xs font-bold text-gray-800 dark:text-white mt-0.5">Quotation Summary — {{ $quotation->company->name ?? 'Insurer' }}</h2>
+            <h2 class="text-xs font-bold text-gray-800 dark:text-white mt-0.5">Quotation Summary — {{ $quotation->company->name ?? 'Underwriter' }}</h2>
         </div>
 
         <div class="p-6 overflow-x-auto">
@@ -309,7 +309,7 @@
                     @endif
                     <span class="{{ $__companyLogo ? 'hidden' : '' }} text-xs font-extrabold tracking-wider text-blue-600">{{ $quotation->company->name ?? '—' }}</span>
                 </div>
-                <div class="text-xs font-bold text-gray-800 dark:text-white mb-1">{{ $quotation->company->name ?? 'Insurer' }}</div>
+                <div class="text-xs font-bold text-gray-800 dark:text-white mb-1">{{ $quotation->company->name ?? 'Underwriter' }}</div>
                 <div class="text-[11px] text-gray-400 mb-3.5">Rate: <strong>{{ \App\Models\Rate::fmtPercent($breakdown['premium_rate'] ?? 0) }}%</strong> of vehicle value</div>
                 <div class="text-lg font-extrabold text-blue-600 dark:text-blue-400 mb-3.5 tabular-nums">KES {{ number_format($breakdown['total_premium'] ?? $quotation->total_premium, 2) }}<small class="block text-[10px] font-semibold text-gray-400">Total incl. taxes</small></div>
                 <a href="{{ route('quotations.download.pdf', $quotation) }}" target="_blank" class="block w-full py-2.5 rounded-lg text-xs font-bold text-white transition bg-blue-600 hover:bg-blue-500">Download Quote ↓</a>

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\CompareAllQuotationsMail;
+use App\Mail\QuotationCreatedAdminMail;
 use App\Mail\QuotationMail;
 use App\Models\Company;
 use App\Models\Quotation;
@@ -11,6 +11,7 @@ use App\Models\Rate;
 use App\Models\User;
 use App\Notifications\QuotationStatusChanged;
 use App\Services\AuditService;
+use App\Services\MailDeliveryService;
 use App\Services\PremiumCalculationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -282,6 +283,7 @@ class QuotationController extends Controller
             'color' => $latest->color ?? '',
             'value' => $latest ? (string) $latest->car_valuation : '',
             'vehicle_type' => $latest->vehicle_type ?? 'private',
+            'client_type' => $latest->client_type ?? 'individual',
         ];
     }
 
@@ -297,6 +299,7 @@ class QuotationController extends Controller
             'is_young_driver' => 'boolean',
             'include_pvt' => 'boolean',
             'vehicle_type' => 'sometimes|string|in:psv,private',
+            'client_type' => 'sometimes|string|in:individual,corporate',
             'num_passengers' => 'sometimes|integer|min:1',
         ]);
 
@@ -355,6 +358,7 @@ class QuotationController extends Controller
             'on_behalf_of' => 'nullable|exists:users,id',
             'is_new_customer' => 'sometimes|boolean',
             'vehicle_type' => 'sometimes|string|in:psv,private',
+            'client_type' => 'sometimes|string|in:individual,corporate',
             'num_passengers' => 'sometimes|integer|min:1',
             // The email is used solely to deliver the PDF to the customer and
             // is never persisted (owner contact details are not stored).
@@ -406,6 +410,7 @@ class QuotationController extends Controller
                 'color' => $request->color,
                 'car_valuation' => $request->car_valuation,
                 'vehicle_type' => $request->input('vehicle_type', 'psv'),
+                'client_type' => $request->input('client_type', 'individual'),
                 'num_passengers' => $request->input('num_passengers', 1),
                 'premium' => $breakdown['basic_premium'],
                 'pvt_premium' => $breakdown['pvt_premium'],
@@ -422,18 +427,6 @@ class QuotationController extends Controller
             return $quotation;
         });
 
-        // The recipient address is a transient form value only — it is used to
-        // deliver this PDF and is never written to storage.
-        $recipientEmail = $request->filled('email') ? $request->email : null;
-        if ($recipientEmail) {
-            try {
-                $mailable = new QuotationMail($quotation);
-                Mail::to($recipientEmail)->send($mailable);
-            } catch (\Exception $e) {
-                Log::warning('Failed to send quotation email: '.$e->getMessage());
-            }
-        }
-
         $admins = User::role(['super-admin', 'admin'])->get();
         foreach ($admins as $admin) {
             $admin->notify(new QuotationStatusChanged($quotation, 'new', 'generated'));
@@ -442,6 +435,29 @@ class QuotationController extends Controller
             $quotation->user?->notify(new QuotationStatusChanged($quotation, 'new', 'generated'));
         } catch (\Exception $e) {
             Log::warning('Failed to notify quotation owner: '.$e->getMessage());
+        }
+
+        if ($request->filled('email')) {
+            try {
+                Mail::mailer(MailDeliveryService::mailerName())
+                    ->to($request->email)
+                    ->send(new QuotationMail($quotation));
+            } catch (\Throwable $e) {
+                Log::warning('Failed to send quotation email: '.$e->getMessage());
+            }
+        }
+
+        foreach ($admins as $admin) {
+            if (! $admin->email) {
+                continue;
+            }
+            try {
+                Mail::mailer(MailDeliveryService::mailerName())
+                    ->to($admin->email)
+                    ->send(new QuotationCreatedAdminMail($quotation, $admin));
+            } catch (\Throwable $e) {
+                Log::warning('Failed to send admin quotation email: '.$e->getMessage());
+            }
         }
 
         return redirect()->route('quotations.show', $quotation)
@@ -488,7 +504,7 @@ class QuotationController extends Controller
             ->groupBy('category');
 
         $additionalInfo = $rates->get('Optional Benefits', collect())
-            ->merge($rates->get('Premium Rate', collect())->whereIn('item_name', ['Max Age New Business', 'Minimum Sum Insured']));
+            ->merge($rates->get('Premium Rate', collect())->whereIn('item_name', ['Minimum Sum Insured']));
 
         // The authoritative minimum sum insured lives on the Company record
         // (min_sum_insured_private/psv) — not the "Minimum Sum Insured" Rate
@@ -561,7 +577,7 @@ class QuotationController extends Controller
         return $pdf->download($filename);
     }
 
-    public function previewPdf(Quotation $quotation)
+    public function previewPdf(Request $request, Quotation $quotation)
     {
         $this->authorizeView($quotation);
         $quotation->load(['user', 'company']);
@@ -569,7 +585,19 @@ class QuotationController extends Controller
         $pdf = Pdf::loadView('pdf.quotation', ['quotation' => $quotation]);
         $filename = 'quotation-'.str_replace(['/', '\\'], '-', $quotation->quotation_number).'.pdf';
 
-        return $pdf->stream($filename);
+        $response = response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$filename.'"',
+            'Cache-Control' => 'private, max-age=600, must-revalidate',
+        ]);
+        $response->setEtag('quotation-pdf-'.$quotation->id.'-'.optional($quotation->updated_at)->timestamp);
+        $response->setLastModified($quotation->updated_at);
+
+        if ($response->isNotModified($request)) {
+            return $response;
+        }
+
+        return $response;
     }
 
     public function publicDownloadPdf(Quotation $quotation)
@@ -814,6 +842,7 @@ class QuotationController extends Controller
     {
         $request->validate([
             'vehicle_type' => 'required|string|in:psv,private',
+            'client_type' => 'sometimes|string|in:individual,corporate',
             'car_valuation' => 'required|numeric|min:800000|max:1300000',
             'num_passengers' => 'sometimes|integer|min:1',
             'company_slug' => 'nullable|string|max:100',
@@ -855,6 +884,7 @@ class QuotationController extends Controller
             ]));
             $quotation->car_valuation = $valuation;
             $quotation->vehicle_type = $vehicleType;
+            $quotation->client_type = $request->input('client_type', 'individual');
             $quotation->num_passengers = $numPassengers;
             $quotation->premium = $breakdown['basic_premium'] ?? 0;
             $quotation->pvt_premium = $breakdown['pvt_premium'] ?? 0;
@@ -885,7 +915,7 @@ class QuotationController extends Controller
         $isExcessProtectorOrLossOfUse = fn ($r) => stripos($r->item_name, 'excess protector') !== false || stripos($r->item_name, 'loss of use') !== false;
 
         $additionalInfo = $rates->get('Optional Benefits', collect())
-            ->merge($rates->get('Premium Rate', collect())->whereIn('item_name', ['Max Age New Business', 'Minimum Sum Insured']))
+            ->merge($rates->get('Premium Rate', collect())->whereIn('item_name', ['Minimum Sum Insured']))
             ->reject($isExcessProtectorOrLossOfUse);
 
         $minSumInsured = $vehicleType === 'psv' ? (float) $company->min_sum_insured_psv : (float) $company->min_sum_insured_private;
@@ -1010,7 +1040,7 @@ class QuotationController extends Controller
             if ($valuation > 0) {
                 $formula = $item->notes ?: (Rate::fmtPercent($item->percentage).'% Min KES '.number_format((float) ($item->min_value ?? 0), 0));
 
-                return 'KES '.number_format((float) ($item->computeAmountFor($valuation) ?? 0), 2)
+                return '<strong>'.Rate::fmtPercent($item->percentage).'%</strong> &middot; KES '.number_format((float) ($item->computeAmountFor($valuation) ?? 0), 2)
                     .' <span style="font-size:8px;color:#8a8f98">('.e($formula).')</span>';
             }
 
@@ -1082,25 +1112,7 @@ class QuotationController extends Controller
 
     public function compareAllPdfEmail(Request $request)
     {
-        $request->validate(['email' => 'required|email|max:255']);
-
-        $quotations = $this->buildCompareAllQuotations($request);
-        if ($quotations->isEmpty()) {
-            return response()->json(['success' => false, 'message' => 'No matching insurers found for this vehicle.'], 422);
-        }
-
-        try {
-            Mail::to($request->email)->send(new CompareAllQuotationsMail($quotations, $this->buildCompareAllPdfData($request)));
-        } catch (\Exception $e) {
-            Log::warning('Failed to email compare-all quotation: '.$e->getMessage());
-            AuditService::activity('compare_all_email_failed', "Failed to email Compare All quotations: {$e->getMessage()}", 'error');
-
-            return response()->json(['success' => false, 'message' => 'We could not send the email. Please try again.'], 500);
-        }
-
-        AuditService::activity('compare_all_emailed', 'Compare All quotations emailed to the customer');
-
-        return response()->json(['success' => true, 'message' => 'Quotation comparison sent to '.$request->email]);
+        return response()->json(['success' => false, 'message' => 'Email delivery is currently disabled.'], 403);
     }
 
     /**
@@ -1114,6 +1126,7 @@ class QuotationController extends Controller
         $request->validate([
             'company_slug' => 'required|string|max:100',
             'vehicle_type' => 'required|string|in:psv,private',
+            'client_type' => 'sometimes|string|in:individual,corporate',
             'car_valuation' => 'required|numeric|min:800000|max:1300000',
             'num_passengers' => 'sometimes|integer|min:1',
             'car_registration' => 'nullable|string|max:30',
@@ -1147,6 +1160,7 @@ class QuotationController extends Controller
         ]));
         $quotation->car_valuation = $valuation;
         $quotation->vehicle_type = $vehicleType;
+        $quotation->client_type = $request->input('client_type', 'individual');
         $quotation->num_passengers = $numPassengers;
         $quotation->premium = $breakdown['basic_premium'] ?? 0;
         $quotation->pvt_premium = $breakdown['pvt_premium'] ?? 0;
@@ -1225,6 +1239,7 @@ class QuotationController extends Controller
                 'color' => $existingQuotation->color,
                 'car_valuation' => $existingQuotation->car_valuation,
                 'vehicle_type' => $existingQuotation->vehicle_type,
+                'client_type' => $existingQuotation->client_type ?? 'individual',
                 'num_passengers' => $existingQuotation->num_passengers,
                 'premium' => $existingQuotation->premium,
                 'pvt_premium' => $existingQuotation->pvt_premium,

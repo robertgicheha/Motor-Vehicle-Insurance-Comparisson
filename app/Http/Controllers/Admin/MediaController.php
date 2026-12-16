@@ -145,7 +145,7 @@ class MediaController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'old_path' => 'required|string',
-            'new_name' => 'required|string|regex:/^[a-zA-Z0-9._-]+$/',
+            'new_name' => 'required|string|max:180|regex:/^[A-Za-z0-9][A-Za-z0-9 ._()+&-]*$/',
         ]);
 
         if ($validator->fails()) {

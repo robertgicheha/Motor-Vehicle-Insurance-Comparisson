@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\ClaimsController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\NotificationController;
@@ -48,6 +49,9 @@ Route::middleware(['auth', 'online'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    Route::get('/enquiries', [ContactController::class, 'index'])->name('enquiries.index');
+    Route::post('/enquiries/{enquiry}/reply', [ContactController::class, 'reply'])->name('enquiries.reply');
 
     Route::get('/quotations/tracker', [QuotationController::class, 'tracker'])->name('quotations.tracker');
     Route::patch('/quotations/{quotation}/update-status', [QuotationController::class, 'updateStatus'])->name('quotations.update-status');

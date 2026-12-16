@@ -30,7 +30,13 @@
                     <span id="copyResetLabel">Copy</span>
                 </button>
             </div>
-            <p class="mt-2 text-[11px] text-amber-600">Save this password now — for your security it will not be shown again.</p>
+            <p class="mt-2 text-[11px] text-amber-600">
+                @if(session('reset_email_sent'))
+                    This password has also been emailed to you.
+                @else
+                    Save this password now — for your security it will not be shown again.
+                @endif
+            </p>
         </div>
 
         <a href="{{ route('login') }}"

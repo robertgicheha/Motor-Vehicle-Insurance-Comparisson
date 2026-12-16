@@ -14,6 +14,9 @@ use App\Notifications\ClaimStatusChanged;
 use App\Services\AuditService;
 use App\Services\EsetScanService;
 use App\Services\FileSecurityService;
+use App\Services\MailDeliveryService;
+use App\Services\ProcessEmailService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -122,6 +125,8 @@ class ClaimsController extends Controller
             'claim_type' => 'required|in:'.implode(',', array_keys(Claim::claimTypes())),
             'claim_type_other' => 'required_if:claim_type,others|nullable|string|max:1000',
             'upload_token' => 'nullable|string|max:100',
+            'customer_name' => 'nullable|string|max:255',
+            'customer_email' => 'nullable|email|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -182,6 +187,12 @@ class ClaimsController extends Controller
                 ->update(['claim_id' => $claim->id]);
         }
 
+        $customer = [
+            'name' => trim((string) ($request->customer_name ?: ($quotation?->user?->name ?? $user->name))),
+            'email' => trim((string) ($request->customer_email ?: ($quotation?->user?->email ?? $user->email))),
+            'phone' => $quotation?->user?->phone ?? $user->phone ?? null,
+        ];
+
         $admins = User::role(['super-admin', 'admin'])->get();
         foreach ($admins as $admin) {
             $admin->notify(new ClaimStatusChanged($claim, 'new', Claim::STATUS_REPORTED));
@@ -207,6 +218,13 @@ class ClaimsController extends Controller
             $emailError = null;
 
             try {
+                $attachmentPaths = $claim->documents()
+                    ->get()
+                    ->map(fn ($d) => storage_path('app/public/'.$d->path))
+                    ->filter(fn ($p) => file_exists($p))
+                    ->values()
+                    ->all();
+
                 $claimEmailData = [
                     'claim_number' => $claim->claim_number,
                     'registration_number' => $claim->registration_number,
@@ -217,25 +235,23 @@ class ClaimsController extends Controller
                     'claim_type' => Claim::claimTypes()[$claim->claim_type] ?? $claim->claim_type,
                     'claim_type_other' => $claim->claim_type_other,
                     'company_name' => $claimCompany?->name ?? 'N/A',
+                    'attachment_count' => count($attachmentPaths),
                 ];
 
-                $attachmentPaths = $claim->documents()
-                    ->get()
-                    ->map(fn ($d) => storage_path('app/public/'.$d->path))
-                    ->filter(fn ($p) => file_exists($p))
-                    ->values()
-                    ->all();
-
-                $mailable = (new ClaimLoggedMail($claimEmailData, $attachmentPaths))
+                $mailable = (new ClaimLoggedMail($claimEmailData, $attachmentPaths, $customer))
                     ->from($fromAddress, $this->claimEmailFromName());
 
-                Mail::to($toAddress)->cc($ccAddress)->send($mailable);
-                AuditService::activity('claim_emailed', "Claim {$claim->claim_number} emailed to underwriter {$toAddress}");
+                $mailer = Mail::mailer(MailDeliveryService::mailerName())->to($toAddress);
+                if ($ccAddress) {
+                    $mailer->cc($ccAddress);
+                }
+                $mailer->send($mailable);
+                AuditService::activity('claim_emailed', "Claim {$claim->claim_number} emailed to underwriter");
             } catch (\Exception $e) {
                 $emailStatus = 'failed';
                 $emailError = $e->getMessage();
                 \Log::error('Failed to send claim email to underwriter: '.$e->getMessage());
-                AuditService::activity('claim_email_failed', "Failed to email claim {$claim->claim_number} to {$toAddress}: {$e->getMessage()}", 'error');
+                AuditService::activity('claim_email_failed', "Failed to email claim {$claim->claim_number} to underwriter", 'error');
             }
 
             ClaimEmailLog::create([
@@ -247,7 +263,53 @@ class ClaimsController extends Controller
                 'triggered_by' => $user->id,
                 'sent_at' => $emailStatus === 'sent' ? now() : null,
             ]);
-        } elseif ($claimCompany) {
+        }
+
+        $claimDetails = [
+            'Claim Number' => $claim->claim_number,
+            'Registration No' => $claim->registration_number,
+            'Underwriter' => $claimCompany?->name ?? 'N/A',
+            'Incident Date' => Carbon::parse($claim->incident_date)->format('d M Y'),
+        ];
+
+        if (! empty($customer['email']) && filter_var($customer['email'], FILTER_VALIDATE_EMAIL)) {
+            $customerSent = ProcessEmailService::sendTo(
+                recipient: $customer['email'],
+                action: 'claim_logged_acknowledgement',
+                subject: 'Claim Logged - '.$claim->claim_number,
+                title: 'Claim Logged',
+                intro: 'Your claim has been logged and forwarded to the underwriter for review.',
+                sections: [['heading' => 'Claim Details', 'rows' => $claimDetails]],
+                paragraphs: ['Dear '.$customer['name'].',', 'We have received your claim and shared it with '.$claimDetails['Underwriter'].'. The underwriter will respond with the official claim number and any further requirements.'],
+                actionUrl: route('claims.show', $claim),
+                actionLabel: 'View Claim',
+                highlightLabel: 'Claim Number',
+                highlightValue: $claim->claim_number,
+            );
+
+            ClaimEmailLog::create([
+                'claim_id' => $claim->id,
+                'type' => 'acknowledgement_to_customer',
+                'subject' => 'Claim Logged - '.$claim->claim_number,
+                'status' => $customerSent ? 'sent' : 'failed',
+                'error_message' => $customerSent ? null : 'Customer acknowledgement email failed.',
+                'triggered_by' => $user->id,
+                'sent_at' => $customerSent ? now() : null,
+            ]);
+        }
+
+        ProcessEmailService::notifyAdmins(
+            action: 'claim_logged',
+            subject: 'Claim Logged - '.$claim->claim_number,
+            title: 'Claim Logged Notification',
+            intro: 'A new claim has been logged and sent to the underwriter.',
+            sections: [['heading' => 'Claim Details', 'rows' => $claimDetails]],
+            paragraphs: ['Dear Administrator,', 'A new claim was submitted for vehicle '.$claim->registration_number.'.'],
+            actionUrl: route('admin.claims.show', $claim),
+            actionLabel: 'Open Claim',
+        );
+
+        if (! $toAddress && $claimCompany) {
             \Log::warning("Claim {$claim->claim_number}: company {$claimCompany->name} has no claims_email or underwriter_email configured — no underwriter notification sent.");
         }
 
@@ -577,14 +639,10 @@ class ClaimsController extends Controller
             ?: config('mail.from.name');
     }
 
-    /**
-     * CC address for underwriter emails: the company's own CC-claims address
-     * takes priority, then the global Sticker Settings CC, then the app default.
-     */
     protected function claimEmailCc(?Company $company): ?string
     {
-        return $company?->cc_claims_email
-            ?: EmailSetting::where('key', 'sticker_email_cc')->value('value')
-            ?: config('mail.from.address');
+        $address = trim((string) config('services.sticker.mic_cc_email'));
+
+        return $address !== '' && filter_var($address, FILTER_VALIDATE_EMAIL) ? $address : null;
     }
 }

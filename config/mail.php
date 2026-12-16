@@ -29,6 +29,11 @@ return [
 
     'provider' => env('MAIL_PROVIDER', 'default'),
 
+    // "test" or "live". In test mode the application uses the dedicated test
+    // mailer (Postmark test SMTP by default) so outbound emails can be
+    // exercised safely without using live delivery credentials.
+    'environment' => env('MAIL_ENVIRONMENT', 'live'),
+
     'default' => env('MAIL_PROVIDER', 'default') === 'lolc'
         ? 'lolc'
         : env('MAIL_MAILER', 'log'),
@@ -94,6 +99,55 @@ return [
             // empty HELO/EHLO hostname gets a hard "501 Syntax" rejection
             // from Mailtrap's SMTP server.
             'local_domain' => env('MAIL_EHLO_DOMAIN') ?: parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST),
+        ],
+
+        // Dedicated test-environment mailer. Used when MAIL_ENVIRONMENT=test so
+        // quotation/claim/KYC emails can be exercised safely via Postmark's test
+        // (or sandbox) SMTP credentials without touching live delivery settings.
+        'test_smtp' => [
+            'transport' => 'smtp',
+            'scheme' => match (strtolower((string) env('TEST_MAIL_ENCRYPTION', 'tls'))) {
+                'tls' => 'smtp',
+                'ssl' => 'smtps',
+                default => env('TEST_MAIL_SCHEME'),
+            },
+            'encryption' => env('TEST_MAIL_ENCRYPTION', 'tls'),
+            'url' => env('TEST_MAIL_URL') ?: null,
+            'host' => env('TEST_MAIL_HOST', 'smtp.postmarkapp.com'),
+            'port' => env('TEST_MAIL_PORT', 587),
+            'username' => env('TEST_MAIL_USERNAME'),
+            'password' => env('TEST_MAIL_PASSWORD'),
+            'timeout' => null,
+            'local_domain' => env('TEST_MAIL_EHLO_DOMAIN') ?: parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST),
+            'from' => [
+                'address' => env('TEST_MAIL_FROM_ADDRESS') ?: env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+                'name' => env('TEST_MAIL_FROM_NAME') ?: env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+            ],
+        ],
+
+        // Dedicated Postmark Broadcast SMTP transport for account/password
+        // lifecycle emails. Broadcast streams require the separate
+        // smtp-broadcasts.postmarkapp.com host and X-PM-Message-Stream header.
+        'postmark_broadcast' => [
+            'transport' => 'smtp',
+            'scheme' => match (strtolower((string) env('POSTMARK_BROADCAST_ENCRYPTION', 'tls'))) {
+                'tls' => 'smtp',
+                'ssl' => 'smtps',
+                default => env('POSTMARK_BROADCAST_SCHEME'),
+            },
+            'encryption' => env('POSTMARK_BROADCAST_ENCRYPTION', 'tls'),
+            'url' => env('POSTMARK_BROADCAST_URL') ?: null,
+            'host' => env('POSTMARK_BROADCAST_HOST', 'smtp-broadcasts.postmarkapp.com'),
+            'port' => env('POSTMARK_BROADCAST_PORT', 587),
+            'username' => env('POSTMARK_BROADCAST_USERNAME') ?: env('POSTMARK_API_KEY'),
+            'password' => env('POSTMARK_BROADCAST_PASSWORD') ?: env('POSTMARK_API_KEY'),
+            'timeout' => null,
+            'local_domain' => env('POSTMARK_BROADCAST_EHLO_DOMAIN') ?: parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST),
+            'stream_id' => env('POSTMARK_BROADCAST_MESSAGE_STREAM_ID', 'broadcast'),
+            'from' => [
+                'address' => env('POSTMARK_BROADCAST_FROM_ADDRESS') ?: env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+                'name' => env('POSTMARK_BROADCAST_FROM_NAME') ?: env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+            ],
         ],
 
         // Custom SMTP supplied by LOLC. When MAIL_PROVIDER=lolc this mailer

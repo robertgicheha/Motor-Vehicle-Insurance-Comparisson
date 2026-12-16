@@ -62,10 +62,10 @@
 @if($mode === 'single' && $selectedCompany)
 {{ $selectedCompany->name }}
 @else
-Compare All Insurers
+Compare All Underwriters
 @endif
  | Motor Quote | LOLC Microfinance Bank</title>
-<meta name="description" content="Get an instant motor insurance quote from {{ $mode === 'single' && $selectedCompany ? $selectedCompany->name : 'Kenya\'s leading insurers' }}. Compare premiums and download your quotation.">
+<meta name="description" content="Get an instant motor insurance quote from {{ $mode === 'single' && $selectedCompany ? $selectedCompany->name : 'Kenya\'s leading underwriters' }}. Compare premiums and download your quotation.">
 <link rel="canonical" href="{{ url('/generate-quote/' . ($mode === 'compare' ? 'compare-all' : ($selectedCompany?->slug ?? ''))) }}">
 <link rel="stylesheet" href="{{ asset('css/home.css') }}">
  <link rel="icon" type="image/x-icon" href="{{ asset('Favicon.png') }}">
@@ -124,7 +124,7 @@ Compare All Insurers
   <div class="hero-content">
     <div class="hero-eyebrow">Motor Insurance</div>
     <h1>Protect Your <span>Vehicle</span><br>With Confidence</h1>
-    <p>Get an instant comprehensive motor insurance quote from Kenya's leading insurers. Compare premiums, download your quotation and drive worry-free.</p>
+    <p>Get an instant comprehensive motor insurance quote from Kenya's leading underwriters. Compare premiums, download your quotation and drive worry-free.</p>
     <div class="hero-badges">
       <!-- <span class="hero-badge">✓ Comprehensive Cover</span> -->
       <span class="hero-badge">✓ Instant Quote</span>
@@ -205,7 +205,7 @@ Compare All Insurers
         @if($mode === 'single' && $selectedCompany)
           {{ $selectedCompany->name }} — Quote
         @elseif($mode === 'compare')
-          Compare All Insurers
+          Compare All Underwriters
         @else
           Get Your Motor Insurance Quote
         @endif
@@ -323,9 +323,17 @@ Compare All Insurers
           <select id="f-year"><option value="">Select year...</option></select>
         </div>
         <div class="form-group">
-          <label>Body Type <span class="req">*</span></label>
-          <input type="text" id="f-body" placeholder="e.g. Saloon, SUV, Pick-up" pattern="[A-Za-z\s\-]{2,50}" title="Letters only, 2-50 characters" autocomplete="off">
-          <div class="value-error" id="f-body-error" style="display:none">Please enter a valid body type (letters only).</div>
+          <label for="f-body-select">Body Type <span class="req">*</span></label>
+          <select id="f-body-select" onchange="syncBodyType('')">
+            <option value="">Select body type...</option>
+            <option value="Saloon (sedan)">Saloon (sedan)</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Station Wagon">Station Wagon</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="hidden" id="f-body">
+          <input type="text" id="f-body-other" oninput="syncBodyType('')" style="display:none;margin-top:8px" placeholder="Specify body type">
+          <div class="value-error" id="f-body-error" style="display:none">Please select a body type.</div>
         </div>
         <div class="form-group">
           <label>Value of Vehicle (KES) <span class="req">*</span></label>
@@ -347,7 +355,7 @@ Compare All Insurers
           @if($mode === 'single' && $selectedCompany)
             Your quote from <strong>{{ $selectedCompany->name }}</strong> is ready.
           @else
-            Compare premiums from all insurers below.
+            Compare premiums from all underwriters below.
           @endif
         </p>
 
@@ -419,20 +427,20 @@ Compare All Insurers
       <div class="eyebrow">Motor Insurance Quotation</div>
       <h2 class="modern-title" id="form-title">Get Your Motor Insurance Quote</h2>
       <h3 class="modern-subtitle" id="form-subtitle">Complete the form below in three easy steps to receive your personalised quotation.</h3>
-      <p class="modern-desc" id="form-desc">Choose the cover type that matches your vehicle, then fill in your details to compare premiums from leading insurers.</p>
+      <p class="modern-desc" id="form-desc">Choose the cover type that matches your vehicle, then fill in your details to compare premiums from leading underwriters.</p>
     </div>
 
     <!-- Vehicle-type toggle: Private vs PSV -->
     <div class="quote-type-toggle" role="tablist" aria-label="Motor vehicle quote type">
-      <button type="button" class="quote-type-btn active" id="toggle-private" onclick="setVehicleType('private')" role="tab" aria-selected="true">
-        Private Motor Vehicle Quote
-      </button>
-      <button type="button" class="quote-type-btn" id="toggle-psv" onclick="setVehicleType('psv')" role="tab" aria-selected="false">
+      <button type="button" class="quote-type-btn active" id="toggle-psv" onclick="setVehicleType('psv')" role="tab" aria-selected="true">
         PSV Motor Vehicle Quote
+      </button>
+      <button type="button" class="quote-type-btn" id="toggle-private" onclick="setVehicleType('private')" role="tab" aria-selected="false">
+        Private Motor Vehicle Quote
       </button>
     </div>
 
-    <input type="hidden" id="f-vehicle-type" value="private">
+    <input type="hidden" id="f-vehicle-type" value="psv">
 
     <!-- Step indicators -->
     <div class="form-steps">
@@ -494,7 +502,7 @@ Compare All Insurers
           <input type="text" id="f-reg" placeholder="e.g. KDH 724V" oninput="validateReg(this)">
           <div class="reg-error" id="f-reg-error" style="color:var(--red);font-size:11px;display:none;margin-top:2px">Invalid Kenyan registration format (e.g. KDH 291H)</div>
         </div>
-        <div class="form-group" id="f-pax-group" style="display:none">
+        <div class="form-group" id="f-pax-group" style="display:block">
           <label>Number of Passengers (Pax) <span class="req">*</span></label>
           <input type="number" id="f-pax" placeholder="e.g. 14" min="1" value="1">
           <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Used to calculate Passenger Legal Liability (PLL)</div>
@@ -533,6 +541,20 @@ Compare All Insurers
           <div class="value-error" id="f-year-error" style="display:none;color:var(--red);font-size:11px;margin-top:4px"></div>
         </div>
         <div class="form-group">
+          <label for="f-client-type">Client Type <span class="req">*</span></label>
+          <select id="f-client-type">
+            <option value="individual">Individual</option>
+            <option value="corporate">Corporate</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-cover">Type of Cover <span class="req">*</span></label>
+          <select id="f-cover" onchange="applyCoverType('', this.value)">
+            <option value="psv" selected>PSV</option>
+            <option value="private">Private</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label>Value of Vehicle (KES) <span class="req">*</span></label>
           <input type="text" id="f-value" placeholder="e.g. 800,000" autocomplete="off">
           <!-- <div class="value-range-hint" id="f-value-hint">Enter the value of your vehicle</div> -->
@@ -550,7 +572,7 @@ Compare All Insurers
     <div class="form-panel" id="panel-3">
       <div class="valuation-box">
         <h3 style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--text)">Premium Estimate</h3>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Select an insurer card below to open its full quotation, or compare all side by side.</p>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Select an underwriter card below to open its full quotation, or compare all side by side.</p>
 
         <div id="premium-preview-empty" style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;border:1.5px dashed var(--border);border-radius:var(--radius)">
           ← Go back to Step 2 and enter the vehicle value to see premium estimates.
@@ -571,10 +593,10 @@ Compare All Insurers
 
 
 <!-- Insuring a Private Vehicle? -->
-<section class="section section-alt" style="background-color: #003087;">
+<section id="private-vehicle-section" class="section section-alt" style="background-color: #003087;">
   <div style="text-align:center;margin-bottom:20px">
     <div class="section-title" style="color:#F9F9FF;font-size:20px">🚗 Insuring a Private Vehicle?</div>
-    <div class="section-sub" style="color:#F9F9FF;font-size:15px;margin-top:4px">Select an insurer below to generate a tailored quote for your private vehicle.</div>
+    <div class="section-sub" style="color:#F9F9FF;font-size:15px;margin-top:4px">Select an underwriter below to generate a tailored quote for your private vehicle.</div>
   </div>
   <div class="company-cards">
     @foreach ($__privateCompanyData as $cd)
@@ -601,7 +623,7 @@ Compare All Insurers
       <div class="company-name" style="font-size:14px;font-weight:700;margin-bottom:4px;color:#1a1a2e">Compare All</div>
       <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px">
         <div style="text-align:center">
-          <div style="font-size:10px;color:#6b7280;font-weight:500">Insurers</div>
+          <div style="font-size:10px;color:#6b7280;font-weight:500">Underwriters</div>
           <div style="font-size:13px;font-weight:800;color:#ED1D25">{{ $__privateCompanyData->count() }}</div>
         </div>
       </div>
@@ -625,7 +647,7 @@ Compare All Insurers
     <div style="background:#F9F9FF;border-radius:16px;padding:32px 24px;text-align:center;transition:transform .2s,box-shadow .2s" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 25px rgba(0,0,0,0.08)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
       <div style="width:52px;height:52px;background:#003087;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px">🔄</div>
       <h3 style="font-size:16px;font-weight:700;margin-bottom:8px;color:#1a1a2e">Side-by-Side Comparison</h3>
-      <p style="font-size:13px;color:#6b7280;line-height:1.6">Compare premiums from Kenya's top insurers at a glance. Find the best rate and coverage for your vehicle.</p>
+      <p style="font-size:13px;color:#6b7280;line-height:1.6">Compare premiums from Kenya's top underwriters at a glance. Find the best rate and coverage for your vehicle.</p>
     </div>
     <div style="background:#F9F9FF;border-radius:16px;padding:32px 24px;text-align:center;transition:transform .2s,box-shadow .2s" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 25px rgba(0,0,0,0.08)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
       <div style="width:52px;height:52px;background:#003087;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px">🔒</div>
@@ -635,7 +657,7 @@ Compare All Insurers
     <div style="background:#F9F9FF;border-radius:16px;padding:32px 24px;text-align:center;transition:transform .2s,box-shadow .2s" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 25px rgba(0,0,0,0.08)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
       <div style="width:52px;height:52px;background:#003087;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px">📄</div>
       <h3 style="font-size:16px;font-weight:700;margin-bottom:8px;color:#1a1a2e">Downloadable Quotations</h3>
-      <p style="font-size:13px;color:#6b7280;line-height:1.6">Generate and download a detailed PDF quotation instantly. Share it with your insurer or keep it for your records.</p>
+      <p style="font-size:13px;color:#6b7280;line-height:1.6">Generate and download a detailed PDF quotation instantly. Share it with your underwriter or keep it for your records.</p>
     </div>
     <div style="background:#F9F9FF;border-radius:16px;padding:32px 24px;text-align:center;transition:transform .2s,box-shadow .2s" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 25px rgba(0,0,0,0.08)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
       <div style="width:52px;height:52px;background:#003087;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px">💡</div>
@@ -651,10 +673,10 @@ Compare All Insurers
 </section>
 
 <!-- Insuring a PSV? -->
-<section class="section section-alt" style="background-color: #ED1D25;">
+<section id="psv-vehicle-section" class="section section-alt" style="background-color: #ED1D25;">
   <div style="text-align:center;margin-bottom:20px">
     <div class="section-title" style="color:#F9F9FF;font-size:20px">🚌 Insuring a PSV?</div>
-    <div class="section-sub" style="color:#F9F9FF;font-size:15px;margin-top:4px">Select an insurer below for a tailored PSV insurance quote.</div>
+    <div class="section-sub" style="color:#F9F9FF;font-size:15px;margin-top:4px">Select an underwriter below for a tailored PSV insurance quote.</div>
   </div>
   <div class="company-cards">
     @foreach ($__psvCompanyData as $cd)
@@ -681,7 +703,7 @@ Compare All Insurers
       <div class="company-name" style="font-size:14px;font-weight:700;margin-bottom:4px;color:#1a1a2e">Compare All</div>
       <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px">
         <div style="text-align:center">
-          <div style="font-size:10px;color:#6b7280;font-weight:500">Insurers</div>
+          <div style="font-size:10px;color:#6b7280;font-weight:500">Underwriters</div>
           <div style="font-size:13px;font-weight:800;color:#ED1D25">{{ $__psvCompanyData->count() }}</div>
         </div>
       </div>
@@ -765,6 +787,13 @@ function guestGuard(callback) {
 })();
 
 if (typeof initValueInput === 'function') initValueInput('');
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var psv = document.getElementById('psv-vehicle-section');
+  var priv = document.getElementById('private-vehicle-section');
+  if (psv && priv && priv.parentNode) priv.parentNode.insertBefore(psv, priv);
+});
 </script>
 <script src="{{ asset('js/mic-toast.js') }}"></script>
 <script src="{{ asset('js/home.js') }}"></script>

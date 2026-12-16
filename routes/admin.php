@@ -111,7 +111,7 @@ Route::middleware(['auth', 'online', 'role:super-admin|admin'])->prefix('admin')
     Route::patch('/email-settings/{emailSetting}', [EmailSettingController::class, 'update'])->name('email-settings.update');
     Route::delete('/email-settings/{emailSetting}', [EmailSettingController::class, 'destroy'])->name('email-settings.destroy');
 
-    // Mail server credentials (.env backed, encrypted at rest). Superadmin only.
+    // Mail server credentials (stored in email settings). Superadmin only.
     Route::middleware('role:super-admin')->group(function () {
         Route::get('/email-config', [EmailConfigController::class, 'index'])->name('email-config.index');
         Route::post('/email-config', [EmailConfigController::class, 'update'])->name('email-config.update');

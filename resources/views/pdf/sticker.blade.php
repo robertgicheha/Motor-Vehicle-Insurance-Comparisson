@@ -33,6 +33,7 @@
     </style>
 </head>
 <body>
+    @include('pdf.partials.watermark')
     @php
         $company = $sticker->company;
         $slug = strtoupper($company->slug ?? '');

@@ -7,11 +7,19 @@
                 <h1 class="mt-0.5 text-xl font-bold text-white">Email Templates</h1>
                 <p class="mt-0.5 text-xs text-slate-400">Customize subjects, letterheads and email content sent to users</p>
             </div>
-            <button type="button" onclick="document.getElementById('new-template-form').classList.toggle('hidden')"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-lg transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                New Template
-            </button>
+            <div class="flex items-center gap-2">
+                @if(auth()->user()->hasRole('super-admin'))
+                    <a href="{{ route('admin.email-config.index') }}"
+                       class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-lg transition">
+                        Mail Server Settings
+                    </a>
+                @endif
+                <button type="button" onclick="document.getElementById('new-template-form').classList.toggle('hidden')"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-lg transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    New Template
+                </button>
+            </div>
         </div>
     </div>
 

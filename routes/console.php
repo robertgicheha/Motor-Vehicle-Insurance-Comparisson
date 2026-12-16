@@ -39,3 +39,6 @@ Schedule::command('health:check')->everyFifteenMinutes();
 // Log retention: activity logs and audit-trail entries are kept for one month
 // and then permanently deleted from the database. Runs daily at 02:30.
 Schedule::command('logs:prune --days=30')->dailyAt('02:30');
+
+// Password lifecycle emails: warn before expiry and again once expired.
+Schedule::command('passwords:send-expiry-notices --days=7')->dailyAt('08:00');

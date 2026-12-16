@@ -8,6 +8,7 @@
     </style>
 </head>
 <body>
+    @include('pdf.partials.watermark')
     @include('pdf.partials.report-head', ['company' => $company ?? null])
 
     <div class="pdf-body">

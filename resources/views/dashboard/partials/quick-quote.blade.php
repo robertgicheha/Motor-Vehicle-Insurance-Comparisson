@@ -19,8 +19,8 @@
                 <h2 class="text-xs font-bold text-gray-800 dark:text-white mt-0.5">Generate a New Quotation</h2>
             </div>
             <div class="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-0.5">
-                <button type="button" onclick="setDashVehicleType('private')" id="dash-toggle-private" class="px-3 py-1.5 text-[10px] font-semibold rounded-md bg-white dark:bg-gray-600 text-gray-800 dark:text-white shadow-sm">Private</button>
-                <button type="button" onclick="setDashVehicleType('psv')" id="dash-toggle-psv" class="px-3 py-1.5 text-[10px] font-semibold rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">PSV</button>
+                <button type="button" onclick="setDashVehicleType('psv')" id="dash-toggle-psv" class="px-3 py-1.5 text-[10px] font-semibold rounded-md bg-white dark:bg-gray-600 text-gray-800 dark:text-white shadow-sm">PSV</button>
+                <button type="button" onclick="setDashVehicleType('private')" id="dash-toggle-private" class="px-3 py-1.5 text-[10px] font-semibold rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">Private</button>
             </div>
         </div>
     </div>
@@ -71,17 +71,39 @@
                 </select>
             </div>
             <div>
-                <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="dash-f-body">Body Type <span class="text-rose-500">*</span></label>
-                <input type="text" id="dash-f-body" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none" placeholder="e.g. Saloon, SUV, Pick-up" pattern="[A-Za-z\s\-]{2,50}" title="Letters only, 2-50 characters" autocomplete="off">
+                <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="dash-f-body-select">Body Type <span class="text-rose-500">*</span></label>
+                <select id="dash-f-body-select" onchange="dashSyncBodyType()" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="">Select body type...</option>
+                    <option value="Saloon (sedan)">Saloon (sedan)</option>
+                    <option value="Hatchback">Hatchback</option>
+                    <option value="Station Wagon">Station Wagon</option>
+                    <option value="Other">Other</option>
+                </select>
+                <input type="hidden" id="dash-f-body">
+                <input type="text" id="dash-f-body-other" oninput="dashSyncBodyType()" style="display:none" class="w-full mt-1.5 px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Specify body type">
+            </div>
+            <div>
+                <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="dash-f-client-type">Client Type <span class="text-rose-500">*</span></label>
+                <select id="dash-f-client-type" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="individual">Individual</option>
+                    <option value="corporate">Corporate</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="dash-f-cover">Type of Cover <span class="text-rose-500">*</span></label>
+                <select id="dash-f-cover" onchange="setDashVehicleType(this.value)" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="psv" selected>PSV</option>
+                    <option value="private">Private</option>
+                </select>
+            </div>
+            <div id="dash-f-pax-wrap" style="display:block">
+                <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="dash-f-pax">Passengers <span class="text-rose-500">*</span></label>
+                <input type="number" id="dash-f-pax" value="1" min="1" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
             </div>
             <div>
                 <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="dash-f-value">Value (KES) <span class="text-rose-500">*</span></label>
                 <input type="text" id="dash-f-value" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none" placeholder="e.g. 800,000">
                 <div class="text-[10px] text-red-500 font-semibold mt-1" id="dash-f-value-error" style="display:none"></div>
-            </div>
-            <div id="dash-f-pax-wrap" style="display:none">
-                <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1" for="dash-f-pax">Passengers <span class="text-rose-500">*</span></label>
-                <input type="number" id="dash-f-pax" value="1" min="1" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
             </div>
         </div>
 
@@ -91,7 +113,7 @@
 
         <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
             <a href="{{ route('quotations.create') }}" class="px-4 py-2 text-xs font-medium border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition">Full Form →</a>
-            <button type="button" onclick="dashGenerateQuote()" class="px-5 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">Generate Quote</button>
+            <button type="button" id="dash-generate-btn" onclick="dashGenerateQuote()" class="px-5 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">Generate Quote</button>
         </div>
     </div>
 </div>
@@ -102,4 +124,5 @@ window.MIC_QUOTE_COMPANIES = @json(($quoteCompanies ?? collect())->values());
 window.MIC_QUOTE_COMPANY_DATA_PRIVATE = @json($quoteCompanyDataPrivate ?? []);
 window.MIC_QUOTE_COMPANY_DATA_PSV = @json($quoteCompanyDataPsv ?? []);
 window.MIC_COMPARE_ALL_CALCULATE_URL = @json(route('quotations.compare-all.calculate'));
+window.MIC_COMPARE_ALL_URL = @json(route('quotations.compare-all'));
 </script>

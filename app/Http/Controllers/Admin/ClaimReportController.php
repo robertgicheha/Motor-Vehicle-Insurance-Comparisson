@@ -3,13 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Mail\ClaimReportMail;
 use App\Models\Claim;
 use App\Models\Company;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Response;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
@@ -240,21 +238,7 @@ class ClaimReportController extends Controller
 
     public function emailReport(Request $request)
     {
-        $request->validate([
-            'email' => 'required|email',
-        ]);
-
-        $pdf = $this->buildReportPdf($request)->output();
-        $company = $request->filled('company_id') ? Company::find($request->company_id) : null;
-        $label = $company ? "Claims Report — {$company->name}" : 'Claims Report';
-
-        try {
-            Mail::to($request->email)->send(new ClaimReportMail($label, $pdf));
-        } catch (\Exception $e) {
-            return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
-        }
-
-        return response()->json(['success' => true, 'message' => 'Report emailed to '.$request->email.'.']);
+        return response()->json(['success' => false, 'message' => 'Email delivery is currently disabled.'], 403);
     }
 
     /**

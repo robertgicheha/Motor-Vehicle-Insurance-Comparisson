@@ -44,9 +44,9 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
-        <div class="lg:col-span-2 space-y-6">
+        <div class="lg:col-span-3 space-y-6">
 
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
                 <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center gap-2">
@@ -137,7 +137,7 @@
                 </div>
 
                 <div x-show="!coverDetailsSaved" x-transition class="p-5 space-y-5">
-                    <div>
+                    <div x-show="!clientTypeLocked">
                         <label class="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-2">Client Type</label>
                         <div class="grid grid-cols-2 gap-3">
                             <label class="relative flex items-center gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition-all duration-200"
@@ -158,50 +158,63 @@
                             </label>
                         </div>
                     </div>
+                    <div x-show="clientTypeLocked" class="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 dark:border-blue-800 dark:bg-blue-900/20 px-3 py-2.5 text-[11px] text-blue-700 dark:text-blue-300">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Client type from quotation: <strong class="capitalize" x-text="clientType"></strong></span>
+                    </div>
 
                     <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <label class="block text-[11px] font-semibold text-gray-700 dark:text-gray-300">Dates of Cover</label>
-                            {{-- Conspicuous quick-action: 1-year cover starting today, one click. --}}
-                            <button type="button" @click="startCoverFromToday()"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white rounded-lg shadow-sm transition">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                                Start From Today (1 Year)
-                            </button>
+                        <label class="block text-[11px] font-semibold text-gray-700 dark:text-gray-300">Dates of Cover</label>
+                        <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button type="button" @click="applyCoverPreset('today')"
+                                :class="coverPreset === 'today' ? 'border-[#ED1D25] bg-[#ED1D25] text-white' : 'border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-[#263B8B]'"
+                                class="px-3 py-2 text-[11px] font-semibold border-2 rounded-lg transition text-center">Start From Today (1 Year)</button>
+                            <button type="button" @click="applyCoverPreset('tomorrow')"
+                                :class="coverPreset === 'tomorrow' ? 'border-[#ED1D25] bg-[#ED1D25] text-white' : 'border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-[#263B8B]'"
+                                class="px-3 py-2 text-[11px] font-semibold border-2 rounded-lg transition text-center">Start From Tomorrow (1 Year)</button>
+                            <button type="button" @click="applyCoverPreset('next_month')"
+                                :class="coverPreset === 'next_month' ? 'border-[#ED1D25] bg-[#ED1D25] text-white' : 'border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-[#263B8B]'"
+                                class="px-3 py-2 text-[11px] font-semibold border-2 rounded-lg transition text-center">Start Next Month (1 Year)</button>
+                            <button type="button" @click="applyCoverPreset('other')"
+                                :class="coverPreset === 'other' ? 'border-[#ED1D25] bg-[#ED1D25] text-white' : 'border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-[#263B8B]'"
+                                class="px-3 py-2 text-[11px] font-semibold border-2 rounded-lg transition text-center">Other Starting Date</button>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-[1fr_1.5fr_1fr] gap-4">
-                            <div>
-                                <span class="block text-[10px] text-gray-500 dark:text-gray-400 mb-1">Policy Start Date</span>
-                                <input type="date" x-model="coverStartDate" @change="onCoverInputsChanged()"
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            </div>
-                            <div>
-                                <span class="block text-[10px] text-gray-500 dark:text-gray-400 mb-1">Enter Duration</span>
-                                <div class="flex gap-3">
-                                    <select x-model="coverDurationUnit" @change="onDurationUnitChanged()"
-                                        class="w-1/2 min-w-0 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                        <option value="week">Week</option>
-                                        <option value="month">Month</option>
-                                        <option value="year">Year</option>
-                                    </select>
-                                    <select x-model.number="coverDurationValue" @change="onCoverInputsChanged()" x-show="coverDurationUnit !== 'year'"
-                                        class="w-1/2 min-w-0 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                        <template x-for="n in (coverDurationUnit === 'week' ? 52 : 12)" :key="n">
-                                            <option :value="n" x-text="n"></option>
-                                        </template>
-                                    </select>
-                                    <div x-show="coverDurationUnit === 'year'" class="w-1/2 min-w-0 px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400">1 Year</div>
+                        <div x-show="coverPreset" x-transition class="mt-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-[1fr_1.5fr_1fr] gap-4">
+                                <div>
+                                    <span class="block text-[10px] text-gray-500 dark:text-gray-400 mb-1">Policy Start Date</span>
+                                    <input type="date" x-model="coverStartDate" @change="onCoverInputsChanged()"
+                                        :readonly="['today','tomorrow','next_month'].includes(coverPreset)"
+                                        class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                                 </div>
-                            </div>
-                            <div>
-                                <span class="block text-[10px] text-gray-500 dark:text-gray-400 mb-1">Policy End Date</span>
-                                <div class="relative">
-                                    <input type="text" readonly :value="coverEndDateDisplay || '—'"
-                                        class="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-semibold cursor-not-allowed">
-                                    <svg x-show="calculatingEndDate" class="animate-spin w-3.5 h-3.5 text-blue-500 absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                                <div>
+                                    <span class="block text-[10px] text-gray-500 dark:text-gray-400 mb-1">Enter Duration</span>
+                                    <div class="flex gap-3">
+                                        <select x-model="coverDurationUnit" @change="onDurationUnitChanged()"
+                                            class="w-1/2 min-w-0 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                            <option value="week">Week</option>
+                                            <option value="month">Month</option>
+                                            <option value="year">Year</option>
+                                        </select>
+                                        <select x-model.number="coverDurationValue" @change="onCoverInputsChanged()" x-show="coverDurationUnit !== 'year'"
+                                            class="w-1/2 min-w-0 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                            <template x-for="n in (coverDurationUnit === 'week' ? 52 : 12)" :key="n">
+                                                <option :value="n" x-text="n"></option>
+                                            </template>
+                                        </select>
+                                        <div x-show="coverDurationUnit === 'year'" class="w-1/2 min-w-0 px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400">1 Year</div>
+                                    </div>
                                 </div>
-                                <p class="text-[9px] text-gray-400 mt-1">Calculated automatically</p>
+                                <div>
+                                    <span class="block text-[10px] text-gray-500 dark:text-gray-400 mb-1">Policy End Date</span>
+                                    <div class="relative">
+                                        <input type="text" readonly :value="coverEndDateDisplay || '—'"
+                                            class="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-semibold cursor-not-allowed">
+                                        <svg x-show="calculatingEndDate" class="animate-spin w-3.5 h-3.5 text-blue-500 absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                                    </div>
+                                    <p class="text-[9px] text-gray-400 mt-1">Calculated automatically</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -397,13 +410,44 @@
             </div>
         </div>
 
-        <div class="lg:col-span-1">
+        <div class="lg:col-span-2">
             <div x-show="selectedQuotation" x-transition x-cloak class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden sticky top-4">
                 <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700 bg-gradient-to-r from-blue-50 to-transparent dark:from-blue-900/10">
                     <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Quotation Preview</h2>
                     <p class="text-[10px] text-gray-400 mt-0.5" x-text="selectedQuotation?.quotation_number"></p>
                 </div>
                 <div class="p-5 space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <p class="text-[9px] font-semibold uppercase tracking-wider text-gray-400">Quotation Document</p>
+                            <div class="flex items-center gap-1">
+                                <button type="button" @click="pdfFlip(-1)" :disabled="pdfPage <= 1 || pdfFlipping"
+                                    class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-gray-700 transition" title="Previous page">‹</button>
+                                <span class="text-[10px] font-semibold text-gray-500 dark:text-gray-400 px-1" x-text="'Page ' + pdfPage"></span>
+                                <button type="button" @click="pdfFlip(1)" :disabled="pdfFlipping"
+                                    class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-gray-700 transition" title="Next page">›</button>
+                                <a :href="pdfUrl" target="_blank" rel="noopener"
+                                    class="px-2 h-7 inline-flex items-center rounded-lg border border-gray-200 dark:border-gray-600 text-[10px] font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition">Open</a>
+                                <button type="button" @click="pdfFullscreenActive = !pdfFullscreenActive"
+                                    class="px-2 h-7 inline-flex items-center rounded-lg bg-[#263B8B] text-[10px] font-semibold text-white hover:bg-[#1b2c6b] transition" x-text="pdfFullscreenActive ? 'Close' : 'Full Screen'"></button>
+                            </div>
+                        </div>
+
+                        <div @keydown.escape.window="pdfFullscreenActive = false"
+                            :class="pdfFullscreenActive ? 'fixed inset-0 z-[100] bg-slate-950/95 p-4 overflow-auto' : 'relative'">
+                            <div :class="pdfFullscreenActive ? 'max-w-6xl mx-auto' : ''">
+                                <div class="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-900 shadow-inner"
+                                    style="transition: transform .3s ease, opacity .3s ease;"
+                                    :style="pdfFlipping ? 'transform: perspective(1400px) rotateY(' + (pdfFlipDirection > 0 ? '-12deg' : '12deg') + '); opacity:.65' : 'transform: perspective(1400px) rotateY(0deg); opacity:1'">
+                                    <iframe :src="pdfUrl + '#page=' + pdfPage + '&toolbar=0&navpanes=0&view=FitH'"
+                                        :class="pdfFullscreenActive ? 'w-full h-[calc(100vh-150px)]' : 'w-full h-[420px] sm:h-[calc(100vh-280px)] sm:min-h-[560px]'"
+                                        class="block bg-white" title="Quotation PDF" loading="eager"></iframe>
+                                </div>
+                                <p class="text-[9px] text-gray-400 mt-1.5">Flip pages with the arrows, or open the document in a new tab.</p>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="flex items-center gap-3">
                         <div class="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
@@ -431,36 +475,6 @@
                         <div class="flex justify-between text-[11px]">
                             <span class="text-gray-500 dark:text-gray-400">Cover Type</span>
                             <span class="font-medium text-gray-800 dark:text-white" x-text="selectedQuotation?.vehicle_type === 'psv' ? 'PSV' : 'Private'"></span>
-                        </div>
-                    </div>
-
-                    <div class="border-t border-gray-100 dark:border-gray-700 pt-3">
-                        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3">
-                            <p class="text-[9px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">Premium Breakdown</p>
-                            <div class="flex justify-between text-[11px] mb-1">
-                                <span class="text-gray-500 dark:text-gray-400">Basic Premium</span>
-                                <span class="font-medium text-gray-800 dark:text-white">KES <span x-text="Number(selectedQuotation?.premium || 0).toLocaleString()"></span></span>
-                            </div>
-                            <div x-show="selectedQuotation?.pvt_premium > 0" class="flex justify-between text-[11px] mb-1">
-                                <span class="text-gray-500 dark:text-gray-400">PVT(Political Violence &amp; Terrorism Extension)</span>
-                                <span class="font-medium text-gray-800 dark:text-white">KES <span x-text="Number(selectedQuotation?.pvt_premium || 0).toLocaleString()"></span></span>
-                            </div>
-                            <div class="flex justify-between text-[11px] border-t border-blue-200 dark:border-blue-700 pt-1 mt-1">
-                                <span class="font-semibold text-gray-700 dark:text-gray-300">Total Premium</span>
-                                <span class="font-bold text-blue-700 dark:text-blue-300">KES <span x-text="Number(selectedQuotation?.total_premium || 0).toLocaleString()"></span></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div x-show="selectedQuotation?.breakdown && Object.keys(selectedQuotation?.breakdown || {}).length > 0" class="border-t border-gray-100 dark:border-gray-700 pt-3">
-                        <p class="text-[9px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Detailed Breakdown</p>
-                        <div class="space-y-1">
-                            <template x-for="(value, key) in selectedQuotation?.breakdown" :key="key">
-                                <div class="flex justify-between text-[10px]">
-                                    <span class="text-gray-500 dark:text-gray-400" x-text="key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())"></span>
-                                    <span class="font-medium text-gray-800 dark:text-white" x-text="typeof value === 'number' ? 'KES ' + Number(value).toLocaleString() : value"></span>
-                                </div>
-                            </template>
                         </div>
                     </div>
 
@@ -516,7 +530,8 @@ function certificateIssue() {
             'underwriter_email' => $quotation->company->underwriter_email,
             'breakdown' => $quotation->breakdown ?: [],
             'sticker_id' => $quotation->stickers->first()?->id,
-            'client_type' => $quotation->stickers->first()?->client_type ?? 'individual',
+            'client_type' => $quotation->client_type ?? $quotation->stickers->first()?->client_type ?? 'individual',
+            'client_type_from_quotation' => (bool) $quotation->client_type,
             'cover_start_date' => optional($quotation->stickers->first()?->cover_start_date)->format('Y-m-d'),
             'cover_end_date' => optional($quotation->stickers->first()?->cover_end_date)->format('Y-m-d'),
             'cover_duration_unit' => $quotation->stickers->first()?->cover_duration_unit,
@@ -533,9 +548,17 @@ function certificateIssue() {
         consentError: '',
         searchTimeout: null,
         stickerId: null,
+        customerName: '',
+        customerEmail: '',
+        pdfPage: 1,
+        pdfFlipping: false,
+        pdfFlipDirection: 1,
+        pdfFullscreenActive: false,
 
         // --- Cover details (client type + cover period) ---
         clientType: 'individual',
+        clientTypeLocked: false,
+        coverPreset: '',
         coverStartDate: '',
         coverDurationUnit: 'year',
         coverDurationValue: 1,
@@ -558,6 +581,20 @@ function certificateIssue() {
             return 3;
         },
 
+        get pdfUrl() {
+            return this.selectedQuotation ? '{{ url('quotations') }}/' + this.selectedQuotation.id + '/preview-pdf' : '';
+        },
+
+        pdfFlip(direction) {
+            if (!this.selectedQuotation || this.pdfFlipping) return;
+            this.pdfFlipDirection = direction;
+            this.pdfFlipping = true;
+            setTimeout(() => {
+                this.pdfPage = Math.max(1, this.pdfPage + direction);
+                this.pdfFlipping = false;
+            }, 250);
+        },
+
         get uploadedCount() {
             const inProgress = ['clean', 'pending', 'scanning'];
 
@@ -577,8 +614,12 @@ function certificateIssue() {
         hydrateFromQuotation(q) {
             this.documents = {};
             this.otherDocuments = [];
+            this.pdfPage = 1;
+            this.pdfFullscreenActive = false;
             this.stickerId = q.sticker_id || null;
             this.clientType = q.client_type || 'individual';
+            this.clientTypeLocked = !!q.client_type_from_quotation;
+            this.coverPreset = q.cover_start_date ? 'existing' : '';
             this.coverStartDate = q.cover_start_date || '';
             this.coverDurationUnit = q.cover_duration_unit || 'year';
             this.coverDurationValue = q.cover_duration_value || 1;
@@ -611,6 +652,17 @@ function certificateIssue() {
         },
 
         init() {
+            try {
+                const quote = JSON.parse(sessionStorage.getItem('micQuoteData') || 'null');
+                if (quote) {
+                    this.customerName = [quote.firstName, quote.lastName].filter(Boolean).join(' ').trim();
+                    this.customerEmail = quote.email || '';
+                }
+            } catch (e) {
+                this.customerName = '';
+                this.customerEmail = '';
+            }
+
             if (this.selectedQuotation) {
                 this.selectedQuotation.breakdown = this.selectedQuotation.breakdown || {};
                 this.hydrateFromQuotation(this.selectedQuotation);
@@ -758,13 +810,36 @@ function certificateIssue() {
         // Conspicuous one-click default: cover starts today and runs a full
         // year — the common case, so it doesn't require touching the
         // start-date picker or the duration dropdowns at all.
-        startCoverFromToday() {
+        applyCoverPreset(preset) {
+            if (preset === 'other') {
+                this.coverPreset = 'other';
+                if (!this.coverStartDate) {
+                    this.coverEndDate = '';
+                    this.coverEndDateDisplay = '';
+                }
+                return;
+            }
+
             const d = new Date();
+            let start;
+            if (preset === 'tomorrow') {
+                start = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+            } else if (preset === 'next_month') {
+                start = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+            } else {
+                start = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            }
+
             const pad = n => String(n).padStart(2, '0');
-            this.coverStartDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+            this.coverPreset = preset;
+            this.coverStartDate = `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`;
             this.coverDurationUnit = 'year';
             this.coverDurationValue = 1;
             this.recalculateCoverEndDate();
+        },
+
+        startCoverFromToday() {
+            this.applyCoverPreset('today');
         },
 
         onDurationUnitChanged() {
@@ -953,6 +1028,8 @@ function certificateIssue() {
             formData.append('quotation_id', this.selectedQuotation.id);
             formData.append('admin_notes', this.adminNotes || '');
             formData.append('consent', this.consent ? '1' : '');
+            formData.append('customer_name', this.customerName || '');
+            formData.append('customer_email', this.customerEmail || '');
 
             Object.entries(this.documents).forEach(([type, doc]) => {
                 if (doc && doc.file) formData.append(`documents[${type}]`, doc.file, doc.filename);

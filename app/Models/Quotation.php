@@ -13,7 +13,7 @@ class Quotation extends Model
         'user_id',
         'company_id', 'quotation_number', 'car_make', 'car_model',
         'car_year', 'car_registration', 'chassis_number', 'engine_number', 'body_type', 'color',
-        'car_valuation', 'vehicle_type', 'num_passengers', 'premium', 'pvt_premium',
+        'car_valuation', 'vehicle_type', 'client_type', 'num_passengers', 'premium', 'pvt_premium',
         'total_premium', 'excess_own_damage', 'excess_theft', 'status', 'breakdown',
     ];
 

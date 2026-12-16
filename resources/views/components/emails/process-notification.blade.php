@@ -1,0 +1,122 @@
+@props([
+    'title' => 'Notification',
+    'subtitle' => '',
+])
+@php
+    $lolcLogo = asset('images/LOLC-Kenya.webp');
+    $micLogo = asset('images/mic_logo.webp');
+@endphp
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }}</title>
+    <style>
+        body { margin: 0; padding: 0; background: #eef1f7; color: #334155; font-family: 'Segoe UI', Arial, sans-serif; }
+        .wrapper { max-width: 680px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }
+        .topbar { height: 8px; background: #ED1D25; }
+        .letterhead { background: #263B8B; }
+        .letterhead-table { width: 100%; border-collapse: collapse; }
+        .letterhead-logo { width: 150px; padding: 24px 28px; background: #1b2c6b; vertical-align: middle; }
+        .letterhead-logo img { display: block; max-height: 26px; max-width: 80px; }
+        .letterhead-title { padding: 24px 28px; vertical-align: middle; text-align: right; }
+        .letterhead-title .eyebrow { color: #f8b4b8; font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+        .letterhead-title h1 { margin: 4px 0 0; color: #ffffff; font-size: 24px; line-height: 1.2; letter-spacing: .04em; text-transform: uppercase; }
+        .hero { padding: 30px 34px 18px; background: #ffffff; }
+        .hero h2 { margin: 0; color: #263B8B; font-size: 21px; line-height: 1.3; }
+        .hero p { margin: 8px 0 0; color: #64748b; font-size: 13px; line-height: 1.6; }
+        .content { padding: 10px 34px 30px; color: #475569; font-size: 13px; line-height: 1.7; }
+        .content p { margin: 0 0 14px; }
+        .content h2 { margin: 24px 0 10px; padding-left: 9px; border-left: 3px solid #ED1D25; color: #263B8B; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+        .content h2:first-of-type { margin-top: 0; }
+        .details { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+        .details td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; font-size: 12px; vertical-align: top; }
+        .details tr:nth-child(even) td { background: #f8fafc; }
+        .details td:first-child { width: 40%; color: #64748b; font-weight: 600; }
+        .details td:last-child { color: #263B8B; font-weight: 700; }
+        .highlight { margin: 8px 0 20px; padding: 16px 18px; background: #e9ecf7; border: 1px solid #c7cff0; border-radius: 8px; text-align: center; }
+        .highlight .label { color: #ED1D25; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .highlight .value { margin-top: 5px; color: #263B8B; font-size: 22px; font-weight: 800; }
+        .note { margin: 16px 0; padding: 13px 16px; background: #fff8e8; border: 1px solid #f5d99a; border-left: 3px solid #ED1D25; border-radius: 6px; color: #7c5200; }
+        .button { display: inline-block; padding: 11px 24px; background: #ED1D25; border-radius: 6px; color: #ffffff !important; font-size: 13px; font-weight: 700; text-decoration: none; }
+        .utility { padding: 14px 34px; background: #f8fafc; border-top: 1px solid #e2e8f0; color: #94a3b8; font-size: 10px; line-height: 1.6; text-align: center; }
+        .footer { background: #263B8B; padding: 22px 34px; }
+        .footer-table { width: 100%; border-collapse: collapse; }
+        .footer-table td { vertical-align: middle; }
+        .footer .brand { color: #ffffff; font-size: 15px; font-weight: 700; }
+        .footer .muted { margin-top: 3px; color: rgba(255,255,255,.66); font-size: 10px; line-height: 1.6; }
+        .footer .accent { color: #f8b4b8; }
+        .footer img { display: block; max-height: 34px; max-width: 120px; padding: 4px 8px; background: #ffffff; border-radius: 4px; }
+        @media only screen and (max-width: 600px) {
+            .letterhead-logo { width: 96px; padding: 18px 16px; }
+            .letterhead-title { padding: 18px 16px; text-align: left; }
+            .letterhead-title h1 { font-size: 19px; }
+            .hero, .content, .utility, .footer { padding-left: 20px; padding-right: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f7;">
+        <tr>
+            <td align="center" style="padding:24px 12px;">
+                <div class="wrapper">
+                    <div class="topbar"></div>
+
+                    <div class="letterhead">
+                        <table role="presentation" class="letterhead-table" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td class="letterhead-logo">
+                                    <table role="presentation" cellpadding="0" cellspacing="0">
+                                        <tr>
+                                            <td style="vertical-align:middle;"><img src="{{ $lolcLogo }}" alt="LOLC Microfinance Bank" style="max-height:26px;max-width:80px;"></td>
+                                            <td style="padding:0 4px;vertical-align:middle;color:rgba(255,255,255,.65);font-size:6px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.2;">In<br>partnership<br>with</td>
+                                            <td style="vertical-align:middle;"><span style="display:inline-block;background:#ffffff;border-radius:3px;padding:2px 4px;"><img src="{{ $micLogo }}" alt="MIC Global Risks Limited" style="max-height:18px;max-width:70px;"></span></td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td class="letterhead-title">
+                                    <div class="eyebrow">LOLC Insurance Portal</div>
+                                    <h1>{{ $title }}</h1>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="hero">
+                        <h2>{{ $title }}</h2>
+                        @if($subtitle)
+                            <p>{{ $subtitle }}</p>
+                        @endif
+                    </div>
+
+                    <div class="content">
+                        {{ $slot }}
+                    </div>
+
+                    <div class="utility">
+                        Automated notification from LOLC Microfinance Bank in partnership with MIC Global Risks Limited.
+                    </div>
+
+                    <div class="footer">
+                        <table role="presentation" class="footer-table" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td>
+                                    <table role="presentation" cellpadding="0" cellspacing="0">
+                                        <tr>
+                                            <td style="vertical-align:middle;"><img src="{{ $lolcLogo }}" alt="LOLC Microfinance Bank" style="max-height:18px;max-width:70px;filter:brightness(0) invert(1);"></td>
+                                            <td style="padding:0 5px;vertical-align:middle;color:rgba(255,255,255,.65);font-size:6px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">In partnership with</td>
+                                            <td style="vertical-align:middle;"><span style="display:inline-block;background:#ffffff;border-radius:3px;padding:2px 4px;"><img src="{{ $micLogo }}" alt="MIC Global Risks Limited" style="max-height:16px;max-width:64px;"></span></td>
+                                        </tr>
+                                    </table>
+                                    <div class="muted" style="margin-top:6px;">&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

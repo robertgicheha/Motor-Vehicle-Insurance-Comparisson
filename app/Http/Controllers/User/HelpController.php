@@ -26,6 +26,8 @@ class HelpController extends Controller
 
         $enquiry = Enquiry::create([
             'user_id' => auth()->id(),
+            'name' => auth()->user()->username,
+            'email' => auth()->user()->email ?? 'no-reply@example.invalid',
             'subject' => $data['subject'],
             'message' => $data['message'],
             'status' => 'open',

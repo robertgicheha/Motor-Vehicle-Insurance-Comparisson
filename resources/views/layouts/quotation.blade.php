@@ -6,7 +6,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 @yield('title')
 <title>Motor Insurance Quotation | LOLC Microfinance Bank</title>
-<meta name="description" content="View and download your motor vehicle insurance quotation from LOLC Microfinance Bank, comparing Kenya's leading insurers.">
+<meta name="description" content="View and download your motor vehicle insurance quotation from LOLC Microfinance Bank, comparing Kenya's leading underwriters.">
 <link rel="stylesheet" href="{{ asset('css/quotation.css') }}">
 @vite(['resources/css/app.css'])
 <link rel="preconnect" href="https://fonts.googleapis.com">

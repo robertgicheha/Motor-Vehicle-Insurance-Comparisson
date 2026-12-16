@@ -84,10 +84,26 @@
     {{-- Logo --}}
     <div class="flex items-center shrink-0" :class="sidebarOpen ? 'px-4 py-4' : 'px-0 py-4 justify-center'">
         <a href="{{ route('dashboard') }}" class="block" :class="sidebarOpen ? '' : 'flex justify-center'">
-            <img src="{{ asset('images/LOLC-Kenya.webp') }}"
-                 alt="LOLC Microfinance Bank"
-                 class="object-contain transition-all duration-300"
-                 :class="sidebarOpen ? 'h-8 w-auto max-w-[140px]' : 'h-7 w-auto max-w-[36px]'" width="417" height="67">
+            <div x-show="sidebarOpen" class="flex flex-col items-center gap-1">
+                <span class="inline-flex items-center rounded bg-white px-1.5 py-0.5">
+                    <img src="{{ asset('images/LOLC-Kenya.webp') }}" alt="LOLC Microfinance Bank" style="height:20px;width:auto;max-width:104px;object-fit:contain">
+                </span>
+                <div class="flex items-center gap-1">
+                    <span class="text-[5px] font-semibold uppercase tracking-[0.08em] text-white/60 leading-none">In partnership with</span>
+                    <span class="inline-flex items-center rounded bg-white px-0.5 py-0.5">
+                        <img src="{{ asset('images/mic_logo.webp') }}" alt="MIC Global Risks Limited" style="height:11px;width:auto;max-width:34px;object-fit:contain">
+                    </span>
+                </div>
+            </div>
+            <div x-show="!sidebarOpen" class="flex flex-col items-center gap-0.5">
+                <span class="inline-flex items-center rounded bg-white px-1 py-0.5">
+                    <img src="{{ asset('images/LOLC-Kenya.webp') }}" alt="LOLC Microfinance Bank" style="height:18px;width:auto;max-width:36px;object-fit:contain">
+                </span>
+                <span class="text-[5px] font-semibold uppercase tracking-wide text-white/60">In partnership</span>
+                <span class="inline-flex items-center rounded bg-white px-0.5">
+                    <img src="{{ asset('images/mic_logo.webp') }}" alt="MIC Global Risks Limited" style="height:14px;width:auto;max-width:42px;object-fit:contain">
+                </span>
+            </div>
         </a>
     </div>
 
@@ -456,6 +472,15 @@
 
             <div class="mx-3 my-1 h-px bg-white/[0.12]"></div>
 
+            <div class="py-1">
+                <p x-show="sidebarOpen" x-cloak class="px-3 pt-2 pb-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-white/70">
+                    Enquiries
+                </p>
+                <x-sidebar-link href="{{ route('enquiries.index') }}" :active="$isActive('enquiries*')" icon="help">
+                    Enquiries
+                </x-sidebar-link>
+            </div>
+
             @if($isSuperAdmin)
             {{-- ─── System ─── --}}
             <div class="py-1">
@@ -640,6 +665,14 @@
 
             <div class="mx-3 my-1 h-px bg-white/[0.12]"></div>
 
+            <div class="py-1">
+                <p x-show="sidebarOpen" x-cloak class="px-3 pt-2 pb-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-white/70">
+                    Enquiries
+                </p>
+                <x-sidebar-link href="{{ route('enquiries.index') }}" :active="$isActive('enquiries*')" icon="help">
+                    Enquiries
+                </x-sidebar-link>
+            </div>
 
                 <p x-show="sidebarOpen" x-cloak class="px-3 pt-2 pb-1.5 text-[9px] font-bold uppercase tracking-[0.15em] text-white/70">
                 Settings

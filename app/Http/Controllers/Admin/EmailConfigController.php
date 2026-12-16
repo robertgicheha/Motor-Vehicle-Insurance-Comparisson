@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\EmailSetting;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -12,11 +13,9 @@ use Illuminate\Support\Facades\Validator;
 /**
  * Superadmin-only manager for the mail server credentials.
  *
- * The values shown and saved here are the environment variables in the
- * server's .env file (MAIL_*), never application code and never the
- * database. The .env file can be encrypted at rest with Laravel's built-in
- * environment encryption (php artisan env:encrypt), which this page exposes
- * via the "Encrypt environment file" action.
+ * Values are stored in the email_settings database table so they can be
+ * changed on platforms where the .env file is read-only. Environment values
+ * remain as fallbacks only.
  *
  * Two delivery providers are supported:
  *   - "default": the standard MAIL_* transport (Postmark, SES, etc.)
@@ -52,15 +51,23 @@ class EmailConfigController extends Controller
         'lolc_from_name' => 'LOLC_MAIL_FROM_NAME',
     ];
 
+    protected array $dbKeys = [
+        'mail_provider' => 'mail_provider',
+        'lolc_host' => 'lolc_mail_host',
+        'lolc_port' => 'lolc_mail_port',
+        'lolc_username' => 'lolc_mail_username',
+        'lolc_password' => 'lolc_mail_password',
+        'lolc_encryption' => 'lolc_mail_encryption',
+        'lolc_from_address' => 'lolc_mail_from_address',
+        'lolc_from_name' => 'lolc_mail_from_name',
+    ];
+
     public function index()
     {
-        $envPath = base_path('.env');
-        $encryptedPath = base_path('.env.encrypted');
+        $stored = EmailSetting::whereIn('key', array_values($this->dbKeys))->pluck('value', 'key');
 
-        // Read through config (never env() directly): once the config is
-        // cached, env() returns null outside config files.
         $config = [
-            'provider' => config('mail.provider', 'default'),
+            'provider' => $stored->get('mail_provider') ?: config('mail.provider', 'default'),
             'mailer' => config('mail.base_default', 'log'),
             'host' => config('mail.mailers.smtp.host'),
             'port' => config('mail.mailers.smtp.port'),
@@ -72,25 +79,22 @@ class EmailConfigController extends Controller
         ];
 
         $lolc = [
-            'host' => config('mail.mailers.lolc.host'),
-            'port' => config('mail.mailers.lolc.port'),
-            'username' => config('mail.mailers.lolc.username'),
-            'password' => config('mail.mailers.lolc.password'),
-            'encryption' => config('mail.mailers.lolc.encryption') ?: null,
-            'from_address' => config('mail.mailers.lolc.from.address'),
-            'from_name' => config('mail.mailers.lolc.from.name'),
+            'host' => $stored->get('lolc_mail_host') ?: config('mail.mailers.lolc.host'),
+            'port' => $stored->get('lolc_mail_port') ?: config('mail.mailers.lolc.port'),
+            'username' => $stored->get('lolc_mail_username') ?: config('mail.mailers.lolc.username'),
+            'password' => $stored->get('lolc_mail_password') ?: config('mail.mailers.lolc.password'),
+            'encryption' => $stored->get('lolc_mail_encryption') ?: (config('mail.mailers.lolc.encryption') ?: null),
+            'from_address' => $stored->get('lolc_mail_from_address') ?: config('mail.mailers.lolc.from.address'),
+            'from_name' => $stored->get('lolc_mail_from_name') ?: config('mail.mailers.lolc.from.name'),
         ];
 
-        $envEncryptedAt = file_exists($encryptedPath) ? date('d M Y, H:i', filemtime($encryptedPath)) : null;
-        $envWritable = is_writable($envPath);
-
-        return view('admin.email-config.index', compact('config', 'lolc', 'envWritable', 'envEncryptedAt'));
+        return view('admin.email-config.index', compact('config', 'lolc'));
     }
 
     public function update(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'provider' => 'nullable|in:lolc',
+            'provider' => 'nullable|in:default,lolc',
             'lolc_host' => 'required|string|max:255',
             'lolc_port' => 'required|integer|min:1|max:65535',
             'lolc_username' => 'nullable|string|max:255',
@@ -106,39 +110,28 @@ class EmailConfigController extends Controller
 
         $values = $validator->validated();
 
-        // The password field is write-only: an empty submission means "leave
-        // the existing secret untouched" rather than "clear the password".
-        $lolcPassword = $request->filled('lolc_password') ? $values['lolc_password'] : null;
+        EmailSetting::updateOrCreate(
+            ['key' => $this->dbKeys['mail_provider']],
+            ['value' => $values['provider'] ?? 'lolc', 'type' => 'admin']
+        );
 
-        $envPath = base_path('.env');
-
-        if (! is_writable($envPath)) {
-            return back()->with('error', 'The .env file is not writable on this server. Update the credentials manually.');
+        foreach (['lolc_host', 'lolc_port', 'lolc_username', 'lolc_encryption', 'lolc_from_address', 'lolc_from_name'] as $field) {
+            EmailSetting::updateOrCreate(
+                ['key' => $this->dbKeys[$field]],
+                ['value' => $values[$field] ?? '', 'type' => 'admin']
+            );
         }
 
-        try {
-            $this->setEnvValue('MAIL_PROVIDER', 'lolc');
-
-            $this->setEnvValue('LOLC_MAIL_HOST', $values['lolc_host']);
-            $this->setEnvValue('LOLC_MAIL_PORT', $values['lolc_port']);
-            $this->setEnvValue('LOLC_MAIL_USERNAME', $values['lolc_username'] ?? '');
-            if ($lolcPassword !== null) {
-                $this->setEnvValue('LOLC_MAIL_PASSWORD', $lolcPassword);
-            }
-            $this->setEnvValue('LOLC_MAIL_ENCRYPTION', $values['lolc_encryption'] ?? '');
-            $this->setEnvValue('LOLC_MAIL_FROM_ADDRESS', $values['lolc_from_address'] ?? '');
-            $this->setEnvValue('LOLC_MAIL_FROM_NAME', $values['lolc_from_name'] ?? '');
-        } catch (\Throwable $e) {
-            Log::error('Mail settings could not be written to .env: '.$e->getMessage());
-
-            return back()->with('error', 'Could not write to the .env file. Please check file permissions.');
+        if ($request->filled('lolc_password')) {
+            EmailSetting::updateOrCreate(
+                ['key' => $this->dbKeys['lolc_password']],
+                ['value' => $values['lolc_password'], 'type' => 'admin']
+            );
         }
 
-        Artisan::call('config:clear');
+        AuditService::activity('mail_settings_updated', 'Mail settings updated in email settings by '.auth()->user()->username);
 
-        AuditService::activity('mail_settings_updated', 'Mail provider (Custom SMTP/LOLC) updated in .env by '.auth()->user()->username);
-
-        return back()->with('success', 'LOLC SMTP settings saved to .env and configuration cache cleared.');
+        return back()->with('success', 'Mail settings saved. Outgoing mail will use them immediately.');
     }
 
     public function encrypt()

@@ -265,7 +265,7 @@
   <div class="hero-content">
     <div class="hero-eyebrow">Motor Insurance</div>
     <h1>Protect Your <span>Vehicle</span><br>With Confidence</h1>
-    <p>Get an instant comprehensive motor insurance quote from Kenya's leading insurers. Compare premiums, download your quotation and drive worry-free.</p>
+    <p>Get an instant comprehensive motor insurance quote from Kenya's leading underwriters. Compare premiums, download your quotation and drive worry-free.</p>
     <div class="hero-badges">
       <!-- <span class="hero-badge">✓ Comprehensive Cover</span> -->
       <span class="hero-badge">✓ Instant Quote</span>
@@ -349,20 +349,20 @@
       <div class="eyebrow">Motor Insurance Quotation</div>
       <h2 class="modern-title" id="form-title">Get Your Motor Insurance Quote</h2>
       <h3 class="modern-subtitle" id="form-subtitle">Complete the form below in three easy steps to receive your personalised quotation.</h3>
-      <p class="modern-desc" id="form-desc">Choose the cover type that matches your vehicle, then fill in your details to compare premiums from leading insurers.</p>
+      <p class="modern-desc" id="form-desc">Choose the cover type that matches your vehicle, then fill in your details to compare premiums from leading underwriters.</p>
     </div>
 
     <!-- Vehicle-type toggle: Private vs PSV -->
     <div class="quote-type-toggle" role="tablist" aria-label="Motor vehicle quote type">
-      <button type="button" class="quote-type-btn active" id="toggle-private" onclick="setVehicleType('private')" role="tab" aria-selected="true">
-        Private Motor Vehicle Quote
-      </button>
-      <button type="button" class="quote-type-btn" id="toggle-psv" onclick="setVehicleType('psv')" role="tab" aria-selected="false">
+      <button type="button" class="quote-type-btn active" id="toggle-psv" onclick="setVehicleType('psv')" role="tab" aria-selected="true">
         PSV Motor Vehicle Quote
+      </button>
+      <button type="button" class="quote-type-btn" id="toggle-private" onclick="setVehicleType('private')" role="tab" aria-selected="false">
+        Private Motor Vehicle Quote
       </button>
     </div>
 
-    <input type="hidden" id="f-vehicle-type" value="private">
+    <input type="hidden" id="f-vehicle-type" value="psv">
 
     <!-- Step indicators -->
     <div class="form-steps">
@@ -424,7 +424,7 @@
           <input type="text" id="f-reg" placeholder="e.g. KDH 724V" oninput="validateRegMain(this)">
           <div class="reg-error" id="f-reg-error" style="color:var(--red);font-size:11px;display:none;margin-top:2px">Invalid Kenyan registration format (e.g. KDH 291H)</div>
         </div>
-        <div class="form-group" id="f-pax-group" style="display:none">
+        <div class="form-group" id="f-pax-group" style="display:block">
           <label for="f-pax">Number of Passengers (Pax) <span class="req">*</span></label>
           <input type="number" id="f-pax" placeholder="e.g. 14" min="1" value="1">
           <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Used to calculate Passenger Legal Liability (PLL)</div>
@@ -463,9 +463,31 @@
           <div class="value-error" id="f-year-error" style="display:none;color:var(--red);font-size:11px;margin-top:4px"></div>
         </div>
         <div class="form-group">
-          <label for="f-body">Body Type <span class="req">*</span></label>
-          <input type="text" id="f-body" placeholder="e.g. Saloon, SUV, Pick-up" pattern="[A-Za-z\s\-]{2,50}" title="Letters only, 2-50 characters" autocomplete="off">
-          <div class="value-error" id="f-body-error" style="display:none">Please enter a valid body type (letters only).</div>
+          <label for="f-body-select">Body Type <span class="req">*</span></label>
+          <select id="f-body-select" onchange="syncBodyType('')">
+            <option value="">Select body type...</option>
+            <option value="Saloon (sedan)">Saloon (sedan)</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Station Wagon">Station Wagon</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="hidden" id="f-body">
+          <input type="text" id="f-body-other" oninput="syncBodyType('')" style="display:none;margin-top:8px" placeholder="Specify body type">
+          <div class="value-error" id="f-body-error" style="display:none">Please select a body type.</div>
+        </div>
+        <div class="form-group">
+          <label for="f-client-type">Client Type <span class="req">*</span></label>
+          <select id="f-client-type">
+            <option value="individual">Individual</option>
+            <option value="corporate">Corporate</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-cover">Type of Cover <span class="req">*</span></label>
+          <select id="f-cover" onchange="applyCoverType('', this.value)">
+            <option value="psv" selected>PSV</option>
+            <option value="private">Private</option>
+          </select>
         </div>
         <div class="form-group">
           <label for="f-value">Value of Vehicle (KES) <span class="req">*</span></label>
@@ -483,7 +505,7 @@
     <div class="form-panel" id="panel-3">
       <div class="valuation-box">
         <h3 style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--text)">Premium Estimate</h3>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Select an insurer card below to open its full quotation, or compare all side by side.</p>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Select an underwriter card below to open its full quotation, or compare all side by side.</p>
 
         <div id="premium-preview-empty" style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;border:1.5px dashed var(--border);border-radius:var(--radius)">
           ← Go back to Step 2 and enter the vehicle value to see premium estimates.
@@ -531,7 +553,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
           </div>
           <div>
-            <h4>Compare Rates From Leading Insurers</h4>
+            <h4>Compare Rates From Leading Underwriters</h4>
             <p>Compare premiums across our panel of underwriters before you commit to a policy.</p>
           </div>
         </div>
@@ -565,7 +587,7 @@
       <div class="eyebrow">Motor Insurance Quotation</div>
       <h2 class="modern-title">Get Your PSV Motor Insurance Quote</h2>
       <h3 class="modern-subtitle">Complete the form below in three easy steps to receive your personalised quotation.</h3>
-      <p class="modern-desc">Choose the cover type that matches your vehicle, then fill in your details to compare premiums from leading insurers.</p>
+      <p class="modern-desc">Choose the cover type that matches your vehicle, then fill in your details to compare premiums from leading underwriters.</p>
     </div>
 
     <input type="hidden" id="f-vehicle-type-psv" value="psv">
@@ -669,9 +691,31 @@
           <div class="value-error" id="f-year-error-psv" style="display:none;color:var(--red);font-size:11px;margin-top:4px"></div>
         </div>
         <div class="form-group">
-          <label for="f-body-psv">Body Type <span class="req">*</span></label>
-          <input type="text" id="f-body-psv" placeholder="e.g. Saloon, SUV, Pick-up" pattern="[A-Za-z\s\-]{2,50}" title="Letters only, 2-50 characters" autocomplete="off">
-          <div class="value-error" id="f-body-error-psv" style="display:none">Please enter a valid body type (letters only).</div>
+          <label for="f-body-select-psv">Body Type <span class="req">*</span></label>
+          <select id="f-body-select-psv" onchange="syncBodyType('psv')">
+            <option value="">Select body type...</option>
+            <option value="Saloon (sedan)">Saloon (sedan)</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Station Wagon">Station Wagon</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="hidden" id="f-body-psv">
+          <input type="text" id="f-body-other-psv" oninput="syncBodyType('psv')" style="display:none;margin-top:8px" placeholder="Specify body type">
+          <div class="value-error" id="f-body-error-psv" style="display:none">Please select a body type.</div>
+        </div>
+        <div class="form-group">
+          <label for="f-client-type-psv">Client Type <span class="req">*</span></label>
+          <select id="f-client-type-psv">
+            <option value="individual">Individual</option>
+            <option value="corporate">Corporate</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-cover-psv">Type of Cover <span class="req">*</span></label>
+          <select id="f-cover-psv" onchange="applyCoverType('psv', this.value)">
+            <option value="psv" selected>PSV</option>
+            <option value="private">Private</option>
+          </select>
         </div>
         <div class="form-group">
           <label for="f-value-psv">Value of Vehicle (KES) <span class="req">*</span></label>
@@ -689,7 +733,7 @@
     <div class="form-panel" id="panel-3-psv">
       <div class="valuation-box">
         <h3 style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--text)">Premium Estimate</h3>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Select an insurer card below to open its full quotation, or compare all side by side.</p>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Select an underwriter card below to open its full quotation, or compare all side by side.</p>
 
         <div id="premium-preview-empty-psv" style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;border:1.5px dashed var(--border);border-radius:var(--radius)">
           ← Go back to Step 2 and enter the vehicle value to see premium estimates.
@@ -794,7 +838,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
           </div>
           <div>
-            <h4>Compare Rates From Leading Insurers</h4>
+            <h4>Compare Rates From Leading Underwriters</h4>
             <p>See side-by-side premiums so you can choose the cover that best suits your vehicle and budget.</p>
           </div>
         </div>
@@ -827,7 +871,7 @@
       <div class="eyebrow">Motor Insurance Quotation</div>
       <h2 class="modern-title">Get Your Private Motor Insurance Quote</h2>
       <h3 class="modern-subtitle">Complete the form below in three easy steps to receive your personalised quotation.</h3>
-      <p class="modern-desc">Choose the cover type that matches your vehicle, then fill in your details to compare premiums from leading insurers.</p>
+      <p class="modern-desc">Choose the cover type that matches your vehicle, then fill in your details to compare premiums from leading underwriters.</p>
     </div>
 
     <input type="hidden" id="f-vehicle-type-private" value="private">
@@ -926,9 +970,31 @@
           <div class="value-error" id="f-year-error-private" style="display:none;color:var(--red);font-size:11px;margin-top:4px"></div>
         </div>
         <div class="form-group">
-          <label for="f-body-private">Body Type <span class="req">*</span></label>
-          <input type="text" id="f-body-private" placeholder="e.g. Saloon, SUV, Pick-up" pattern="[A-Za-z\s\-]{2,50}" title="Letters only, 2-50 characters" autocomplete="off">
-          <div class="value-error" id="f-body-error-private" style="display:none">Please enter a valid body type (letters only).</div>
+          <label for="f-body-select-private">Body Type <span class="req">*</span></label>
+          <select id="f-body-select-private" onchange="syncBodyType('private')">
+            <option value="">Select body type...</option>
+            <option value="Saloon (sedan)">Saloon (sedan)</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Station Wagon">Station Wagon</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="hidden" id="f-body-private">
+          <input type="text" id="f-body-other-private" oninput="syncBodyType('private')" style="display:none;margin-top:8px" placeholder="Specify body type">
+          <div class="value-error" id="f-body-error-private" style="display:none">Please select a body type.</div>
+        </div>
+        <div class="form-group">
+          <label for="f-client-type-private">Client Type <span class="req">*</span></label>
+          <select id="f-client-type-private">
+            <option value="individual">Individual</option>
+            <option value="corporate">Corporate</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-cover-private">Type of Cover <span class="req">*</span></label>
+          <select id="f-cover-private" onchange="applyCoverType('private', this.value)">
+            <option value="psv">PSV</option>
+            <option value="private" selected>Private</option>
+          </select>
         </div>
         <div class="form-group">
           <label for="f-value-private">Value of Vehicle (KES) <span class="req">*</span></label>
@@ -946,7 +1012,7 @@
     <div class="form-panel" id="panel-3-private">
       <div class="valuation-box">
         <h3 style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--text)">Premium Estimate</h3>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Select an insurer card below to open its full quotation, or compare all side by side.</p>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Select an underwriter card below to open its full quotation, or compare all side by side.</p>
 
         <div id="premium-preview-empty-private" style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;border:1.5px dashed var(--border);border-radius:var(--radius)">
           ← Go back to Step 2 and enter the vehicle value to see premium estimates.
@@ -1105,7 +1171,7 @@
       <div class="eyebrow">Motor Insurance Quotation</div>
       <h2 class="modern-title" id="form-title-vt">Get Your Motor Insurance Quote</h2>
       <h3 class="modern-subtitle" id="form-subtitle-vt">Complete the form below in three easy steps to receive your personalised quotation.</h3>
-      <p class="modern-desc">Choose the cover type that matches your vehicle, then fill in your details to compare premiums from leading insurers.</p>
+      <p class="modern-desc">Choose the cover type that matches your vehicle, then fill in your details to compare premiums from leading underwriters.</p>
     </div>
   
     <input type="hidden" id="f-vehicle-type-vt" value="">
@@ -1209,9 +1275,31 @@
           <div class="value-error" id="f-year-error-vt" style="display:none;color:var(--red);font-size:11px;margin-top:4px"></div>
         </div>
         <div class="form-group">
-          <label for="f-body-vt">Body Type <span class="req">*</span></label>
-          <input type="text" id="f-body-vt" placeholder="e.g. Saloon, SUV, Pick-up" pattern="[A-Za-z\s\-]{2,50}" title="Letters only, 2-50 characters" autocomplete="off">
-          <div class="value-error" id="f-body-error-vt" style="display:none">Please enter a valid body type (letters only).</div>
+          <label for="f-body-select-vt">Body Type <span class="req">*</span></label>
+          <select id="f-body-select-vt" onchange="syncBodyType('vt')">
+            <option value="">Select body type...</option>
+            <option value="Saloon (sedan)">Saloon (sedan)</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Station Wagon">Station Wagon</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="hidden" id="f-body-vt">
+          <input type="text" id="f-body-other-vt" oninput="syncBodyType('vt')" style="display:none;margin-top:8px" placeholder="Specify body type">
+          <div class="value-error" id="f-body-error-vt" style="display:none">Please select a body type.</div>
+        </div>
+        <div class="form-group">
+          <label for="f-client-type-vt">Client Type <span class="req">*</span></label>
+          <select id="f-client-type-vt">
+            <option value="individual">Individual</option>
+            <option value="corporate">Corporate</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-cover-vt">Type of Cover <span class="req">*</span></label>
+          <select id="f-cover-vt" onchange="applyCoverType('vt', this.value)">
+            <option value="psv">PSV</option>
+            <option value="private" selected>Private</option>
+          </select>
         </div>
         <div class="form-group">
           <label for="f-value-vt">Value of Vehicle (KES) <span class="req">*</span></label>
@@ -1229,7 +1317,7 @@
     <div class="form-panel" id="panel-3-vt">
       <div class="valuation-box">
         <h3 style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--text)">Premium Estimate</h3>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Select an insurer card below to open its full quotation, or compare all side by side.</p>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Select an underwriter card below to open its full quotation, or compare all side by side.</p>
   
         <div id="premium-preview-empty-vt" style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;border:1.5px dashed var(--border);border-radius:var(--radius)">
           ← Go back to Step 2 and enter the vehicle value to see premium estimates.
@@ -1360,7 +1448,7 @@
     <div class="form-panel" id="panel-3">
       <div class="valuation-box">
         <h3 style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--text)">Premium Estimate</h3>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Select an insurer card below to open its full quotation, or compare all three side by side.</p>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Select an underwriter card below to open its full quotation, or compare all three side by side.</p>
  
         <div id="premium-preview-empty" style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;border:1.5px dashed var(--border);border-radius:var(--radius)">
           ← Go back to Step 2 and enter the vehicle value to see premium estimates.
@@ -1393,7 +1481,7 @@
               </div>
               <div style="font-size:11px;color:#ED1D25;font-weight:700;margin-bottom:6px">COMPARE ALL</div>
               <div style="font-size:1.1rem;font-weight:700;color:#ED1D25">{{ $__privateCompanyData->count() }} Quotes</div>
-              <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px">All insurers</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px">All underwriters</div>
               <div style="font-size:11px;font-weight:700;color:white;background:#ED1D25;border-radius:5px;padding:5px 0">Compare ↗</div>
             </div>
 
@@ -1412,7 +1500,7 @@
 <section class="section section-alt" style="background-color: #ED1D25;">
   <div style="text-align:center;margin-bottom:20px">
     <div class="section-title" style="color:#F9F9FF;font-size:20px">🚌 Insuring a PSV?</div>
-    <div class="section-sub" style="color:#F9F9FF;font-size:15px;margin-top:4px">Select an insurer below for a tailored PSV insurance quote.</div>
+    <div class="section-sub" style="color:#F9F9FF;font-size:15px;margin-top:4px">Select an underwriter below for a tailored PSV insurance quote.</div>
   </div>
   <div class="company-cards">
     @foreach ($__psvCompanyData as $cd)
@@ -1439,7 +1527,7 @@
       <div class="company-name" style="font-size:14px;font-weight:700;margin-bottom:4px;color:#1a1a2e">Compare All</div>
       <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px">
         <div style="text-align:center">
-          <div style="font-size:10px;color:#6b7280;font-weight:500">Insurers</div>
+          <div style="font-size:10px;color:#6b7280;font-weight:500">Underwriters</div>
           <div style="font-size:13px;font-weight:800;color:#ED1D25">{{ $__psvCompanyData->count() }}</div>
         </div>
       </div>
@@ -1463,7 +1551,7 @@
     <div style="background:#F9F9FF;border-radius:16px;padding:32px 24px;text-align:center;transition:transform .2s,box-shadow .2s" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 25px rgba(0,0,0,0.08)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
       <div style="width:52px;height:52px;background:#003087;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px">🔄</div>
       <h3 style="font-size:16px;font-weight:700;margin-bottom:8px;color:#1a1a2e">Compare Premiums Across Underwriters</h3>
-      <p style="font-size:13px;color:#6b7280;line-height:1.6">See premiums from Kenya's leading insurers side by side, with full benefits and cover comparisons, to find the best fit.</p>
+      <p style="font-size:13px;color:#6b7280;line-height:1.6">See premiums from Kenya's leading underwriters side by side, with full benefits and cover comparisons, to find the best fit.</p>
     </div>
     <div style="background:#F9F9FF;border-radius:16px;padding:32px 24px;text-align:center;transition:transform .2s,box-shadow .2s" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 25px rgba(0,0,0,0.08)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
       <div style="width:52px;height:52px;background:#003087;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:24px">🖨️</div>
@@ -1494,7 +1582,7 @@
 <section class="section section-alt" style="background-color: #003087;">
   <div style="text-align:center;margin-bottom:20px">
     <div class="section-title" style="color:#F9F9FF;font-size:20px">🚗 Insuring a Private Vehicle?</div>
-    <div class="section-sub" style="color:#F9F9FF;font-size:15px;margin-top:4px">Select an insurer below to generate a tailored quote for your private vehicle.</div>
+    <div class="section-sub" style="color:#F9F9FF;font-size:15px;margin-top:4px">Select an underwriter below to generate a tailored quote for your private vehicle.</div>
   </div>
   <div class="company-cards">
     @foreach ($__privateCompanyData as $cd)
@@ -1521,7 +1609,7 @@
       <div class="company-name" style="font-size:14px;font-weight:700;margin-bottom:4px;color:#1a1a2e">Compare All</div>
       <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px">
         <div style="text-align:center">
-          <div style="font-size:10px;color:#6b7280;font-weight:500">Insurers</div>
+          <div style="font-size:10px;color:#6b7280;font-weight:500">Underwriters</div>
           <div style="font-size:13px;font-weight:800;color:#ED1D25">{{ $__privateCompanyData->count() }}</div>
         </div>
       </div>
@@ -1633,7 +1721,7 @@
       </div>
     </div>
 
-    <div style="font-size:1rem;font-weight:700;margin-bottom:16px;color:var(--text)">Select Insurer to Download Quote</div>
+    <div style="font-size:1rem;font-weight:700;margin-bottom:16px;color:var(--text)">Select Underwriter to Download Quote</div>
     <div class="quote-company-cards" id="qcCards">
       <!-- populated by JS -->
     </div>
@@ -1688,7 +1776,7 @@
       </div>
       <div class="modal-section">
         <h4>Quotation</h4>
-        <div class="modal-row"><span>Insurer</span><span id="m-insurer">—</span></div>
+        <div class="modal-row"><span>Underwriter</span><span id="m-insurer">—</span></div>
         <div class="modal-row"><span>Rate</span><span id="m-rate">—</span></div>
         <div class="modal-row"><span>Basic Premium</span><span id="m-premium">—</span></div>
         <div class="modal-row"><span>PVT(Political Violence &amp; Terrorism Extension)</span><span id="m-pvt">—</span></div>
@@ -1725,13 +1813,15 @@ window.MIC_COMPANIES = window.MIC_COMPANIES_PRIVATE;
 window.MIC_GUEST = @json(auth()->guest());
 window.MIC_MODE = 'all';
 window.MIC_SELECTED_COMPANY = null;
-window.MIC_VEHICLE_TYPE = 'private';
+window.MIC_VEHICLE_TYPE = 'psv';
 window.MIC_MIN_SUM_PSV = @json($__companies->pluck('min_sum_insured_psv', 'slug')->filter());
 window.MIC_MIN_SUM_PRIVATE = @json($__companies->pluck('min_sum_insured_private', 'slug')->filter());
 window.hardcodedLogos = @json($__hardcodedLogos);
 function selectVehicleType(type) {
   window.MIC_VEHICLE_TYPE = type;
   document.getElementById('f-vehicle-type-vt').value = type;
+  var coverSelect = document.getElementById('f-cover-vt');
+  if (coverSelect) coverSelect.value = type;
   var companies = type === 'psv' ? window.MIC_COMPANIES_PSV : window.MIC_COMPANIES_PRIVATE;
   window.MIC_COMPANIES = companies;
 
@@ -1846,7 +1936,7 @@ function validateStep2AndProceedVT() {
     });
   }
   if (errors.length) {
-    micToastError('The following insurers cannot accept your vehicle value: ' + errors.join('; '));
+    micToastError('The following underwriters cannot accept your vehicle value: ' + errors.join('; '));
     return;
   }
   micToastSuccess('Vehicle Details entered successfully');

@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\PasswordChangedMail;
 use App\Services\AuditService;
+use App\Services\MailDeliveryService;
+use App\Services\ProcessEmailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
@@ -76,6 +80,29 @@ class ProfileController extends Controller
         $request->session()->forget(['force_password_change', 'password_expiry_notice']);
 
         AuditService::activity('password_changed', "User {$user->username} changed their password");
+
+        if ($user->email) {
+            try {
+                Mail::mailer(MailDeliveryService::broadcastMailerName())
+                    ->to($user->email)
+                    ->send(new PasswordChangedMail(
+                        username: $user->username,
+                        loginUrl: route('login'),
+                        eventLabel: 'Your password was changed',
+                        recipientName: $user->username,
+                    ));
+            } catch (\Throwable $e) {
+                \Log::error('Failed to send password changed email: '.$e->getMessage(), ['user_id' => $user->id]);
+            }
+        }
+
+        ProcessEmailService::notifyAdmins(
+            action: 'password_changed',
+            subject: 'Password Changed - '.$user->username,
+            title: 'Password Changed',
+            intro: 'A user changed their account password.',
+            sections: [['heading' => 'Account', 'rows' => ['Username' => $user->username]]],
+        );
 
         return back()->with('password_success', 'Password updated successfully.');
     }

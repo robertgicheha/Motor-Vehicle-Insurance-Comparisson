@@ -235,7 +235,7 @@
         <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
             <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700">
                 <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Premium</p>
-                <h3 class="text-xs font-bold text-gray-800 dark:text-white mt-0.5">Distribution by Insurer</h3>
+                <h3 class="text-xs font-bold text-gray-800 dark:text-white mt-0.5">Distribution by Underwriter</h3>
             </div>
             <div class="p-5">
                 <canvas id="quotationsPremiumChart" height="200"></canvas>
@@ -360,6 +360,35 @@
                         <input x-model="qf.year" type="number" placeholder="e.g. 2020" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                     <div>
+                        <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Body Type <span class="text-rose-500">*</span></label>
+                        <select x-model="qf.body" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="">Select body type...</option>
+                            <option value="Saloon (sedan)">Saloon (sedan)</option>
+                            <option value="Hatchback">Hatchback</option>
+                            <option value="Station Wagon">Station Wagon</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <input x-show="qf.body === 'Other'" x-model="qf.body_other" type="text" placeholder="Specify body type" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none mt-1.5">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Client Type <span class="text-rose-500">*</span></label>
+                        <select x-model="qf.client_type" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="individual">Individual</option>
+                            <option value="corporate">Corporate</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Type of Cover <span class="text-rose-500">*</span></label>
+                        <select x-model="qf.vehicle_type" @change="calcPremiums()" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="psv">PSV</option>
+                            <option value="private">Private</option>
+                        </select>
+                    </div>
+                    <div x-show="qf.vehicle_type === 'psv'">
+                        <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Number of Passengers <span class="text-rose-500">*</span></label>
+                        <input x-model.number="qf.num_passengers" @input="calcPremiums()" type="number" min="1" class="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
                         <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Value of Vehicle (KES) <span class="text-rose-500">*</span></label>
                         <div class="relative">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">KES</span>
@@ -377,7 +406,7 @@
             <div x-show="quoteStep === 3" class="space-y-4">
                 <div>
                     <p class="text-xs font-bold text-gray-800 dark:text-white">Premium Estimate</p>
-                    <p class="text-[10px] text-gray-400 mt-0.5">Select an insurer card to open its full quotation, or compare all side by side.</p>
+                    <p class="text-[10px] text-gray-400 mt-0.5">Select an underwriter card to open its full quotation, or compare all side by side.</p>
                 </div>
 
                 <div x-show="!qf.value" class="text-center py-8 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-400">
@@ -387,7 +416,8 @@
                 <div x-show="qf.value" class="space-y-4">
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                         <template x-for="company in companies" :key="company.slug">
-                            <div @click="proceedToCreate(company.slug)"
+                            <div @click="selectedInsurers = selectedInsurers.includes('ALL') ? [company.slug] : (selectedInsurers.includes(company.slug) ? selectedInsurers.filter(s => s !== company.slug) : selectedInsurers.concat(company.slug))"
+                                :class="selectedInsurers.includes(company.slug) ? 'ring-2 ring-[#263B8B] shadow-md' : ''"
                                 class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4 text-center cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition flex flex-col items-center gap-1.5">
                                 <div class="text-[10px] font-bold uppercase tracking-wider" x-text="company.name" :style="'color:' + company.color"></div>
                                 <div class="text-[10px] text-gray-400" x-text="'@ ' + getRate(company.slug) + '%'"></div>
@@ -395,13 +425,20 @@
                                 <div class="w-full text-[10px] font-bold text-white rounded-md py-1.5 mt-1" x-text="'View Quote →'" :style="'background:' + company.color"></div>
                             </div>
                         </template>
-                        <div @click="proceedToCreate('ALL')"
+                        <div @click="selectedInsurers = ['ALL']"
+                            :class="selectedInsurers.includes('ALL') ? 'ring-2 ring-[#ED1D25] shadow-md' : ''"
                             class="bg-white dark:bg-gray-800 border-2 border-red-300 dark:border-red-700 rounded-xl p-4 text-center cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition flex flex-col items-center gap-1.5">
                             <div class="text-[10px] font-bold text-red-700 dark:text-red-400 uppercase tracking-wider">Compare All</div>
-                            <div class="text-[10px] text-gray-400">All insurers</div>
+                            <div class="text-[10px] text-gray-400">All underwriters</div>
                             <div class="text-lg font-extrabold text-red-700 dark:text-red-400" x-text="companies.length + ' Quotes'"></div>
                             <div class="w-full text-[10px] font-bold text-white bg-red-700 rounded-md py-1.5 mt-1">Compare →</div>
                         </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="button" @click="selectedInsurers.length && proceedToCreate(selectedInsurers.includes('ALL') || selectedInsurers.length > 1 ? 'ALL' : selectedInsurers[0])"
+                            class="px-5 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition"
+                            x-text="selectedInsurers.includes('ALL') ? 'Compare All' : (selectedInsurers.length > 1 ? 'Compare Selected' : 'Generate Quote')"></button>
                     </div>
 
                     {{-- Summary bar --}}
@@ -502,9 +539,11 @@ function quotationsPage() {
         quoteStep: 1,
         qf: {
             email: '', reg: '', chassis: '', engine: '', make: '', make_other: '',
-            model: '', body: '', year: '', color: '', color_other: '', value: ''
+            model: '', body: '', body_other: '', year: '', color: '', color_other: '', value: '',
+            vehicle_type: 'private', client_type: 'individual', num_passengers: 1
         },
         premiums: {},
+        selectedInsurers: [],
         _premiumRequestId: 0,
         companies: @json($companiesJson),
         trendData:   @json($analytics['trend'] ?? []),
@@ -528,7 +567,7 @@ function quotationsPage() {
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
                 },
-                body: JSON.stringify({ vehicle_type: 'private', car_valuation: v, num_passengers: 1 }),
+                body: JSON.stringify({ vehicle_type: this.qf.vehicle_type, car_valuation: v, num_passengers: this.qf.num_passengers }),
             })
             .then(r => r.json())
             .then(data => {
@@ -563,10 +602,13 @@ function quotationsPage() {
         },
 
         proceedToCreate(insurer) {
+            const selected = this.selectedInsurers.filter(s => s !== 'ALL');
+            const data = { ...this.qf, body: this.qf.body === 'Other' ? this.qf.body_other : this.qf.body, selectedInsurers: insurer === 'ALL' ? selected : [] };
             const p = new URLSearchParams();
-            Object.entries(this.qf).forEach(([k, v]) => { if (v) p.set(k, v); });
+            Object.entries(data).forEach(([k, v]) => { if (v) p.set(k, v); });
             p.set('insurer', insurer);
-            sessionStorage.setItem('micQuoteData', JSON.stringify(this.qf));
+            if (insurer === 'ALL' && selected.length > 1) p.set('insurers', selected.join(','));
+            sessionStorage.setItem('micQuoteData', JSON.stringify(data));
             const destination = insurer === 'ALL' ? '{{ route("quotations.compare-all") }}' : '{{ route("quotations.preview") }}';
             window.location.href = destination + '?' + p.toString();
         },
@@ -575,9 +617,11 @@ function quotationsPage() {
             this.quoteStep = 1;
             this.qf = {
                 email: '', reg: '', chassis: '', engine: '', make: '', make_other: '',
-                model: '', body: '', year: '', color: '', color_other: '', value: ''
+                model: '', body: '', body_other: '', year: '', color: '', color_other: '', value: '',
+                vehicle_type: 'private', client_type: 'individual', num_passengers: 1
             };
             this.premiums = {};
+            this.selectedInsurers = [];
         },
 
         rowVisible(el) {

@@ -70,7 +70,7 @@
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 p-5 text-xs">
                         <div>
-                            <span class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Insurer</span>
+                            <span class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Underwriter</span>
                             <span class="block font-medium text-gray-800 dark:text-white mt-1" x-text="selectedCompanyName"></span>
                         </div>
                         <div>
@@ -174,6 +174,7 @@
                     <input type="hidden" name="body_type" :value="data.body">
                     <input type="hidden" name="car_valuation" :value="vehicleValue">
                     <input type="hidden" name="vehicle_type" :value="data.vehicle_type || 'private'">
+                    <input type="hidden" name="client_type" :value="data.client_type || data.clientType || 'individual'">
                     <input type="hidden" name="num_passengers" :value="data.numPassengers || data.num_passengers || 1">
                     <input type="hidden" name="on_behalf_of" :value="onBehalfOf">
                     <input type="hidden" name="is_new_customer" :value="data.is_new_customer ? 1 : 0">

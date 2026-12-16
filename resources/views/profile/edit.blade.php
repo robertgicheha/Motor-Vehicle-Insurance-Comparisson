@@ -61,8 +61,8 @@
                 <div class="kpi-card p-4">
                     <div class="accent-bar" style="background:linear-gradient(90deg,#818cf8,#a5b4fc)"></div>
                     <p class="kpi-eyebrow">Last login</p>
-                    <p class="kpi-value text-sm mt-1">{{ $user->last_login_at ? $user->last_login_at->diffForHumans() : 'N/A' }}</p>
-                    <span class="kpi-delta neutral mt-1.5 inline-block">Recent session</span>
+                    <p class="kpi-value text-sm mt-1">{{ $user->last_login_at ? $user->last_login_at->format('d M Y, h:i A') : 'N/A' }}</p>
+                    <span class="kpi-delta neutral mt-1.5 inline-block">{{ $user->last_login_at ? $user->last_login_at->diffForHumans() : 'No login recorded' }}</span>
                 </div>
 
                 <div class="kpi-card p-4">

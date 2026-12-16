@@ -243,9 +243,31 @@
           <div class="value-error" id="f-year-error" style="display:none;color:var(--red);font-size:11px;margin-top:4px"></div>
         </div>
         <div class="form-group">
-          <label>Body Type <span class="req">*</span></label>
-          <input type="text" id="f-body" placeholder="e.g. Saloon, SUV, Pick-up" pattern="[A-Za-z\s\-]{2,50}" title="Letters only, 2-50 characters" autocomplete="off">
-          <div class="value-error" id="f-body-error" style="display:none">Please enter a valid body type (letters only).</div>
+          <label for="f-body-select">Body Type <span class="req">*</span></label>
+          <select id="f-body-select" onchange="syncBodyType('')">
+            <option value="">Select body type...</option>
+            <option value="Saloon (sedan)">Saloon (sedan)</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Station Wagon">Station Wagon</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="hidden" id="f-body">
+          <input type="text" id="f-body-other" oninput="syncBodyType('')" style="display:none;margin-top:8px" placeholder="Specify body type">
+          <div class="value-error" id="f-body-error" style="display:none">Please select a body type.</div>
+        </div>
+        <div class="form-group">
+          <label for="f-client-type">Client Type <span class="req">*</span></label>
+          <select id="f-client-type">
+            <option value="individual">Individual</option>
+            <option value="corporate">Corporate</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-cover">Type of Cover <span class="req">*</span></label>
+          <select id="f-cover" onchange="applyCoverType('', this.value)">
+            <option value="psv" @selected($__defaultVehicleType === 'psv')>PSV</option>
+            <option value="private" @selected($__defaultVehicleType !== 'psv')>Private</option>
+          </select>
         </div>
         <div class="form-group">
           <label>Value of Vehicle (KES) <span class="req">*</span></label>
@@ -291,6 +313,8 @@ window.MIC_VEHICLE_TYPE = '{{ $__defaultVehicleType }}';
 
 function selectVehicleType(type) {
   document.getElementById('f-vehicle-type').value = type;
+  var cover = document.getElementById('f-cover');
+  if (cover) cover.value = type;
   window.MIC_VEHICLE_TYPE = type;
   window.MIC_COMPANIES = type === 'psv' ? window.MIC_COMPANIES_PSV : window.MIC_COMPANIES_PRIVATE;
   var paxGroup = document.getElementById('f-pax-group');

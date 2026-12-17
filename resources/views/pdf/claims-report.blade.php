@@ -14,11 +14,11 @@
         .pdf-body { padding: 20px 28px; }
         .pdf-body h2 { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 4px; }
         .pdf-body .pdf-date { font-size: 10px; color: #6b7280; margin-bottom: 14px; }
-        .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #0066B3; margin: 16px 0 8px; padding-bottom: 6px; border-bottom: 1.5px solid #e8f2fa; }
+        .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #263B8B; margin: 16px 0 8px; padding-bottom: 6px; border-bottom: 1.5px solid #e8f2fa; }
         table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9px; }
         table th { background: #f0f4fa; padding: 6px 8px; text-align: left; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; border: 1px solid #dde3ed; }
         table td { padding: 5px 8px; border: 1px solid #dde3ed; }
-        .kpi { background: #f0f7ff; border: 1px solid #dbeafe; border-radius: 6px; padding: 8px 12px; }
+        .kpi { background: #e9ecf7; border: 1px solid #cfd7ee; border-radius: 6px; padding: 8px 12px; }
         .kpi-label { font-size: 8px; color: #64748b; text-transform: uppercase; letter-spacing: .05em; }
         .kpi-value { font-size: 14px; font-weight: 800; color: #263B8B; }
         .total-row { background: #263B8B; color: #fff; font-weight: bold; }
@@ -125,7 +125,7 @@
         <div class="section-title">DETAILED REPORT &mdash; {{ $claims->count() }} RECORDS</div>
         <table>
             <thead><tr>
-                <th>Claim #</th><th>Filed By</th><th>Vehicle</th><th>Registration</th>
+                <th>Claim ID</th><th>Filed By</th><th>Vehicle</th><th>Registration</th>
                 <th>Underwriter</th><th>Claim Type</th><th>Incident Date</th>
                 <th style="text-align:right">Settlement</th><th>Status</th><th>Date Logged</th>
             </tr></thead>
@@ -150,9 +150,6 @@
         </table>
     </div>
 
-    <div class="pdf-footer-text">
-        KENYA | UGANDA | TANZANIA | This is a computer-generated report.<br>
-        LOLC Microfinance Bank &middot; www.micglobalrisks.com
-    </div>
+    @include('pdf.partials.report-foot')
 </body>
 </html>

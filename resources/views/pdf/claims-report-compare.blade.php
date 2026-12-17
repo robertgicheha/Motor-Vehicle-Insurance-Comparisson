@@ -96,7 +96,7 @@
 
             <div class="section-title">DETAILED RECORDS &mdash; {{ $s['claims']->count() }}</div>
             <table>
-                <thead><tr><th>Claim #</th><th>Vehicle</th><th>Registration</th><th>Type</th><th>Status</th><th style="text-align:right">Settlement</th><th>Date</th></tr></thead>
+                <thead><tr><th>Claim ID</th><th>Vehicle</th><th>Registration</th><th>Type</th><th>Status</th><th style="text-align:right">Settlement</th><th>Date</th></tr></thead>
                 <tbody>
                     @forelse($s['claims'] as $c)
                         <tr>
@@ -116,8 +116,6 @@
         </div>
     @endforeach
 
-    <div class="pdf-footer-text">
-        LOLC Microfinance Bank &middot; www.micglobalrisks.com &middot; This is a computer-generated report.
-    </div>
+    @include('pdf.partials.report-foot')
 </body>
 </html>

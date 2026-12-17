@@ -1,5 +1,5 @@
 <x-app-layout>
-<div class="max-w-7xl mx-auto space-y-6 pt-10 fade-in">
+<div class="space-y-6 pt-10 fade-in">
 
     <div class="rounded-2xl bg-micblue px-6 py-7 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
@@ -254,13 +254,13 @@
                             // gone out — before that it's still in the documents/intake stage.
                             $hasBeenEmailed = !is_null($sticker->email_sent_at);
                             $displayStatus = match(true) {
-                                $sticker->status === 'completed' => 'Completed',
-                                $hasBeenEmailed => 'Pending',
+                                $sticker->status === 'completed' => 'Issued',
+                                $hasBeenEmailed => 'Processing',
                                 default => 'Awaiting Documents',
                             };
                             $displayColor = match(true) {
                                 $sticker->status === 'completed' => 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
-                                $hasBeenEmailed => 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+                                $hasBeenEmailed => 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
                                 default => 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400',
                             };
                         @endphp

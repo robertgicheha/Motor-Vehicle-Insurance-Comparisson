@@ -30,6 +30,11 @@
         .pdf-body table { width: 100%; border-collapse: collapse; margin: 2px 0; font-size: 6.8px; }
         .pdf-body table th { background: #f0f4fa; padding: 1px 4px; text-align: left; font-size: 6.2px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; border: 1px solid #dde3ed; }
         .pdf-body table td { padding: 1px 4px; border: 1px solid #dde3ed; line-height: 1.15; }
+        table.pdf-uniform { table-layout: fixed; }
+        table.pdf-uniform th, table.pdf-uniform td { padding: 1px 4px; vertical-align: top; }
+        table.pdf-uniform th:first-child, table.pdf-uniform td:first-child { width: 44%; }
+        table.pdf-uniform th:nth-child(2), table.pdf-uniform td:nth-child(2) { width: 30%; }
+        table.pdf-uniform th:nth-child(3), table.pdf-uniform td:nth-child(3) { width: 26%; }
         .pdf-footer-text {
             padding: 3px 14px; background: #f8f9fb; border-top: 1px solid #dde3ed;
             font-size: 5.8px; color: #6b7280; line-height: 1.2;

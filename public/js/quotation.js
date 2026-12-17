@@ -190,7 +190,7 @@ function renderCompareTable(e, t) {
             {
                 label: "Premium Rate",
                 vals: e.map(function (l) {
-                    return (l.rate * 100).toFixed(1) + "%";
+                    return (l.rate * 100).toFixed(2) + "%";
                 }),
             },
             {
@@ -324,7 +324,7 @@ function renderDownloadCards(e, t, a, r, n) {
                     '</span></div><div class="text-xs font-bold text-gray-800 dark:text-white">' +
                     i.name +
                     '</div><div class="text-[11px] text-gray-400 mb-3">Rate: <strong>' +
-                    (i.rate * 100).toFixed(1) +
+                    (i.rate * 100).toFixed(2) +
                     '%</strong> of vehicle value</div><div class="text-lg font-extrabold text-blue-600 dark:text-blue-400 mb-3">' +
                     fmt(l.total) +
                     '<small class="block text-[10px] font-semibold text-gray-400">Total incl. taxes</small></div><span class="block w-full rounded-lg py-2 text-xs font-bold text-white" style="background:' +
@@ -351,7 +351,7 @@ function renderSingleDownloadCard(company, value, premiums) {
         (company.prefix || company.slug) +
         "</span></div>" +
         '<div class="text-xs font-bold text-gray-800 dark:text-white mb-1">' + company.name + "</div>" +
-        '<div class="text-[11px] text-gray-400 mb-3.5">Rate: <strong>' + (company.rate * 100).toFixed(1) + '%</strong> of vehicle value</div>' +
+        '<div class="text-[11px] text-gray-400 mb-3.5">Rate: <strong>' + (company.rate * 100).toFixed(2) + '%</strong> of vehicle value</div>' +
         '<div class="text-lg font-extrabold text-blue-600 dark:text-blue-400 mb-3.5">' +
         fmt(premiums.total) +
         '<small class="block text-[10px] font-semibold text-gray-400">Total incl. taxes</small></div>' +
@@ -552,7 +552,7 @@ function saveSessionQuotation(e, t) {
                 last_name: r.lastName || "",
                 phone: r.phone || "",
                 email: r.email || "",
-                chassis_number: r.chassis || "",
+                chassis_number: r.chassis_number || r.chassis || "",
                 engine_number: r.engine || "",
                 body_type: r.body || "",
             };
@@ -667,7 +667,7 @@ function initSingleView() {
             ["Estimated Vehicle Value", "\u2014", fmt(r)],
             [
                 "Basic Annual Premium",
-                "@ " + (n.rate * 100).toFixed(1) + "% of vehicle value",
+                "@ " + (n.rate * 100).toFixed(2) + "% of vehicle value",
                 fmt(s.basic),
             ],
             ["Windscreen Premium", "Included", "KES 0"],

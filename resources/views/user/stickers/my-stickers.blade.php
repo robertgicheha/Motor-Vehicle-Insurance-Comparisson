@@ -26,13 +26,13 @@
             </div>
             <div class="kpi-card p-4">
                 <div class="accent-bar" style="background:linear-gradient(90deg,#fbbf24,#fcd34d)"></div>
-                <p class="kpi-eyebrow">Pending</p>
+                    <p class="kpi-eyebrow">Processing</p>
                 <p class="kpi-value mt-1">{{ number_format($stats['pending']) }}</p>
                 <span class="kpi-delta neutral mt-1.5 inline-block">Awaiting underwriter</span>
             </div>
             <div class="kpi-card p-4">
                 <div class="accent-bar" style="background:linear-gradient(90deg,#34d399,#6ee7b7)"></div>
-                <p class="kpi-eyebrow">Completed</p>
+                    <p class="kpi-eyebrow">Issued</p>
                 <p class="kpi-value mt-1">{{ number_format($stats['completed']) }}</p>
                 <span class="kpi-delta up mt-1.5 inline-block">Ready to download</span>
             </div>
@@ -62,6 +62,7 @@
                         <th class="px-5 py-2.5 text-left font-semibold text-gray-400 uppercase tracking-wider text-[10px]">Company</th>
                         <th class="px-5 py-2.5 text-right font-semibold text-gray-400 uppercase tracking-wider text-[10px]">Premium</th>
                         <th class="px-5 py-2.5 text-center font-semibold text-gray-400 uppercase tracking-wider text-[10px]">Status</th>
+                        <th class="px-5 py-2.5 text-center font-semibold text-gray-400 uppercase tracking-wider text-[10px]">Email Reply</th>
                         <th class="px-5 py-2.5 text-left font-semibold text-gray-400 uppercase tracking-wider text-[10px]">Date</th>
                         <th class="px-5 py-2.5 text-right font-semibold text-gray-400 uppercase tracking-wider text-[10px]">Actions</th>
                     </tr>
@@ -78,8 +79,21 @@
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium
                                     {{ $sticker->status === 'completed' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' }}">
                                     <span class="w-1 h-1 rounded-full {{ $sticker->status === 'completed' ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                                    {{ $sticker->status === 'completed' ? 'Completed' : 'Pending' }}
+                                    {{ $sticker->display_status }}
                                 </span>
+                            </td>
+                            @php $__hasReply = (bool) ($sticker->reply_received_at || $sticker->response_received_at); @endphp
+                            <td class="px-5 py-2.5 text-center">
+                                <label class="inline-flex items-center gap-1.5 cursor-default">
+                                    <input type="checkbox" disabled @checked($__hasReply)
+                                        class="w-3.5 h-3.5 rounded border-gray-300 text-emerald-600 focus:ring-0">
+                                    <span class="text-[10px] font-semibold {{ $__hasReply ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400' }}">
+                                        {{ $__hasReply ? 'Replied' : 'Pending' }}
+                                    </span>
+                                </label>
+                                @if($sticker->reply_received_at)
+                                    <p class="text-[9px] text-gray-400 mt-0.5">{{ $sticker->reply_received_at->format('d M Y, H:i') }}</p>
+                                @endif
                             </td>
                             <td class="px-5 py-2.5 text-gray-500 dark:text-gray-400">{{ $sticker->created_at->format('d M Y, h:i A') }}</td>
                             <td class="px-5 py-2.5 text-right">
@@ -87,7 +101,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="px-5 py-10 text-center text-xs text-gray-400">You haven't issued any stickers yet.</td></tr>
+                        <tr><td colspan="9" class="px-5 py-10 text-center text-xs text-gray-400">You haven't issued any stickers yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -49,7 +49,7 @@ class StickerController extends Controller
     public function searchQuotation(Request $request)
     {
         $request->validate([
-            'search' => 'required|string|min:2|max:100',
+            'search' => 'required|string|min:3|max:100',
         ]);
 
         $search = trim($request->search);
@@ -90,6 +90,8 @@ class StickerController extends Controller
                     'car_model' => $q->car_model,
                     'car_year' => $q->car_year,
                     'car_registration' => $q->car_registration,
+                    'engine_number' => $q->engine_number,
+                    'chassis_number' => $q->chassis_number,
                     'car_valuation' => $q->car_valuation,
                     'premium' => $q->premium,
                     'pvt_premium' => $q->pvt_premium,
@@ -469,7 +471,7 @@ class StickerController extends Controller
         try {
             DB::transaction(function () use ($sticker, $quotation, $request, $fromAddress, $auditRows, $user) {
                 $sticker->update([
-                    'status' => 'issued',
+                    'status' => 'processing',
                     'admin_notes' => $request->admin_notes,
                     'email_subject' => 'Sticker Request - '.$sticker->sticker_number,
                     'email_from_address' => $fromAddress,
@@ -572,11 +574,11 @@ class StickerController extends Controller
         ]);
 
         AuditService::log('update', 'Sticker', $sticker->id, ['status' => 'pending'], [
-            'status' => 'issued',
+            'status' => 'processing',
             'email_sent_at' => now()->toISOString(),
             'turnaround_deadline' => now()->addMinutes(config('services.sticker.turnaround_minutes', 30))->toISOString(),
         ]);
-        AuditService::activity('sticker_request', "Sticker {$sticker->sticker_number} issued for quotation {$quotation->quotation_number} to the underwriter. Turnaround deadline: ".now()->addMinutes(config('services.sticker.turnaround_minutes', 30))->format('d M Y H:i'));
+        AuditService::activity('sticker_request', "Sticker {$sticker->sticker_number} submitted for processing for quotation {$quotation->quotation_number} to the underwriter. Turnaround deadline: ".now()->addMinutes(config('services.sticker.turnaround_minutes', 30))->format('d M Y H:i'));
         AuditService::activity('consent_captured', 'DPA consent ('.config('consent.clause').', version '.config('consent.version').") captured for sticker {$sticker->sticker_number}.");
         AuditService::activity('kyc_documents_submitted', "KYC documents submitted (in-memory, zero-storage) for sticker {$sticker->sticker_number}: ".collect($auditRows)->pluck('document_type')->implode(', '));
 
@@ -755,7 +757,7 @@ class StickerController extends Controller
                 ->sortDesc();
 
             if ($isAdmin) {
-                $groupReports = Sticker::with('issuedBy:id,name')
+                $groupReports = Sticker::with('issuedBy:id,username')
                     ->whereNotNull('issued_by')
                     ->get()
                     ->groupBy('issued_by')
@@ -852,7 +854,7 @@ class StickerController extends Controller
      */
     public function searchQuotationPublic(Request $request)
     {
-        $request->validate(['search' => 'required|string|min:2|max:100']);
+        $request->validate(['search' => 'required|string|min:3|max:100']);
 
         $search = trim($request->search);
 
@@ -892,7 +894,7 @@ class StickerController extends Controller
             ],
             'sticker' => $sticker ? [
                 'sticker_number' => $sticker->sticker_number,
-                'status' => $sticker->status,
+                'status' => $sticker->display_status,
                 'show_url' => route('stickers.show', $sticker),
             ] : null,
             'can_generate_sticker' => ! $sticker && $isOwner,
@@ -977,7 +979,7 @@ class StickerController extends Controller
     {
         $stickers = Sticker::with(['quotation', 'company', 'issuedBy'])
             ->where('issued_by', auth()->id())
-            ->where('status', 'issued')
+            ->where('status', 'processing')
             ->latest()
             ->paginate(20);
 
@@ -1088,11 +1090,11 @@ class StickerController extends Controller
             'completed_by' => $user->id,
             'generated_at' => now()->toISOString(),
         ]);
-        AuditService::activity('sticker_completed', "Sticker {$sticker->sticker_number} marked as completed by {$user->name}. Certificate generated.");
+        AuditService::activity('sticker_issued', "Sticker {$sticker->sticker_number} marked as issued by {$user->name}. Certificate generated.");
 
         return response()->json([
             'success' => true,
-            'message' => "Sticker {$sticker->sticker_number} marked as completed successfully.",
+            'message' => "Sticker {$sticker->sticker_number} marked as issued successfully.",
         ]);
     }
 }

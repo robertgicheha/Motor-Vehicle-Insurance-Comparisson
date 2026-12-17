@@ -58,7 +58,7 @@ return [
     ],
 
     'sticker' => [
-        'turnaround_minutes' => (int) env('STICKER_TURNAROUND_MINUTES', 30),
+        'turnaround_minutes' => (int) env('STICKER_TURNAROUND_MINUTES', 120),
         'mic_cc_email' => env('MIC_CC_EMAIL', config('mail.from.address')),
     ],
 

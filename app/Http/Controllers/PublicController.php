@@ -450,6 +450,7 @@ class PublicController extends Controller
             'client_type' => 'sometimes|string|in:individual,corporate',
             'num_passengers' => 'sometimes|integer|min:1',
             'chassis_number' => 'nullable|string|max:100',
+            'chassis' => 'nullable|string|max:100',
             'engine_number' => 'nullable|string|max:100',
             'body_type' => 'nullable|string|max:100',
         ]);
@@ -477,7 +478,7 @@ class PublicController extends Controller
             'car_model' => $request->car_model,
             'car_year' => $request->car_year,
             'car_registration' => $request->car_registration,
-            'chassis_number' => $request->chassis_number,
+            'chassis_number' => $request->chassis_number ?: $request->chassis,
             'engine_number' => $request->engine_number,
             'body_type' => $request->body_type,
             'color' => $request->color,

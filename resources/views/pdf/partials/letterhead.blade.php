@@ -31,23 +31,25 @@
     } else {
         $__meta = [
             'color' => '#263B8B',
-            'address' => 'LOLC Microfinance Bank, P.O. Box 10000 - 00100 Nairobi, Kenya',
+            'address' => 'P.O. Box 10000 - 00100 Nairobi, Kenya',
             'website' => 'www.micglobalrisks.com',
-            'img' => asset('images/LOLC-Kenya.webp'),
+            'img' => '',
         ];
     }
-    $__brand = $__company?->name ?? 'LOLC Microfinance Bank';
+    $__brand = $__company?->name ?? '';
 @endphp
 <div class="letterhead" style="background:{{ $__meta['color'] }}">
+    @if($__company)
     <div class="lh-left">
-        @php $__logoPath = $__company ? ($__company->logoPath() ?? '') : ''; @endphp
-        @if($__company && $__logoPath && file_exists($__logoPath))
+        @php $__logoPath = $__company->logoPath() ?? ''; @endphp
+        @if($__logoPath && file_exists($__logoPath))
             <img src="{{ $__logoPath }}" alt="{{ $__brand }}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
         @else
             <img src="{{ $__meta['img'] }}" alt="{{ $__brand }}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
         @endif
         <span class="lh-name">{{ $__brand }}</span>
     </div>
+    @endif
     <div class="lh-right">
         <p>{{ $__meta['address'] }}<br>Website: {{ $__meta['website'] }}</p>
     </div>

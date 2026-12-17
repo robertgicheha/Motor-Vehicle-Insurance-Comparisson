@@ -52,9 +52,6 @@
         </table>
     </div>
 
-    <div class="pdf-footer-text">
-        KENYA | UGANDA | TANZANIA | This is a computer-generated report.<br>
-        LOLC Microfinance Bank &middot; www.micglobalrisks.com
-    </div>
+    @include('pdf.partials.report-foot')
 </body>
 </html>

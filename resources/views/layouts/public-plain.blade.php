@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'LOLC Microfinance Bank')</title>
     <meta name="description" content="@yield('description', 'LOLC Microfinance Bank — motor insurance quotations, comparisons, claims, and sticker issuance.')">
-    <link rel="icon" type="image/x-icon" href="{{ asset('Favicon.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('Favicon.png') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon-lolc.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-lolc.png') }}">
     <link rel="stylesheet" href="{{ asset('css/home.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>

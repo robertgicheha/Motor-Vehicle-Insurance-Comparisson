@@ -194,8 +194,8 @@
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
                 <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                     <div>
-                        <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Recent Quotations</h2>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Your latest generated quotations</p>
+                        <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Today's Quotations</h2>
+                        <p class="text-[10px] text-gray-400 mt-0.5">Your quotations generated today</p>
                     </div>
                     <a href="{{ route('quotations.index') }}" class="text-[10px] font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400">View all</a>
                 </div>
@@ -890,7 +890,7 @@ window.MIC_QUOTE_COMPANY_DATA_PSV = @json($quoteCompanyDataPsv ?? []);
       document.getElementById('pq-value').textContent = fmtNum(data.value);
       document.getElementById('pq-premium').textContent = fmtNum(premium);
       document.getElementById('pq-total').textContent = fmtNum(total);
-      document.getElementById('pq-rate').textContent = (company.rate * 100).toFixed(1) + '%';
+      document.getElementById('pq-rate').textContent = (company.rate * 100).toFixed(2) + '%';
 
       fetch('/api/quotation/from-session', {
         method: 'POST',

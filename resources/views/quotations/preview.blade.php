@@ -169,7 +169,7 @@
                     <input type="hidden" name="car_model" :value="data.model">
                     <input type="hidden" name="car_year" :value="data.year">
                     <input type="hidden" name="car_registration" :value="data.reg">
-                    <input type="hidden" name="chassis_number" :value="data.chassis">
+                    <input type="hidden" name="chassis_number" :value="data.chassis || data.chassis_number">
                     <input type="hidden" name="engine_number" :value="data.engine">
                     <input type="hidden" name="body_type" :value="data.body">
                     <input type="hidden" name="car_valuation" :value="vehicleValue">
@@ -270,7 +270,7 @@ function previewApp() {
             return this.selectedCompany.name || this.data?.insurer || '—';
         },
         get premiumRateDisplay() {
-            return this.serverBreakdown ? this.serverBreakdown.premium_rate.toFixed(1) : (this.selectedCompany.rate * 100).toFixed(1);
+            return this.serverBreakdown ? this.serverBreakdown.premium_rate.toFixed(2) : (this.selectedCompany.rate * 100).toFixed(2);
         },
         get basePremium() {
             return this.serverBreakdown ? this.serverBreakdown.basic_premium : 0;

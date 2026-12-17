@@ -5,7 +5,7 @@
     <style>
         body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; background: #f4f7f9; }
         .wrapper { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; }
-        .header { background: linear-gradient(135deg, #263B8B, #0066B3); padding: 28px 32px; text-align: center; }
+        .header { background: #263B8B; padding: 28px 32px; text-align: center; }
         .header h1 { color: #ffffff; margin: 0; font-size: 22px; font-weight: 700; }
         .header p { color: rgba(255,255,255,0.85); margin: 6px 0 0; font-size: 13px; }
         .body-content { padding: 28px 32px; }
@@ -15,8 +15,8 @@
         .details-table th { text-align: left; padding: 8px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; border-bottom: 2px solid #e2e8f0; }
         .details-table td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #1a1a2e; }
         .details-table td.amount { font-weight: 700; text-align: right; }
-        .footer { background: #f8fafc; padding: 20px 32px; text-align: center; border-top: 1px solid #e2e8f0; }
-        .footer p { color: #94a3b8; font-size: 11px; margin: 4px 0; }
+        .footer { background: #263B8B; padding: 20px 32px; text-align: center; }
+        .footer p { color: rgba(255,255,255,.82); font-size: 11px; margin: 4px 0; }
     </style>
 </head>
 <body>
@@ -24,9 +24,9 @@
         <div class="header">
                 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 8px;">
                     <tr>
-                        <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya.webp')) }}" alt="LOLC Microfinance Bank" style="max-height:28px;max-width:90px;filter:brightness(0) invert(1)"></td>
+                        <td style="vertical-align:middle;"><span style="display:inline-block;background:#ffffff;border-radius:3px;padding:2px 4px;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya-email.png')) }}" alt="LOLC Microfinance Bank" style="max-height:44px;max-width:140px;"></span></td>
                         <td style="padding:0 6px;vertical-align:middle;color:rgba(255,255,255,.65);font-size:7px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.2;">In partnership with</td>
-                        <td style="vertical-align:middle;"><span style="display:inline-block;background:#fff;border-radius:3px;padding:2px 5px;"><img src="{{ $message->embed(public_path('images/mic_logo.webp')) }}" alt="MIC Global Risks Limited" style="max-height:20px;max-width:80px;"></span></td>
+                        <td style="vertical-align:middle;"><span style="display:inline-block;background:#fff;border-radius:3px;padding:2px 5px;"><img src="{{ $message->embed(public_path('images/mic_logo-email.png')) }}" alt="MIC Global Risks Limited" style="max-height:34px;max-width:132px;"></span></td>
                     </tr>
                 </table>
             <h1>Your Quotation Comparison</h1>
@@ -61,9 +61,9 @@
         <div class="footer">
             <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 6px;">
                 <tr>
-                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya.webp')) }}" alt="LOLC Microfinance Bank" style="max-height:18px;max-width:70px;"></td>
+                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya-email.png')) }}" alt="LOLC Microfinance Bank" style="max-height:32px;max-width:118px;background:#fff;padding:2px;border-radius:3px;"></td>
                     <td style="padding:0 5px;vertical-align:middle;color:#94a3b8;font-size:6px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">In partnership with</td>
-                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/mic_logo.webp')) }}" alt="MIC Global Risks Limited" style="max-height:16px;max-width:64px;"></td>
+                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/mic_logo-email.png')) }}" alt="MIC Global Risks Limited" style="max-height:24px;max-width:96px;background:#fff;padding:2px;border-radius:3px;"></td>
                 </tr>
             </table>
             <p>www.micglobalrisks.com | This is a computer-generated email.</p>

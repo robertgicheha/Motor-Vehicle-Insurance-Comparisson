@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="{{ asset('favicon-lolc.png') }}">
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 <title>Contact Us &mdash; {{ config('app.name') }}</title>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">

@@ -171,27 +171,27 @@
      ═══════════════════════════════════════ -->
 
 <!-- Standard favicon (browsers + bookmark bar) -->
-<link rel="icon" type="image/x-icon"       href="{{ asset('Favicon.png') }}">
-<link rel="icon" type="image/png" sizes="16x16"   href="{{ asset('Favicon.png') }}">
-<link rel="icon" type="image/png" sizes="32x32"   href="{{ asset('Favicon.png') }}">
-<link rel="icon" type="image/png" sizes="96x96"   href="{{ asset('Favicon.png') }}">
+<link rel="icon" type="image/x-icon"       href="{{ asset('favicon-lolc.png') }}">
+<link rel="icon" type="image/png" sizes="16x16"   href="{{ asset('favicon-lolc.png') }}">
+<link rel="icon" type="image/png" sizes="32x32"   href="{{ asset('favicon-lolc.png') }}">
+<link rel="icon" type="image/png" sizes="96x96"   href="{{ asset('favicon-lolc.png') }}">
 
 <!-- Apple touch icon (iOS home screen) -->
-<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('Favicon.png') }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('favicon-lolc.png') }}">
 
 <!-- Android / Chrome PWA -->
-<link rel="icon" type="image/png" sizes="192x192" href="{{ asset('Favicon.png') }}">
-<link rel="icon" type="image/png" sizes="512x512" href="{{ asset('Favicon.png') }}">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ asset('favicon-lolc.png') }}">
+<link rel="icon" type="image/png" sizes="512x512" href="{{ asset('favicon-lolc.png') }}">
 
 <!-- Web app manifest (enables "Add to Home Screen" on Android) -->
 <link rel="manifest" href="{{ asset('site.webmanifest') }}">
 
 <!-- Safari pinned tab (SVG monochrome silhouette of your logo) -->
-<link rel="mask-icon" href="{{ asset('Favicon.png') }}" color="#0066B3">
+<link rel="mask-icon" href="{{ asset('favicon-lolc.png') }}" color="#0066B3">
 
 <!-- Windows tile (optional, for pinned IE/Edge tiles) -->
 <meta name="msapplication-TileColor"   content="#0066B3">
-<meta name="msapplication-TileImage"   content="{{ asset('Favicon.png') }}">
+<meta name="msapplication-TileImage"   content="{{ asset('favicon-lolc.png') }}">
 <meta name="msapplication-config"      content="{{ asset('browserconfig.xml') }}">
 
 <link rel="stylesheet" href="{{ asset('css/home.css') }}">

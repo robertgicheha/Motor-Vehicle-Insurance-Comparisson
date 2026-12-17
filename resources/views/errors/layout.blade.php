@@ -16,6 +16,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+<link rel="icon" type="image/png" href="{{ asset('favicon-lolc.png') }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $code }} · {{ $title }} · Motor Vehicle Insurance Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">

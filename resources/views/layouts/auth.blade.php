@@ -6,10 +6,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Authentication' }} | Motor Vehicle Insurance Portal</title>
     <!-- Standard favicon (browsers + bookmark bar) -->
-    <link rel="icon" type="image/x-icon"       href="{{ asset('Favicon.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16"   href="{{ asset('Favicon.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32"   href="{{ asset('Favicon.png') }}">
-    <link rel="icon" type="image/png" sizes="96x96"   href="{{ asset('Favicon.png') }}">
+    <link rel="icon" type="image/x-icon"       href="{{ asset('favicon-lolc.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16"   href="{{ asset('favicon-lolc.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32"   href="{{ asset('favicon-lolc.png') }}">
+    <link rel="icon" type="image/png" sizes="96x96"   href="{{ asset('favicon-lolc.png') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

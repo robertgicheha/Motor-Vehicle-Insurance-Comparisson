@@ -1,32 +1,15 @@
 <x-emails.process-notification
+    :message="$message"
     title="New Claim Logged"
-    :subtitle="'Claim reference ' . ($claim['claim_number'] ?? 'N/A') . ' · ' . config('app.name')"
+    :subtitle="'Claim ID ' . ($claim['claim_number'] ?? 'N/A') . ' · ' . config('app.name')"
 >
     <p>Dear {{ $claim['company_name'] ?? 'Underwriter' }},</p>
-    <p>A new motor insurance claim has been logged on the LOLC insurance portal. The claim details are provided below for your review and action.</p>
-
-    @if(!empty($customer))
-        <h2>Customer Details</h2>
-        <table class="details">
-            <tr>
-                <td>Customer Name</td>
-                <td>{{ $customer['name'] ?? 'N/A' }}</td>
-            </tr>
-            <tr>
-                <td>Customer Email</td>
-                <td>{{ $customer['email'] ?? 'N/A' }}</td>
-            </tr>
-            <tr>
-                <td>Customer Phone</td>
-                <td>{{ $customer['phone'] ?? 'N/A' }}</td>
-            </tr>
-        </table>
-    @endif
+    <p>A new motor insurance claim has been logged on the LOLC Motor Vehicle Insurance Portal. The claim details are provided below for your review and action.</p>
 
     <h2>Claim Reference</h2>
     <table class="details">
         <tr>
-            <td>Claim Number</td>
+            <td>Claim ID</td>
             <td>{{ $claim['claim_number'] ?? 'N/A' }}</td>
         </tr>
         <tr>

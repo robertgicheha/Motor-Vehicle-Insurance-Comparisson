@@ -45,7 +45,7 @@ class Rate extends Model
      */
     public static function fmtPercent($value): string
     {
-        return rtrim(rtrim(number_format((float) $value, 4), '0'), '.');
+        return number_format((float) $value, 2, '.', '');
     }
 
     /**

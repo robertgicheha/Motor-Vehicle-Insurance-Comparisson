@@ -122,6 +122,29 @@ class DashboardController extends Controller
         $data['weekQuotations'] = $quotationStats->week_count;
         $data['monthQuotations'] = $quotationStats->month_count;
         $data['totalPremium'] = $quotationStats->total_premium ?? 0;
+        $data['quotationPeriodCounts'] = [
+            'today' => (int) $quotationStats->today_count,
+            'week' => (int) $quotationStats->week_count,
+            'month' => (int) $quotationStats->month_count,
+            'six_months' => Quotation::where('created_at', '>=', now()->subMonths(6))->count(),
+        ];
+
+        $stickerBase = Sticker::query();
+        $data['stickerPeriodCounts'] = [
+            'today' => (clone $stickerBase)->whereDate('created_at', today())->count(),
+            'week' => (clone $stickerBase)->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
+            'month' => (clone $stickerBase)->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
+            'six_months' => (clone $stickerBase)->where('created_at', '>=', now()->subMonths(6))->count(),
+        ];
+
+        $claimBase = Claim::query();
+        $data['totalClaims'] = (clone $claimBase)->count();
+        $data['claimPeriodCounts'] = [
+            'today' => (clone $claimBase)->whereDate('created_at', today())->count(),
+            'week' => (clone $claimBase)->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
+            'month' => (clone $claimBase)->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count(),
+            'six_months' => (clone $claimBase)->where('created_at', '>=', now()->subMonths(6))->count(),
+        ];
 
         $data['statusDistribution'] = Quotation::select('status', DB::raw('count(*) as total'))
             ->groupBy('status')

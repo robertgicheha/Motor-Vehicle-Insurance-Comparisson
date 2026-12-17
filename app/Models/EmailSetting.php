@@ -53,7 +53,7 @@ class EmailSetting extends Model
         return [
             'company' => $this->letterhead_company ?: config('app.name'),
             'color' => $this->letterhead_color ?: '#263B8B',
-            'address' => $this->letterhead_address ?: 'LOLC Microfinance Bank, P.O. Box 10000 - 00100 Nairobi, Kenya',
+            'address' => $this->letterhead_address ?: 'Head Office, Westpark Towers, Mpesi Lane off Muthithi Road',
             'website' => $this->letterhead_website ?: 'www.micglobalrisks.com',
         ];
     }

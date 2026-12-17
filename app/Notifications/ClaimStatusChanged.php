@@ -37,7 +37,7 @@ class ClaimStatusChanged extends Notification
             'claim_number' => $this->claim->claim_number,
             'old_status' => $this->oldStatus,
             'new_status' => $this->newStatus,
-            'message' => "Claim {$this->claim->claim_number} status changed to {$statusLabel}",
+            'message' => "Claim ID {$this->claim->claim_number} status changed to {$statusLabel}",
         ];
     }
 }

@@ -177,8 +177,8 @@
         </a>
       </div>
 
-      {{-- <div class="db-section-label">Quick Quote</div>
-      <div style="margin-bottom:8px">@include('dashboard.partials.quick-quote')</div> --}}
+      <div class="db-section-label">Quick Quote</div>
+      <div style="margin-bottom:8px">@include('dashboard.partials.quick-quote')</div>
 
       <div class="db-section-label">Quick Actions</div>
       <div class="db-kpi-grid" style="margin-top:0">
@@ -782,7 +782,9 @@
         @endforeach
       </div>
 
-    @include('dashboard.partials.enquiries')
+    <div class="mt-6">
+        @include('dashboard.partials.enquiries')
+    </div>
 
 @push('scripts')
     <script src="{{ asset('js/dashboard-quote.js') }}"></script>

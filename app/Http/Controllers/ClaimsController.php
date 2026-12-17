@@ -166,7 +166,7 @@ class ClaimsController extends Controller
                 'year' => $request->vehicle_year,
                 'color' => $request->vehicle_color,
                 'engine_number' => $request->engine_number,
-                'chassis_number' => $request->chassis_number,
+                'chassis_number' => $request->chassis_number ?: $quotation?->chassis_number,
                 'cover_type' => $request->cover_type,
                 'valuation' => $request->vehicle_valuation,
                 'insurance_company_id' => $request->insurance_company_id,

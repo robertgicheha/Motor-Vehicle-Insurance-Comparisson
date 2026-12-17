@@ -18,7 +18,7 @@ class Sticker extends Model
         'kyc_documents', 'underwriter_email', 'admin_notes',
         'email_subject', 'email_from_address',
         'reply_to_address', 'last_email_status', 'last_email_error', 'email_sent_at',
-        'response_received_at', 'response_status', 'response_notes', 'response_document_path',
+        'response_received_at', 'reply_received_at', 'response_status', 'response_notes', 'response_document_path',
     ];
 
     protected function casts(): array
@@ -36,6 +36,7 @@ class Sticker extends Model
             'last_downloaded_at' => 'datetime',
             'email_sent_at' => 'datetime',
             'response_received_at' => 'datetime',
+            'reply_received_at' => 'datetime',
         ];
     }
 
@@ -119,7 +120,7 @@ class Sticker extends Model
     public function isTurnaroundBreached(): bool
     {
         $minutes = $this->getTurnaroundMinutes();
-        $limit = (int) (config('services.sticker.turnaround_minutes', 30));
+        $limit = (int) (config('services.sticker.turnaround_minutes', 120));
 
         return $minutes !== null && $minutes > $limit;
     }
@@ -163,6 +164,15 @@ class Sticker extends Model
         } while (static::where('sticker_number', $candidate)->exists());
 
         return $candidate;
+    }
+
+    public function getDisplayStatusAttribute(): string
+    {
+        return match ($this->status) {
+            'completed' => 'Issued',
+            'issued' => 'Processing',
+            default => ucfirst((string) $this->status),
+        };
     }
 
     public function scopeActive($query)

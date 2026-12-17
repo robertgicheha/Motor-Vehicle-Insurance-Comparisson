@@ -1,9 +1,10 @@
 <x-emails.process-notification
+    :message="$message"
     title="User Registration Details"
     :subtitle="'Welcome to ' . config('app.name')"
 >
     <p>Dear {{ $recipientName }},</p>
-    <p>An account has been created for you on the LOLC insurance portal. Use the credentials below to sign in and complete your profile.</p>
+    <p>An account has been created for you on the LOLC Motor Vehicle Insurance Portal. Use the credentials below to sign in and complete your profile.</p>
 
     <div class="highlight">
         <div class="label">Login URL</div>

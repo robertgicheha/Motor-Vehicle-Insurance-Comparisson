@@ -4,11 +4,37 @@
     loading: false,
     result: null,
     error: null,
+    suggestions: [],
+    suggestTimer: null,
+    onInput() {
+        clearTimeout(this.suggestTimer);
+        if (!this.number || this.number.trim().length < 3) { this.suggestions = []; return; }
+        this.suggestTimer = setTimeout(() => this.loadSuggestions(), 250);
+    },
+    loadSuggestions() {
+        fetch('{{ route('stickers.search-quotation') }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+            },
+            body: JSON.stringify({ search: this.number })
+        })
+        .then(r => r.json())
+        .then(data => { this.suggestions = (data.quotations || []).slice(0, 8); })
+        .catch(() => { this.suggestions = []; });
+    },
+    selectSuggestion(q) {
+        this.result = q;
+        this.number = q.quotation_number;
+        this.suggestions = [];
+    },
     search() {
-        if (!this.number || this.number.length < 2) return;
+        if (!this.number || this.number.length < 3) return;
         this.loading = true;
         this.error = null;
         this.result = null;
+        this.suggestions = [];
         fetch('{{ route('stickers.search-quotation') }}', {
             method: 'POST',
             headers: {
@@ -36,19 +62,36 @@
             <div>
                 <p class="text-[10px] font-semibold uppercase tracking-widest text-blue-400">Stickers</p>
                 <h1 class="mt-0.5 text-xl font-bold text-white">Sticker Tracker</h1>
-                <p class="mt-0.5 text-xs text-slate-400">Search by quotation number, customer name, or vehicle registration</p>
+                <p class="mt-0.5 text-xs text-slate-400">Search by quotation number, vehicle registration, engine number, or chassis number</p>
             </div>
         </div>
     </div>
 
     <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-5">
         <div class="flex items-end gap-3">
-            <div class="flex-1">
+            <div class="flex-1 relative">
                 <label class="block text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Search</label>
-                <input type="text" x-model="number" @keydown.enter="search" placeholder="Quotation number, name, or registration..."
+                <input type="text" x-model="number" @input="onInput" @keydown.enter="search" @keydown.escape="suggestions = []" @blur="setTimeout(() => suggestions = [], 200)" placeholder="Quotation number, registration, engine, or chassis..."
                        class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <div x-show="suggestions.length" x-cloak class="absolute z-30 left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl shadow-xl overflow-hidden max-h-72 overflow-y-auto">
+                    <template x-for="s in suggestions" :key="s.id">
+                        <button type="button" @mousedown.prevent="selectSuggestion(s)" class="w-full text-left px-3 py-2 hover:bg-blue-50 dark:hover:bg-blue-900/20 border-b border-gray-100 dark:border-gray-700 last:border-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-[#263B8B] dark:text-blue-300" x-text="s.quotation_number"></span>
+                                <span class="text-[9px] text-gray-400" x-text="s.car_registration || 'No registration'"></span>
+                            </div>
+                            <div class="mt-0.5 text-[9px] text-gray-500 dark:text-gray-400">
+                                <span x-text="(s.car_make || '') + ' ' + (s.car_model || '')"></span>
+                                <span class="mx-1">·</span>
+                                <span>Engine: <span x-text="s.engine_number || 'N/A'"></span></span>
+                                <span class="mx-1">·</span>
+                                <span>Chassis: <span x-text="s.chassis_number || 'N/A'"></span></span>
+                            </div>
+                        </button>
+                    </template>
+                </div>
             </div>
-            <button @click="search" :disabled="!number || loading"
+            <button @click="search" :disabled="number.length < 3 || loading"
                     class="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition shrink-0">
                 <span x-show="!loading">Search</span>
                 <span x-show="loading" class="inline-flex items-center gap-1.5">
@@ -246,7 +289,7 @@
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium
                                         {{ $sticker->status === 'completed' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' }}">
                                         <span class="w-1 h-1 rounded-full {{ $sticker->status === 'completed' ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                                        {{ $sticker->status === 'completed' ? 'Completed' : 'Pending' }}
+                                        {{ $sticker->display_status }}
                                     </span>
                                 </td>
                                 <td class="px-5 py-2.5 text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ $sticker->created_at?->format('d M Y') }}</td>

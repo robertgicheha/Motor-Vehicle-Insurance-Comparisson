@@ -364,6 +364,7 @@ class QuotationController extends Controller
             // is never persisted (owner contact details are not stored).
             'email' => 'nullable|email|max:255',
             'chassis_number' => 'nullable|string|max:100',
+            'chassis' => 'nullable|string|max:100',
             'engine_number' => 'nullable|string|max:100',
             'body_type' => 'nullable|string|max:100',
             'color' => 'nullable|string|max:50',
@@ -404,7 +405,7 @@ class QuotationController extends Controller
                 'car_model' => $request->car_model,
                 'car_year' => $request->car_year,
                 'car_registration' => $request->car_registration,
-                'chassis_number' => $request->chassis_number,
+                'chassis_number' => $request->chassis_number ?: $request->chassis,
                 'engine_number' => $request->engine_number,
                 'body_type' => $request->body_type,
                 'color' => $request->color,
@@ -848,6 +849,7 @@ class QuotationController extends Controller
             'company_slug' => 'nullable|string|max:100',
             'car_registration' => 'nullable|string|max:30',
             'chassis_number' => 'nullable|string|max:60',
+            'chassis' => 'nullable|string|max:60',
             'engine_number' => 'nullable|string|max:60',
             'car_make' => 'nullable|string|max:100',
             'car_model' => 'nullable|string|max:100',
@@ -885,6 +887,7 @@ class QuotationController extends Controller
             $quotation->car_valuation = $valuation;
             $quotation->vehicle_type = $vehicleType;
             $quotation->client_type = $request->input('client_type', 'individual');
+            $quotation->chassis_number = $request->chassis_number ?: $request->chassis;
             $quotation->num_passengers = $numPassengers;
             $quotation->premium = $breakdown['basic_premium'] ?? 0;
             $quotation->pvt_premium = $breakdown['pvt_premium'] ?? 0;
@@ -1131,6 +1134,7 @@ class QuotationController extends Controller
             'num_passengers' => 'sometimes|integer|min:1',
             'car_registration' => 'nullable|string|max:30',
             'chassis_number' => 'nullable|string|max:60',
+            'chassis' => 'nullable|string|max:60',
             'engine_number' => 'nullable|string|max:60',
             'car_make' => 'nullable|string|max:100',
             'car_model' => 'nullable|string|max:100',

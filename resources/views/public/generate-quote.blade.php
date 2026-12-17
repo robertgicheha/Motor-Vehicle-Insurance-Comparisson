@@ -68,8 +68,8 @@ Compare All Underwriters
 <meta name="description" content="Get an instant motor insurance quote from {{ $mode === 'single' && $selectedCompany ? $selectedCompany->name : 'Kenya\'s leading underwriters' }}. Compare premiums and download your quotation.">
 <link rel="canonical" href="{{ url('/generate-quote/' . ($mode === 'compare' ? 'compare-all' : ($selectedCompany?->slug ?? ''))) }}">
 <link rel="stylesheet" href="{{ asset('css/home.css') }}">
- <link rel="icon" type="image/x-icon" href="{{ asset('Favicon.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('Favicon.png') }}">
+ <link rel="icon" type="image/x-icon" href="{{ asset('favicon-lolc.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-lolc.png') }}">
 @vite(['resources/css/app.css'])
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">

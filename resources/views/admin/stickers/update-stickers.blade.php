@@ -21,7 +21,7 @@
                         </div>
                         <div>
                             <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Search Sticker</h2>
-                            <p class="text-[10px] text-gray-400 mt-0.5">Search by quotation number, registration, chassis number, engine number, or owner name</p>
+                            <p class="text-[10px] text-gray-400 mt-0.5">Search by quotation number, registration, chassis number, engine number</p>
                         </div>
                     </div>
                 </div>

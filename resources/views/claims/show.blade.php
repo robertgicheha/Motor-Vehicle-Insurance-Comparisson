@@ -1,5 +1,5 @@
 <x-app-layout>
-<div class="max-w-5xl mx-auto space-y-6 pt-10 fade-in">
+<div class="space-y-6 pt-10 fade-in">
     <div class="rounded-2xl bg-micblue px-6 py-7 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
@@ -17,7 +17,7 @@
                 <p class="mt-1 text-xs text-slate-400">
                     {{ $claim->registration_number }} &middot; Logged {{ $claim->created_at->format('d M Y, h:i A') }}
                     @if(!$isAdmin && !$claim->underwriter_claim_number)
-                        &middot; Awaiting the underwriter's claim number
+                        &middot; Awaiting the underwriter's Claim ID
                     @endif
                 </p>
             </div>
@@ -40,7 +40,7 @@
                 </div>
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-5 p-6 text-xs">
                     <div>
-                        <span class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Claim Number</span>
+                        <span class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Claim ID</span>
                         <span class="block font-medium text-gray-800 dark:text-white mt-1">{{ $claim->claim_number }}</span>
                     </div>
                     <div>
@@ -148,46 +148,6 @@
             </div>
             @endif
 
-            {{-- Documents --}}
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-                <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
-                    <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Documents</p>
-                    <h2 class="text-xs font-bold text-gray-800 dark:text-white mt-0.5">Document Confirmation</h2>
-                </div>
-                <div class="p-6">
-                    @php $confirmed = $claim->documents_confirmed ?? []; @endphp
-                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-                        @foreach(\App\Models\Claim::documentTypes() as $value => $label)
-                            <div class="flex items-center gap-2">
-                                @if(in_array($value, $confirmed))
-                                    <div class="w-5 h-5 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center shrink-0">
-                                        <svg class="w-3 h-3 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                    </div>
-                                    <span class="text-xs text-gray-700 dark:text-gray-300 line-through opacity-75">{{ $label }}</span>
-                                @else
-                                    <div class="w-5 h-5 rounded-full border-2 border-gray-300 dark:border-gray-600 shrink-0"></div>
-                                    <span class="text-xs text-gray-500 dark:text-gray-400">{{ $label }}</span>
-                                @endif
-                            </div>
-                        @endforeach
-                    </div>
-
-                    @php $otherDocs = $claim->other_documents ?? []; @endphp
-                    @if(count($otherDocs) > 0)
-                        <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700">
-                            <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Other Documents</p>
-                            <div class="flex flex-wrap gap-2">
-                                @foreach($otherDocs as $doc)
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                        {{ $doc }}
-                                    </span>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
-                </div>
-            </div>
         </div>
 
         {{-- Sidebar --}}
@@ -266,41 +226,7 @@
                 </div>
             @endif
 
-            @if($isAdmin)
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-5">
-                    <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Admin Actions</p>
-                    <form method="POST" action="{{ route('claims.update-status', $claim) }}" class="mt-3 space-y-3">
-                        @csrf
-                        @method('PATCH')
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Update Status</label>
-                            <select name="status" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                @foreach(\App\Models\Claim::statuses() as $value => $label)
-                                    <option value="{{ $value }}" {{ $claim->status == $value ? 'selected' : '' }}>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Settlement Amount (KES)</label>
-                            <input type="number" name="settlement_amount" value="{{ old('settlement_amount', $claim->settlement_amount) }}" step="0.01"
-                                   class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Settlement Notes</label>
-                            <textarea name="settlement_notes" rows="2"
-                                      class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('settlement_notes', $claim->settlement_notes) }}</textarea>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Admin Notes</label>
-                            <textarea name="admin_notes" rows="2"
-                                      class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('admin_notes', $claim->admin_notes) }}</textarea>
-                        </div>
-                        <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-blue-500 hover:bg-blue-400 text-white rounded-lg transition">
-                            Update Claim
-                        </button>
-                    </form>
-                </div>
-            @endif
+
         </div>
     </div>
 </div>

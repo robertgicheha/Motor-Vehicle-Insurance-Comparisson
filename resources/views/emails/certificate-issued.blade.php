@@ -1,4 +1,5 @@
 <x-emails.process-notification
+    :message="$message"
     title="Sticker Request"
     :subtitle="'Reference ' . $sticker_number . ' · ' . config('app.name')"
 >
@@ -8,28 +9,6 @@
         <p>A new motor insurance sticker has been requested on behalf of the corporate client below. The KYC documents have been uploaded and scanned. Please review the client and vehicle details below, together with the attached quotation, and respond to this email thread with the sticker and policy document.</p>
     @else
         <p>A new motor insurance sticker has been requested for the individual client below. The KYC documents have been uploaded and scanned. Please review the client and vehicle details below, together with the attached quotation, and respond to this email thread with the sticker and policy document.</p>
-    @endif
-
-    @if(!empty($customer))
-        <h2>Customer Details</h2>
-        <table class="details">
-            <tr>
-                <td>Customer Name</td>
-                <td>{{ $customer['name'] ?? 'N/A' }}</td>
-            </tr>
-            <tr>
-                <td>Customer Email</td>
-                <td>{{ $customer['email'] ?? 'N/A' }}</td>
-            </tr>
-            <tr>
-                <td>Customer Phone</td>
-                <td>{{ $customer['phone'] ?? 'N/A' }}</td>
-            </tr>
-            <tr>
-                <td>Client Type</td>
-                <td>{{ $client_type_label }}</td>
-            </tr>
-        </table>
     @endif
 
     <div class="highlight">
@@ -56,13 +35,6 @@
         <tr><td>Quotation Number</td><td>{{ $quotation_number }}</td></tr>
         <tr><td>Requested At</td><td>{{ $issued_at }}</td></tr>
     </table>
-
-    @if($admin_notes)
-        <div class="note">
-            <strong>Admin notes:</strong><br>
-            {{ $admin_notes }}
-        </div>
-    @endif
 
     <h2>Attached Documents</h2>
     <p>The quotation and the client's scanned KYC documents are attached for your perusal. Please respond to this thread with the sticker and policy document.</p>

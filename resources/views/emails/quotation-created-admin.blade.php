@@ -1,4 +1,5 @@
 <x-emails.process-notification
+    :message="$message"
     title="New Quotation Created"
     :subtitle="'Quotation ' . $quotation->quotation_number"
 >

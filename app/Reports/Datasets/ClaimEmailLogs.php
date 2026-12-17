@@ -25,7 +25,7 @@ class ClaimEmailLogs extends Dataset
 
     public function columns(): array
     {
-        return [['Date'], ['Claim #'], ['Type'], ['Subject'], ['Status'], ['Triggered By'], ['Error']];
+        return [['Date'], ['Claim ID'], ['Type'], ['Subject'], ['Status'], ['Triggered By'], ['Error']];
     }
 
     private function query(Request $request)

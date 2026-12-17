@@ -158,8 +158,8 @@
     @endphp
 
     <div class="section-title">Premium Total</div>
-    <table>
-        <thead><tr><th>Description</th><th style="text-align:right">Rate</th><th style="text-align:right">Amount (KES)</th></tr></thead>
+    <table class="pdf-uniform">
+        <thead><tr><th>Description</th><th style="text-align:right">Rate / Additional Info</th><th style="text-align:right">Amount (KES)</th></tr></thead>
         <tbody>
             <tr><td>Estimated Vehicle Value</td><td style="text-align:right">—</td><td style="text-align:right;font-weight:bold">{{ number_format($quotation->car_valuation, 2) }}</td></tr>
             <tr><td>Basic Annual Premium</td><td style="text-align:right">{{ \App\Models\Rate::fmtPercent($_premRateApplied) }}%</td><td style="text-align:right">{{ number_format($_breakdown['basic_premium'] ?? $quotation->premium, 2) }}</td></tr>
@@ -192,14 +192,14 @@
 
     @if($_benefitsItems->isNotEmpty())
     <div class="section-title">BENEFITS / COVER LIMITS</div>
-    <table>
-        <thead><tr><th>Benefit</th><th style="text-align:right">Rate</th><th style="text-align:right">Limit (KES)</th></tr></thead>
+    <table class="pdf-uniform">
+        <thead><tr><th>Benefit</th><th style="text-align:right">Rate / Additional Info</th><th style="text-align:right">Limit (KES)</th></tr></thead>
         <tbody>
         @foreach($_benefitsItems as $r)
             <tr>
                 <td>{{ $r->item_name }}</td>
-                <td style="text-align:right">{{ (float) $r->percentage > 0 ? \App\Models\Rate::fmtPercent($r->percentage).'%' : '—' }}</td>
-                <td style="text-align:right">{{ $r->value > 0 ? number_format($r->value, 0) : ($r->notes ?: '—') }}</td>
+                <td style="text-align:right">{{ (float) $r->percentage > 0 ? \App\Models\Rate::fmtPercent($r->percentage).'%' : ($r->notes ?: 'Covered') }}</td>
+                <td style="text-align:right">{{ $r->value > 0 ? number_format($r->value, 0) : '—' }}</td>
             </tr>
         @endforeach
         </tbody>
@@ -208,13 +208,14 @@
 
     @if($_thirdPartyItems->isNotEmpty())
     <div class="section-title">THIRD PARTY LIMITS OF LIABILITY</div>
-    <table>
-        <thead><tr><th>Cover</th><th style="text-align:right">Limit (KES)</th></tr></thead>
+    <table class="pdf-uniform">
+        <thead><tr><th>Cover</th><th style="text-align:right">Rate / Additional Info</th><th style="text-align:right">Limit (KES)</th></tr></thead>
         <tbody>
         @foreach($_thirdPartyItems as $r)
             <tr>
                 <td>{{ $r->item_name }}</td>
-                <td style="text-align:right">{{ $r->value > 0 ? number_format($r->value, 0) : ($r->notes ?: '—') }}</td>
+                <td style="text-align:right">{{ (float) $r->percentage > 0 ? \App\Models\Rate::fmtPercent($r->percentage).'%' : ($r->notes ?: 'Covered') }}</td>
+                <td style="text-align:right">{{ $r->value > 0 ? number_format($r->value, 0) : '—' }}</td>
             </tr>
         @endforeach
         </tbody>
@@ -223,12 +224,13 @@
 
     @if($_excessItems->isNotEmpty())
     <div class="section-title">POLICY EXCESSES</div>
-    <table>
-        <thead><tr><th>Excess Type</th><th style="text-align:right">Excess Amount</th></tr></thead>
+    <table class="pdf-uniform">
+        <thead><tr><th>Excess Type</th><th style="text-align:right">Rate / Additional Info</th><th style="text-align:right">Excess Amount</th></tr></thead>
         <tbody>
         @foreach($_excessItems as $r)
             <tr>
                 <td>{{ $r->item_name }}</td>
+                <td style="text-align:right">{{ (float) $r->percentage > 0 ? \App\Models\Rate::fmtPercent($r->percentage).'%' : ($r->notes ?: 'Standard') }}</td>
                 <td style="text-align:right">{{ $fmtRateValue($r) ?: 'Not Applicable' }}</td>
             </tr>
         @endforeach
@@ -238,12 +240,13 @@
 
     @if($_specialConditionItems->isNotEmpty())
     <div class="section-title">SPECIAL CONDITIONS</div>
-    <table>
-        <thead><tr><th>Condition</th><th style="text-align:right">Status / Details</th></tr></thead>
+    <table class="pdf-uniform">
+        <thead><tr><th>Condition</th><th style="text-align:right">Rate / Additional Info</th><th style="text-align:right">Status / Details</th></tr></thead>
         <tbody>
         @foreach($_specialConditionItems as $r)
             <tr>
                 <td>{{ $r->item_name }}</td>
+                <td style="text-align:right">{{ (float) $r->percentage > 0 ? \App\Models\Rate::fmtPercent($r->percentage).'%' : 'Policy condition' }}</td>
                 <td style="text-align:right;font-size:6.8px">{{ $r->notes ?? '—' }}</td>
             </tr>
         @endforeach
@@ -258,16 +261,17 @@
     @endphp
 
     <div class="section-title">ADDITIONAL INFO</div>
-    <table>
+    <table class="pdf-uniform">
+        <thead><tr><th>Item</th><th style="text-align:right">Rate / Additional Info</th><th style="text-align:right">Details</th></tr></thead>
         <tbody>
             @if($_excessProtectorPDF)
-            <tr><td style="font-weight:bold">Excess Protector</td><td style="text-align:right;font-size:6.8px">{{ $_excessProtectorPDF->notes ?? '—' }}</td></tr>
+            <tr><td style="font-weight:bold">Excess Protector</td><td style="text-align:right">{{ (float) $_excessProtectorPDF->percentage > 0 ? \App\Models\Rate::fmtPercent($_excessProtectorPDF->percentage).'%' : 'Benefit' }}</td><td style="text-align:right;font-size:6.8px">{{ $_excessProtectorPDF->notes ?? '—' }}</td></tr>
             @endif
             @if($_geoAreaPDF)
-            <tr><td style="font-weight:bold">Geographical Area</td><td style="text-align:right;font-size:6.8px">{{ $_geoAreaPDF->notes ?? ($_geoAreaPDF->value > 0 ? 'KES ' . number_format($_geoAreaPDF->value, 0) : '—') }}</td></tr>
+            <tr><td style="font-weight:bold">Geographical Area</td><td style="text-align:right">{{ (float) $_geoAreaPDF->percentage > 0 ? \App\Models\Rate::fmtPercent($_geoAreaPDF->percentage).'%' : 'Region' }}</td><td style="text-align:right;font-size:6.8px">{{ $_geoAreaPDF->notes ?? ($_geoAreaPDF->value > 0 ? 'KES ' . number_format($_geoAreaPDF->value, 0) : '—') }}</td></tr>
             @endif
             @foreach($_optionalBenefitsPDF as $r)
-            <tr><td style="font-weight:bold">{{ $r->item_name }}</td><td style="text-align:right;font-size:6.8px">{{ $r->notes ?: ($r->value > 0 ? 'KES ' . number_format($r->value, 0) : '—') }}</td></tr>
+            <tr><td style="font-weight:bold">{{ $r->item_name }}</td><td style="text-align:right">{{ (float) $r->percentage > 0 ? \App\Models\Rate::fmtPercent($r->percentage).'%' : 'Optional' }}</td><td style="text-align:right;font-size:6.8px">{{ $r->notes ?: ($r->value > 0 ? 'KES ' . number_format($r->value, 0) : '—') }}</td></tr>
             @endforeach
         </tbody>
     </table>

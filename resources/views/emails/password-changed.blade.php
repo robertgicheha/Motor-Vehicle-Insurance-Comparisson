@@ -1,4 +1,5 @@
 <x-emails.process-notification
+    :message="$message"
     :title="$eventLabel"
     :subtitle="'Account security update for ' . $username"
 >

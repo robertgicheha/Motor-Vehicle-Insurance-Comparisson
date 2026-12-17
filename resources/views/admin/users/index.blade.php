@@ -41,7 +41,7 @@
             </div>
     </div>
 
-    @if(session('generated_password'))
+    @if(session('generated_password') && session('generated_password_for'))
         <div class="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 px-6 py-5 shadow-sm fade-in">
             <div class="flex items-center justify-between gap-4 flex-wrap">
                 <div class="flex items-center gap-3">
@@ -49,13 +49,8 @@
                         <svg class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                     </div>
                     <div>
-                        @if(session('generated_password_for'))
-                            <p class="text-sm font-bold text-emerald-600 dark:text-emerald-400">Password reset for {{ session('generated_password_for') }}</p>
-                            <p class="text-xs text-emerald-500/70 mt-0.5">Share this new password with the user — it will not be shown again. It expires in 30 days.</p>
-                        @else
-                            <p class="text-sm font-bold text-emerald-600 dark:text-emerald-400">User created successfully!</p>
-                            <p class="text-xs text-emerald-500/70 mt-0.5">Login username is generated from the branch. Save this password — it will not be shown again.</p>
-                        @endif
+                        <p class="text-sm font-bold text-emerald-600 dark:text-emerald-400">Password reset for {{ session('generated_password_for') }}</p>
+                        <p class="text-xs text-emerald-500/70 mt-0.5">Share this new password with the user — it will not be shown again. It expires in 30 days.</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -102,48 +97,60 @@
     </div>
 
     {{-- ─── CARDS GRID ─────────────────────────────────────────────────────── --}}
-    <div>
-        <div class="flex items-center justify-between mb-3">
+    <div x-data="{ density: 10 }">
+        <style>
+            #cardsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            @media (min-width: 640px) { #cardsGrid { grid-template-columns: repeat(var(--density, 10), minmax(0, 1fr)); } }
+        </style>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
             <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Directory</p>
-            <span class="text-xs text-gray-400">Showing {{ min($users->count(), 15) }} of {{ $totalUsers }}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-medium text-gray-400 mr-1">Cards per row</span>
+                <template x-for="n in [4, 6, 8, 9, 10]" :key="n">
+                    <button type="button" @click="density = n"
+                        :class="density === n ? 'bg-[#263B8B] text-white border-[#263B8B]' : 'bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:border-[#263B8B]'"
+                        class="w-7 h-7 inline-flex items-center justify-center text-[10px] font-bold rounded-md border transition"
+                        x-text="n"></button>
+                </template>
+            </div>
         </div>
 
-        <div class="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6 gap-3" id="cardsGrid">
-            @foreach($users->take(15) as $u)
-            <div class="aspect-square bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center gap-1.5 p-3 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 transition group cursor-pointer"
+        <div class="grid gap-1.5" id="cardsGrid" :style="'--density:' + density">
+            @foreach($users as $u)
+            <div class="aspect-square overflow-hidden bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center gap-0.5 p-1.5 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 transition group cursor-pointer"
                  title="{{ $u->username }}">
                 {{-- Avatar --}}
                 <div class="relative">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold select-none">
+                    <div class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-[9px] font-bold select-none">
                         {{ strtoupper(substr($u->username, 0, 2)) }}
                     </div>
                     @if($u->isOnline())
-                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-white dark:border-gray-800 rounded-full"></span>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-1.5 h-1.5 bg-emerald-500 border border-white dark:border-gray-800 rounded-full"></span>
                     @endif
                 </div>
                 {{-- Username --}}
-                <p class="text-[11px] font-mono font-semibold text-gray-800 dark:text-white text-center leading-tight line-clamp-1 w-full">{{ $u->username }}</p>
+                <p class="text-[8px] font-mono font-semibold text-gray-800 dark:text-white text-center leading-tight line-clamp-1 w-full">{{ $u->username }}</p>
                 {{-- Role badge --}}
                 @php $firstRole = $u->roles->first(); @endphp
                 @if($firstRole)
-                    <span class="text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 leading-none">{{ $firstRole->name }}</span>
+                    <span class="text-[7px] font-medium px-1 py-0 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 leading-none">{{ $firstRole->name }}</span>
                 @endif
                 {{-- Status dot --}}
-                <span class="inline-flex items-center gap-1 text-[9px] {{ $u->is_active ? 'text-emerald-600' : 'text-rose-500' }}">
-                    <span class="w-1.5 h-1.5 rounded-full {{ $u->is_active ? 'bg-emerald-500' : 'bg-rose-400' }}"></span>
+                <span class="inline-flex items-center gap-0.5 text-[7px] {{ $u->is_active ? 'text-emerald-600' : 'text-rose-500' }}">
+                    <span class="w-1 h-1 rounded-full {{ $u->is_active ? 'bg-emerald-500' : 'bg-rose-400' }}"></span>
                     {{ $u->is_active ? 'Active' : 'Inactive' }}
                 </span>
                 {{-- Quick actions on hover --}}
-                <div class="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition">
-                    <a href="{{ route('admin.users.edit', $u) }}" class="text-[9px] font-medium text-blue-600 hover:underline">Edit</a>
+                <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition">
+                    <a href="{{ route('admin.users.edit', $u) }}" class="text-[7px] font-medium text-blue-600 hover:underline">Edit</a>
                     <span class="text-gray-300 dark:text-gray-600">·</span>
-                    <a href="{{ route('admin.users.toggle-status', $u) }}" class="text-[9px] font-medium {{ $u->is_active ? 'text-rose-500' : 'text-emerald-600' }} hover:underline">
+                    <a href="{{ route('admin.users.toggle-status', $u) }}" class="text-[7px] font-medium {{ $u->is_active ? 'text-rose-500' : 'text-emerald-600' }} hover:underline">
                         {{ $u->is_active ? 'Disable' : 'Enable' }}
                     </a>
                     <span class="text-gray-300 dark:text-gray-600">·</span>
                     <form action="{{ route('admin.users.reset-password', $u) }}" method="POST" onsubmit="return confirm('Reset password for {{ $u->username }}? A new password will be generated.')" class="inline">
                         @csrf
-                        <button type="submit" class="text-[9px] font-medium text-amber-600 hover:underline">Reset</button>
+                        <button type="submit" class="text-[7px] font-medium text-amber-600 hover:underline">Reset</button>
                     </form>
                 </div>
             </div>

@@ -42,3 +42,5 @@ Schedule::command('logs:prune --days=30')->dailyAt('02:30');
 
 // Password lifecycle emails: warn before expiry and again once expired.
 Schedule::command('passwords:send-expiry-notices --days=7')->dailyAt('08:00');
+
+Schedule::command('stickers:check-replies')->everyFiveMinutes()->withoutOverlapping();

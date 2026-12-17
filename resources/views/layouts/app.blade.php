@@ -13,8 +13,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ config('app.name', 'Motor Vehicle Insurance Dashboard') }}</title>
-    <link rel="icon" type="image/x-icon" href="{{ asset('Favicon.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('Favicon.png') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon-lolc.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-lolc.png') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @php

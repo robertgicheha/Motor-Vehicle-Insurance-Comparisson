@@ -1,4 +1,5 @@
 <x-emails.process-notification
+    :message="$message"
     title="Password Expiry Notice"
     :subtitle="'Account security notice for ' . $username"
 >

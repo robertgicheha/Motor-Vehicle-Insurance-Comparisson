@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="{{ asset('favicon-lolc.png') }}">
 <title>Certificate {{ $sticker->sticker_number }} | LOLC Microfinance Bank</title>
 <link rel="stylesheet" href="{{ asset('css/home.css') }}">
 </head>
@@ -52,7 +53,7 @@
       <h4>Certificate Info</h4>
       <div class="summary-row"><span>Number</span><span>{{ $sticker->sticker_number }}</span></div>
       <div class="summary-row"><span>Company</span><span>{{ $sticker->company->name }}</span></div>
-      <div class="summary-row"><span>Status</span><span class="badge badge-active">{{ ucfirst($sticker->status) }}</span></div>
+      <div class="summary-row"><span>Status</span><span class="badge badge-active">{{ $sticker->display_status }}</span></div>
       <div class="summary-row"><span>Downloads</span><span>{{ $sticker->download_count ?? 0 }}</span></div>
       <div class="summary-row"><span>Generated</span><span>{{ $sticker->generated_at?->format('d M Y, h:i A') ?? $sticker->created_at->format('d M Y, h:i A') }}</span></div>
     </div>
@@ -121,7 +122,7 @@
     </div>
     <div class="footer-col">
       <h5>Contact</h5>
-      <a href="#">6th Floor, 9 West</a><a href="#">Ring Road Parklands</a><a href="#">Nairobi, Kenya</a><a href="#">www.micglobalrisks.com</a>
+      <a href="#">Head Office, Westpark Towers</a><a href="#">Mpesi Lane off Muthithi Road</a><a href="#">www.micglobalrisks.com</a>
     </div>
   </div>
   <div class="footer-bottom">

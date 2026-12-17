@@ -27,7 +27,7 @@ class StickerSettingsController extends Controller
             'total_sent' => StickerEmailLog::where('type', 'outbound_to_underwriter')->where('status', 'sent')->count(),
             'total_delivered' => StickerEmailLog::where('type', 'outbound_to_underwriter')->where('status', 'delivered')->count(),
             'total_failed' => StickerEmailLog::where('type', 'outbound_to_underwriter')->whereIn('status', ['failed', 'bounced'])->count(),
-            'pending_responses' => Sticker::where('status', 'issued')->whereNull('response_received_at')->count(),
+            'pending_responses' => Sticker::whereIn('status', ['processing', 'issued'])->whereNull('response_received_at')->count(),
         ];
 
         $emailConfig = EmailSetting::whereIn('key', [
@@ -56,7 +56,7 @@ class StickerSettingsController extends Controller
             'total_sent' => StickerEmailLog::where('type', 'outbound_to_underwriter')->where('status', 'sent')->count(),
             'total_delivered' => StickerEmailLog::where('type', 'outbound_to_underwriter')->where('status', 'delivered')->count(),
             'total_failed' => StickerEmailLog::where('type', 'outbound_to_underwriter')->whereIn('status', ['failed', 'bounced'])->count(),
-            'pending_responses' => Sticker::where('status', 'issued')->whereNull('response_received_at')->count(),
+            'pending_responses' => Sticker::whereIn('status', ['processing', 'issued'])->whereNull('response_received_at')->count(),
         ];
 
         $emailConfig = EmailSetting::whereIn('key', [
@@ -158,6 +158,10 @@ class StickerSettingsController extends Controller
             'response_status' => $validated['response_status'],
             'response_notes' => $validated['response_notes'],
         ];
+
+        if (in_array($validated['response_status'], ['received', 'processing', 'completed'], true) && ! $sticker->reply_received_at) {
+            $data['reply_received_at'] = now();
+        }
 
         if ($validated['response_status'] === 'completed') {
             $sticker->update([

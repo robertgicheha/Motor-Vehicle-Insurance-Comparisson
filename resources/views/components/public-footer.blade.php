@@ -31,9 +31,8 @@
     </div>
     <div>
       <h5 class="text-[11px] font-bold uppercase tracking-widest text-white/50 mb-3.5">Contact</h5>
-      <a href="#" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">6th Floor, 9 West</a>
-      <a href="#" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">Ring Road Parklands</a>
-      <a href="#" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">Nairobi, Kenya</a>
+        <a href="#" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">Head Office, Westpark Towers</a>
+        <a href="#" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">Mpesi Lane off Muthithi Road</a>
       <a href="#" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">www.micglobalrisks.com</a>
     </div>
   </div>

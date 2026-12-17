@@ -1,5 +1,5 @@
 <x-app-layout>
-<div class="max-w-7xl mx-auto space-y-6 pt-10 fade-in" x-data="claimForm()">
+<div class="space-y-6 pt-10 fade-in" x-data="claimForm()">
     <div class="rounded-2xl bg-micblue px-6 py-7 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
@@ -132,7 +132,7 @@
                      record has them if available. --}}
                 <input type="hidden" name="vehicle_color" x-bind:value="vehicle.color">
                 <input type="hidden" name="engine_number" x-bind:value="vehicle.engine_number">
-                <input type="hidden" name="chassis_number" x-bind:value="vehicle.chassis_number">
+                <input type="hidden" id="chassis_number" name="chassis_number" x-bind:value="vehicle.chassis_number">
                 <input type="hidden" name="cover_type" x-bind:value="vehicle.cover_type">
             </div>
         </div>

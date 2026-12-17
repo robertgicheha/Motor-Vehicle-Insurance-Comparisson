@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+<link rel="icon" type="image/png" href="{{ asset('favicon-lolc.png') }}">
     <title>Insurance Certificate - {{ $sticker->sticker_number }}</title>
     <style>
         @page { size: A4 portrait; margin: 10mm; }

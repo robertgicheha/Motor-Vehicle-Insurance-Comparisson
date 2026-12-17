@@ -1,5 +1,5 @@
 <x-app-layout>
-<div class="max-w-5xl mx-auto space-y-6 pt-10 fade-in font-montserrat">
+<div class="space-y-6 pt-10 fade-in font-montserrat">
 
     {{-- ─── SUCCESS / ERROR ALERTS ────────────────────────────────────── --}}
     @if(session('success'))
@@ -68,14 +68,15 @@
                         $statusColors = [
                             'pending' => 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
                             'issued' => 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+                            'processing' => 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
                             'completed' => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
                         ];
                         $colorClass = $statusColors[$sticker->status] ?? 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400';
                     @endphp
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold {{ $colorClass }}">{{ ucfirst($sticker->status) }}</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold {{ $colorClass }}">{{ $sticker->display_status }}</span>
                 </div>
                 <div class="flex justify-between items-start gap-3">
-                    <span class="text-gray-400 shrink-0">Issued By</span>
+                    <span class="text-gray-400 shrink-0">Requested By</span>
                     <span class="font-medium text-gray-800 dark:text-white text-right">{{ $sticker->issuedBy->name ?? 'N/A' }}</span>
                 </div>
                 <div class="flex justify-between items-start gap-3">
@@ -234,8 +235,8 @@
                     $turnaround = $sticker->getTurnaroundStatus();
                     $turnaroundLabel = match($turnaround) {
                         'completed' => 'Completed',
-                        'breached' => 'SLA Breached',
-                        'pending_response' => 'Within SLA',
+                        'breached' => 'SLA Breached (2 hours)',
+                        'pending_response' => 'Within SLA (2 hours)',
                         default => 'Pending',
                     };
                     $turnaroundColor = match($turnaround) {
@@ -289,7 +290,7 @@
     @endif
 
     {{-- ─── STATUS: WAITING FOR UNDERWRITER ────────────────────────────── --}}
-    @if($sticker->status === 'pending' || $sticker->status === 'issued')
+    @if($sticker->status === 'pending' || $sticker->status === 'issued' || $sticker->status === 'processing')
     <div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 px-6 py-5 shadow-sm flex items-center gap-4 print:hidden">
         <div class="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 text-amber-500 animate-pulse" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -299,7 +300,7 @@
                 @if($sticker->status === 'pending')
                     Waiting to be issued &mdash; KYC documents uploaded, click Issue to send to underwriter.
                 @else
-                    Sticker request was successfull &mdash; awaiting underwriter response.
+                    Sticker request is processing &mdash; awaiting underwriter response.
                 @endif
             </p>
             @if($sticker->email_sent_at)

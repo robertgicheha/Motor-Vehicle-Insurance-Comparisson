@@ -14,6 +14,9 @@
                         <span x-html="emoji">🌤️</span>
                         <span><span x-text="temp">--</span>°C</span>
                         <span class="text-white/60 hidden sm:inline" id="weather-city">Nairobi</span>
+                        <button type="button" @click="detectLocation()" title="Use my location" class="ml-0.5 text-white/60 hover:text-white transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21s7-5.686 7-11a7 7 0 10-14 0c0 5.314 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        </button>
                     </div>
 
 
@@ -28,30 +31,69 @@
     
 
         {{-- ─── KPI CARDS (4-COLUMN) ────────────────────────────────────── --}}
-        <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3">
-            <a href="{{ route('quotations.index') }}" class="kpi-card p-4 block hover:opacity-80 transition">
+        @php
+            $__periods = [
+                'today' => 'Today',
+                'week' => 'This Week',
+                'month' => 'This Month',
+                'six_months' => 'Last 6 Months',
+            ];
+        @endphp
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <a href="{{ route('quotations.index') }}" class="kpi-card p-4 block hover:opacity-90 transition h-full min-h-[168px]" style="background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);">
                 <div class="accent-bar" style="background:linear-gradient(90deg,#ED1D25,#F4737A)"></div>
-                <p class="kpi-eyebrow">Total Quotations</p>
-                <p class="kpi-value mt-1">{{ $totalQuotations }}</p>
-                <span class="kpi-delta neutral mt-1.5 inline-block">All your quotes</span>
+                <div class="flex items-start justify-between gap-2">
+                    <p class="kpi-eyebrow" style="color:rgba(255,255,255,0.75)">Total Quotation</p>
+                    <span class="text-lg font-extrabold text-white leading-none">{{ $totalQuotations }}</span>
+                </div>
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                    @foreach($__periods as $__key => $__label)
+                        <div class="rounded-lg px-2 py-1.5" style="background:rgba(255,255,255,0.08)">
+                            <span class="block text-[9px] font-medium" style="color:rgba(255,255,255,0.62)">{{ $__label }}</span>
+                            <span class="block text-sm font-bold text-white">{{ $quotationPeriodCounts[$__key] ?? 0 }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </a>
-            <a href="{{ route('quotations.index') }}" class="kpi-card p-4 block hover:opacity-80 transition">
-                <div class="accent-bar" style="background:linear-gradient(90deg,#34d399,#6ee7b7)"></div>
-                <p class="kpi-eyebrow">This Week</p>
-                <p class="kpi-value mt-1">{{ $weeklyQuotations }}</p>
-                <span class="kpi-delta up mt-1.5 inline-block">Generated this week</span>
+            <a href="{{ route('stickers.issue') }}" class="kpi-card p-4 block hover:opacity-90 transition h-full min-h-[168px]" style="background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);">
+                <div class="accent-bar" style="background:linear-gradient(90deg,#ED1D25,#F4737A)"></div>
+                <div class="flex items-start justify-between gap-2">
+                    <p class="kpi-eyebrow" style="color:rgba(255,255,255,0.75)">Stickers Generated</p>
+                    <span class="text-lg font-extrabold text-white leading-none">{{ $totalStickersIssued }}</span>
+                </div>
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                    @foreach($__periods as $__key => $__label)
+                        <div class="rounded-lg px-2 py-1.5" style="background:rgba(255,255,255,0.08)">
+                            <span class="block text-[9px] font-medium" style="color:rgba(255,255,255,0.62)">{{ $__label }}</span>
+                            <span class="block text-sm font-bold text-white">{{ $stickerPeriodCounts[$__key] ?? 0 }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </a>
-            <a href="{{ route('stickers.issue') }}" class="kpi-card p-4 block hover:opacity-80 transition">
-                <div class="accent-bar" style="background:linear-gradient(90deg,#818cf8,#a5b4fc)"></div>
-                <p class="kpi-eyebrow">Stickers</p>
-                <p class="kpi-value mt-1">{{ $stickersCount }}</p>
-                <span class="kpi-delta up mt-1.5 inline-block">Stickers issued</span>
+            <a href="{{ route('admin.claims.index') }}" class="kpi-card p-4 block hover:opacity-90 transition h-full min-h-[168px]" style="background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);">
+                <div class="accent-bar" style="background:linear-gradient(90deg,#ED1D25,#F4737A)"></div>
+                <div class="flex items-start justify-between gap-2">
+                    <p class="kpi-eyebrow" style="color:rgba(255,255,255,0.75)">Claims Logged</p>
+                    <span class="text-lg font-extrabold text-white leading-none">{{ $totalClaims }}</span>
+                </div>
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                    @foreach($__periods as $__key => $__label)
+                        <div class="rounded-lg px-2 py-1.5" style="background:rgba(255,255,255,0.08)">
+                            <span class="block text-[9px] font-medium" style="color:rgba(255,255,255,0.62)">{{ $__label }}</span>
+                            <span class="block text-sm font-bold text-white">{{ $claimPeriodCounts[$__key] ?? 0 }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </a>
-            <a href="{{ route('profile.edit') }}" class="kpi-card p-4 block hover:opacity-80 transition">
-                <div class="accent-bar" style="background:linear-gradient(90deg,#fb7185,#fda4af)"></div>
-                <p class="kpi-eyebrow">Profile</p>
-                <p class="kpi-value mt-1">{{ $profileCompletion }}%</p>
-                <span class="kpi-delta up mt-1.5 inline-block">Profile complete</span>
+            <a href="{{ route('profile.edit') }}" class="kpi-card p-4 block hover:opacity-90 transition h-full min-h-[168px]" style="background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);">
+                <div class="accent-bar" style="background:linear-gradient(90deg,#ED1D25,#F4737A)"></div>
+                <p class="kpi-eyebrow" style="color:rgba(255,255,255,0.75)">Profile</p>
+                <p class="mt-2 text-sm font-bold text-white truncate">{{ auth()->user()->username }}</p>
+                <p class="text-[10px] mt-0.5" style="color:rgba(255,255,255,0.62)">{{ auth()->user()->branch ?: 'Update your account details' }}</p>
+                <span class="inline-flex items-center justify-center gap-1 mt-4 w-full px-3 py-2 text-[10px] font-bold bg-[#ED1D25] hover:bg-[#B6161C] text-white rounded-lg transition">
+                    Edit Profile
+                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </span>
             </a>
         </div>
 
@@ -190,14 +232,14 @@
           <div class="db-kpi-icon" style="color:#fff"><x-icon name="users" class="w-4 h-4" aria-hidden="true" /></div>
           <div class="db-kpi-label" style="color:rgba(255,255,255,0.75)">Total Users</div>
           <div class="db-kpi-value" style="color:#fff">{{ $totalUsers ?? 0 }}</div>
-          <div class="db-kpi-trend trend-neutral" style="color:rgba(255,255,255,0.75)"><x-icon name="users" class="w-3 h-3 inline" /> {{ $activeUsers ?? 0 }} active</div>
+          <div class="db-kpi-trend trend-neutral"><x-icon name="users" class="w-3 h-3 inline" /> {{ $activeUsers ?? 0 }} active</div>
         </a>
 
         <a href="{{ route('quotations.index') }}" class="db-kpi" style="--accent:#ED1D25;--icon-bg:rgba(255,255,255,0.15);background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);cursor:pointer;text-decoration:none;">
           <div class="db-kpi-icon" style="color:#fff"><x-icon name="file-description" class="w-4 h-4" aria-hidden="true" /></div>
           <div class="db-kpi-label" style="color:rgba(255,255,255,0.75)">Total Quotations</div>
           <div class="db-kpi-value" style="color:#fff">{{ $totalQuotations ?? 0 }}</div>
-          <div class="db-kpi-trend trend-up" style="color:rgba(255,255,255,0.75)"><x-icon name="trending-up" class="w-3 h-3 inline" /> +{{ $todayQuotations ?? 0 }} today</div>
+          <div class="db-kpi-trend trend-up"><x-icon name="trending-up" class="w-3 h-3 inline" /> +{{ $todayQuotations ?? 0 }} today</div>
         </a>
 
         <a href="{{ route('admin.claims.index') }}" class="db-kpi" style="--accent:#ED1D25;--icon-bg:rgba(255,255,255,0.15);background-color:#263B8B;border:1px solid rgba(255,255,255,0.12);cursor:pointer;text-decoration:none;">
@@ -247,8 +289,8 @@
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
                 <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                     <div>
-                        <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Recent Quotations</h2>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Latest quotations across the platform</p>
+                        <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Today's Quotations</h2>
+                        <p class="text-[10px] text-gray-400 mt-0.5">Quotations generated today</p>
                     </div>
                     <a href="{{ route('quotations.index') }}" class="text-[10px] font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400">View all</a>
                 </div>

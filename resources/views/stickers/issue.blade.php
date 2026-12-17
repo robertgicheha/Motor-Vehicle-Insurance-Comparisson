@@ -54,14 +54,14 @@
                         <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </div>
                     <div>
-                        <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Search Quotation</h2>
-                        <p class="text-[10px] text-gray-400 mt-0.5">Search by quotation number or vehicle registration</p>
+                        <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Search Sticker</h2>
+                        <p class="text-[10px] text-gray-400 mt-0.5">Search by quotation number, registration, chassis number, engine number</p>
                     </div>
                 </div>
                 <div class="p-5">
                     <div class="flex gap-3">
                         <div class="relative flex-1">
-                            <input type="text" placeholder="e.g. QT-20250101-001, KCA 123B..."
+                            <input type="text" placeholder="Quotation, registration, chassis, or engine..."
                                 class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 pl-9 pr-9"
                                 x-ref="searchInput" @input="onSearchInput()" @keydown.enter="searchQuotation()">
                             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -97,6 +97,7 @@
                                         </div>
                                         <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5" x-text="q.car_make + ' ' + q.car_model + ' (' + q.car_year + ')'"></p>
                                         <p class="text-[10px] text-gray-400 dark:text-gray-500" x-text="q.company + (q.car_registration ? ' | Reg: ' + q.car_registration : '')"></p>
+                                        <p class="text-[10px] text-gray-400 dark:text-gray-500" x-text="'Chassis: ' + (q.chassis_number || 'N/A') + ' | Engine: ' + (q.engine_number || 'N/A')"></p>
                                     </div>
                                     <div class="text-right shrink-0">
                                         <p class="text-xs font-bold text-gray-800 dark:text-white">KES <span x-text="Number(q.total_premium).toLocaleString()"></span></p>
@@ -109,7 +110,7 @@
 
                     <div x-show="searchResults.length === 0 && !searching && !searchError" class="mt-4 text-center py-6 text-gray-400 dark:text-gray-500 text-xs">
                         <svg class="w-8 h-8 mx-auto text-gray-300 dark:text-gray-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                        Type at least 3 characters to search by quotation number or registration
+                        Type at least 3 characters to search by quotation number, registration, chassis, or engine number
                     </div>
                 </div>
             </div>
@@ -382,9 +383,6 @@
                                 </div>
                             </div>
 
-                            <textarea x-model="adminNotes" rows="2" placeholder="Notes for the underwriter (optional)..."
-                                class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 mb-3"></textarea>
-
                             @php
                                 $__consentText = config('consent.sticker_text');
                                 $__consentParts = explode('Data Protection Policy', $__consentText, 2);
@@ -543,7 +541,6 @@ function certificateIssue() {
         otherDocuments: [],
         uploading: { id_copy: false, kra_pin: false, logbook: false },
         issuing: false,
-        adminNotes: '',
         consent: {{ old('consent') ? 'true' : 'false' }},
         consentError: '',
         searchTimeout: null,
@@ -1026,7 +1023,6 @@ function certificateIssue() {
             // is written to disk.
             const formData = new FormData();
             formData.append('quotation_id', this.selectedQuotation.id);
-            formData.append('admin_notes', this.adminNotes || '');
             formData.append('consent', this.consent ? '1' : '');
             formData.append('customer_name', this.customerName || '');
             formData.append('customer_email', this.customerEmail || '');

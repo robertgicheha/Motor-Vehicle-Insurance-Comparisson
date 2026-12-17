@@ -1,4 +1,4 @@
-<x-emails.process-notification :title="$title" :subtitle="$intro">
+<x-emails.process-notification :title="$title" :subtitle="$intro" :message="$message">
     @if($highlightLabel)
         <div class="highlight">
             <div class="label">{{ $highlightLabel }}</div>

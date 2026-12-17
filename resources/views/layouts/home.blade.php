@@ -194,7 +194,7 @@
 <meta name="msapplication-TileImage"   content="{{ asset('favicon-lolc.png') }}">
 <meta name="msapplication-config"      content="{{ asset('browserconfig.xml') }}">
 
-<link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/home.css') }}">
 
 
 <!-- ═══════════════════════════════════════
@@ -212,7 +212,7 @@
 
 <!-- Stylesheet -->
 
-<link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/home.css') }}">
 @vite(['resources/css/app.css'])
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
@@ -1574,7 +1574,8 @@
       <p style="font-size:13px;color:#6b7280;line-height:1.6">Log a motor vehicle claim on behalf of a customer, attach supporting documents, and track its status through to resolution.</p>
     </div>
   </div>
-</section>
+</s
+ection>
 
 
 

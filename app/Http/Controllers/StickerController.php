@@ -145,7 +145,7 @@ class StickerController extends Controller
             'car_make' => $quotation->car_make,
             'car_model' => $quotation->car_model,
             'car_year' => $quotation->car_year,
-            'chassis_number' => $quotation->chassis_number,
+            'chassis_number' => $quotation->resolved_chassis_number,
             'engine_number' => $quotation->engine_number,
             'color' => $quotation->color,
             'car_valuation' => $quotation->car_valuation,

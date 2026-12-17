@@ -85,7 +85,7 @@ class CertificateIssuedMail extends Mailable
                 'make' => $this->sticker->car_make ?: 'N/A',
                 'model' => $this->sticker->car_model ?: 'N/A',
                 'registration' => $this->sticker->vehicle_registration ?? 'N/A',
-                'chassis_number' => $this->sticker->chassis_number ?: 'N/A',
+                'chassis_number' => $this->sticker->chassis_number ?: ($quotation?->resolved_chassis_number ?: 'N/A'),
                 'engine_number' => $this->sticker->engine_number ?: 'N/A',
                 'year' => $this->sticker->car_year,
                 'valuation' => number_format((float) $this->sticker->car_valuation, 2),

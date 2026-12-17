@@ -6,7 +6,7 @@
             <div>
                 <p class="text-[10px] font-semibold uppercase tracking-widest text-blue-400">Stickers</p>
                 <h1 class="mt-0.5 text-xl font-bold text-white">Update Sticker</h1>
-                <p class="mt-0.5 text-xs text-slate-400">Mark a sticker as completed and generate the sticker PDF</p>
+                <p class="mt-0.5 text-xs text-slate-400">Record the underwriter sticker number and mark the request as issued</p>
             </div>
         </div>
     </div>
@@ -56,7 +56,7 @@
                                 </div>
                                 <span class="text-[8px] font-semibold px-1.5 py-0.5 rounded-full shrink-0"
                                       :class="r.is_completed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'"
-                                      x-text="r.is_completed ? 'COMPLETED' : 'ISSUED'"></span>
+                                      x-text="r.is_completed ? 'ISSUED' : 'PROCESSING'"></span>
                             </div>
                         </div>
                     </template>
@@ -74,8 +74,8 @@
                     <div class="flex items-center gap-2">
                         <button x-show="searchResults.length > 1" type="button" @click="foundSticker = null" class="text-[10px] font-semibold text-blue-600 hover:text-blue-800 dark:text-blue-400">&larr; Back to results</button>
                         <span class="text-[9px] font-semibold px-2 py-0.5 rounded-full"
-                              :class="foundSticker?.is_completed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : (foundSticker?.status === 'issued' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400')"
-                              x-text="foundSticker?.is_completed ? 'Completed' : (foundSticker?.status === 'issued' ? 'Issued - Ready to Complete' : foundSticker?.status)"></span>
+                              :class="foundSticker?.is_completed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : ((foundSticker?.status === 'processing' || foundSticker?.status === 'issued') ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400')"
+                              x-text="foundSticker?.is_completed ? 'Issued' : ((foundSticker?.status === 'processing' || foundSticker?.status === 'issued') ? 'Processing - Ready to Issue' : foundSticker?.status)"></span>
                     </div>
                 </div>
                 <div class="p-5">
@@ -128,12 +128,12 @@
                             <div class="flex items-center gap-2">
                                 <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 <div>
-                                    <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Already Completed</p>
-                                    <p class="text-[10px] text-emerald-600 dark:text-emerald-500">This sticker was completed by <span x-text="foundSticker?.completed_by" class="font-semibold"></span> on <span x-text="foundSticker?.completed_at" class="font-semibold"></span>. It cannot be overridden.</p>
+                                    <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Already Issued</p>
+                                    <p class="text-[10px] text-emerald-600 dark:text-emerald-500">This sticker was issued by <span x-text="foundSticker?.completed_by" class="font-semibold"></span> on <span x-text="foundSticker?.completed_at" class="font-semibold"></span>. It cannot be overridden.</p>
                                 </div>
                             </div>
                         </div>
-                        <div x-show="!foundSticker?.is_completed && foundSticker?.status === 'issued'" class="space-y-3">
+                        <div x-show="!foundSticker?.is_completed && (foundSticker?.status === 'processing' || foundSticker?.status === 'issued')" class="space-y-3">
                             <div class="bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-700 rounded-xl p-3">
                                 <label class="block text-[10px] font-semibold text-amber-800 dark:text-amber-400 mb-1">Sticker Number (from the underwriter's reply attachment) <span class="text-red-500">*</span></label>
                                 <input type="text" x-model="underwriterStickerNo" placeholder="Enter the sticker number from the underwriter's document"
@@ -144,7 +144,7 @@
                                 class="w-full inline-flex items-center justify-center px-4 py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white text-xs font-bold rounded-lg transition-all duration-200 disabled:opacity-50 shadow-md hover:shadow-lg">
                                 <svg x-show="!completing" class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 <svg x-show="completing" class="animate-spin w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-                                <span x-text="completing ? 'Completing...' : 'Mark as Completed'"></span>
+                                <span x-text="completing ? 'Issuing...' : 'Mark as Issued'"></span>
                             </button>
                         </div>
                     </div>
@@ -191,7 +191,7 @@
                                             <p class="text-[11px] font-bold text-gray-800 dark:text-white">{{ $sticker->quotation?->quotation_number ?: $sticker->vehicle_registration ?: 'No reference' }}</p>
                                             <p class="text-[10px] text-gray-500 dark:text-gray-400">{{ $sticker->car_make }} {{ $sticker->car_model }}</p>
                                         </div>
-                                        <span class="text-[8px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 shrink-0">ISSUED</span>
+                                        <span class="text-[8px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 shrink-0">PROCESSING</span>
                                     </div>
                                 </div>
                             @endforeach
@@ -279,7 +279,7 @@ function updateStickerApp() {
                     if (typeof showToastSuccess === 'function') showToastSuccess(data.message);
                     else alert(data.message);
                 } else {
-                    this.searchError = data.error || 'Failed to complete sticker.';
+                    this.searchError = data.error || 'Failed to issue sticker.';
                     if (typeof showToastError === 'function') showToastError(data.error);
                     else alert(data.error);
                 }

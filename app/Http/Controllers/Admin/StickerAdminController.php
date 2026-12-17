@@ -24,7 +24,7 @@ class StickerAdminController extends Controller
             'total_downloads' => Sticker::sum('download_count'),
             'emails_sent' => StickerEmailLog::where('type', 'outbound_to_underwriter')->where('status', 'sent')->count(),
             'emails_failed' => StickerEmailLog::where('type', 'outbound_to_underwriter')->whereIn('status', ['failed', 'bounced'])->count(),
-            'pending_responses' => Sticker::where('status', 'issued')->whereNull('response_received_at')->count(),
+            'pending_responses' => Sticker::whereIn('status', ['processing', 'issued'])->whereNull('response_received_at')->count(),
         ];
 
         $byCompany = Company::active()
@@ -102,7 +102,7 @@ class StickerAdminController extends Controller
 
         $stickers = $query->paginate(20)->appends($request->query());
         $companies = Company::active()->get();
-        $statuses = ['pending' => 'Pending', 'issued' => 'Issued', 'completed' => 'Completed'];
+        $statuses = ['pending' => 'Pending', 'processing' => 'Processing', 'issued' => 'Issued', 'completed' => 'Completed'];
 
         $byCompany = Company::active()
             ->withCount(['stickers' => fn ($q) => $view === 'mine' ? $q->where('issued_by', auth()->id()) : $q])
@@ -121,7 +121,7 @@ class StickerAdminController extends Controller
     public function updateStickerForm(Request $request)
     {
         $stickers = Sticker::with(['company', 'issuedBy', 'completedBy', 'quotation'])
-            ->where('status', 'issued')
+            ->whereIn('status', ['processing', 'issued'])
             ->latest()
             ->paginate(20);
 
@@ -202,7 +202,7 @@ class StickerAdminController extends Controller
         if ($sticker->status === 'completed') {
             return response()->json([
                 'success' => false,
-                'error' => 'This sticker has already been completed by '.($sticker->completedBy?->name ?? 'Unknown').' on '.$sticker->generated_at?->format('d M Y H:i').'. It cannot be overridden.',
+                'error' => 'This sticker has already been issued by '.($sticker->completedBy?->name ?? 'Unknown').' on '.$sticker->generated_at?->format('d M Y H:i').'. It cannot be overridden.',
             ]);
         }
 
@@ -223,11 +223,11 @@ class StickerAdminController extends Controller
             'completed_by' => $user->id,
             'generated_at' => now()->toISOString(),
         ]);
-        AuditService::activity('sticker_completed', "Sticker {$sticker->sticker_number} marked as completed by {$user->name}. Certificate generated.");
+        AuditService::activity('sticker_issued', "Sticker {$sticker->sticker_number} marked as issued by {$user->name}. Certificate generated.");
 
         return response()->json([
             'success' => true,
-            'message' => "Sticker {$sticker->sticker_number} marked as completed successfully.",
+            'message' => "Sticker {$sticker->sticker_number} marked as issued successfully.",
         ]);
     }
 

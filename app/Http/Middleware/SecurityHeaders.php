@@ -49,7 +49,7 @@ class SecurityHeaders
                 "font-src 'self' https://fonts.gstatic.com data:",
                 "img-src 'self' data: https:",
                 "connect-src 'self' https://cdn.jsdelivr.net https://www.google.com https://www.gstatic.com",
-                'frame-src https://www.google.com',
+                "frame-src 'self' https://www.google.com",
                 "object-src 'none'",
                 "base-uri 'self'",
                 "form-action 'self'",

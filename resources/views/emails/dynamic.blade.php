@@ -44,9 +44,9 @@
             <div class="lh-address">{{ $config['address'] }}<br>{{ $config['website'] }}</div>
             <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:10px;">
                 <tr>
-                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya-email.png')) }}" alt="LOLC Microfinance Bank" style="max-height:26px;max-width:100px"></td>
+                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya-email.png')) }}" alt="LOLC Microfinance Bank" style="width:180px;max-width:100%;height:auto"></td>
                     <td style="padding:0 5px;vertical-align:middle;color:rgba(255,255,255,.7);font-size:6px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">In partnership with</td>
-                    <td style="vertical-align:middle;"><span style="display:inline-block;background:#fff;border-radius:3px;padding:2px 4px;"><img src="{{ $message->embed(public_path('images/mic_logo-email.png')) }}" alt="MIC Global Risks Limited" style="max-height:24px;max-width:90px;"></span></td>
+                    <td style="vertical-align:middle;"><span style="display:inline-block;background:#fff;border-radius:3px;padding:2px 4px;"><img src="{{ $message->embed(public_path('images/mic_logo-email.png')) }}" alt="MIC Global Risks Limited" style="width:120px;max-width:100%;height:auto;"></span></td>
                 </tr>
             </table>
         </div>
@@ -61,9 +61,9 @@
             @endif
             <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 6px;">
                 <tr>
-                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya-email.png')) }}" alt="LOLC Microfinance Bank" style="max-height:22px;max-width:82px;background:#fff;padding:2px;border-radius:3px;"></td>
+                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/LOLC-Kenya-email.png')) }}" alt="LOLC Microfinance Bank" style="width:120px;max-width:100%;height:auto;background:#fff;padding:2px;border-radius:3px;"></td>
                     <td style="padding:0 5px;vertical-align:middle;color:#94a3b8;font-size:6px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">In partnership with</td>
-                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/mic_logo-email.png')) }}" alt="MIC Global Risks Limited" style="max-height:20px;max-width:76px;background:#fff;padding:2px;border-radius:3px;"></td>
+                    <td style="vertical-align:middle;"><img src="{{ $message->embed(public_path('images/mic_logo-email.png')) }}" alt="MIC Global Risks Limited" style="width:80px;max-width:100%;height:auto;background:#fff;padding:2px;border-radius:3px;"></td>
                 </tr>
             </table>
             <div class="footer-brand">{{ $config['company'] }}</div>

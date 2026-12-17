@@ -104,7 +104,7 @@
                         </div>
                         <div>
                             <span class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Chassis</span>
-                            <span class="block font-medium text-gray-800 dark:text-white mt-1" x-text="data.chassis || '—'"></span>
+                            <span class="block font-medium text-gray-800 dark:text-white mt-1" x-text="data.chassis || data.chassis_number || '—'"></span>
                         </div>
                         <div>
                             <span class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Engine No</span>

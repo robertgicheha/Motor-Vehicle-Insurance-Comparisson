@@ -1089,7 +1089,7 @@ class QuotationController extends Controller
                 'make' => $request->car_make,
                 'model' => $request->car_model,
                 'year' => $request->car_year,
-                'chassis' => $request->chassis_number,
+                'chassis' => $request->chassis_number ?: ($quotations->first()->resolved_chassis_number ?? ''),
                 'body_type' => $request->body_type,
             ],
         ];

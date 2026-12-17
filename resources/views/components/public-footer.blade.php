@@ -17,10 +17,10 @@
     </div>
     <div>
       <h5 class="text-[11px] font-bold uppercase tracking-widest text-white/50 mb-3.5">Company</h5>
-      <a href="#" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">About Us</a>
+      <a href="https://www.micglobalrisks.com/about-us/" target="_blank" rel="noopener" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">About Us</a>
       <a href="#" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">Our Team</a>
-      <a href="#" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">Careers</a>
-      <a href="#" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">Affiliates</a>
+      <a href="https://www.micglobalrisks.com/careers/" target="_blank" rel="noopener" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">Careers</a>
+      <a href="https://www.micglobalrisks.com/#" target="_blank" rel="noopener" class="block text-[13px] text-white/75 no-underline py-2 hover:text-white">Affiliates</a>
     </div>
     <div>
       <h5 class="text-[11px] font-bold uppercase tracking-widest text-white/50 mb-3.5">Services</h5>
@@ -41,7 +41,7 @@
     <div>
       <a href="{{ route('legal.privacy') }}" class="text-white/60 no-underline ml-0 sm:ml-5 mr-2.5 sm:mr-0 hover:text-white py-1.5 inline-block">Privacy Policy</a>
       <a href="{{ route('legal.terms') }}" class="text-white/60 no-underline ml-0 sm:ml-5 mr-2.5 sm:mr-0 hover:text-white py-1.5 inline-block">Terms &amp; Conditions</a>
-        <a href="{{ route('contact') }}" class="text-white/60 no-underline ml-0 sm:ml-5 hover:text-white py-1.5 inline-block">Contact Us</a>
+        <a href="https://www.micglobalrisks.com/contact/" target="_blank" rel="noopener" class="text-white/60 no-underline ml-0 sm:ml-5 hover:text-white py-1.5 inline-block">Contact Us</a>
     </div>
   </div>
 </footer>

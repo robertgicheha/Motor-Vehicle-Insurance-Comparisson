@@ -51,8 +51,8 @@
         .footer .accent { color: #f8b4b8; }
         .footer img { display: block; max-height: 34px; max-width: 120px; padding: 4px 8px; background: #ffffff; border-radius: 4px; }
         @media only screen and (max-width: 600px) {
-            .letterhead-logo { width: 96px; padding: 18px 16px; }
-            .letterhead-title { padding: 18px 16px; text-align: left; }
+            .letterhead-logo { width: auto; padding: 12px 14px; }
+            .letterhead-title { padding: 12px 14px; text-align: center; }
             .letterhead-title h1 { font-size: 19px; }
             .hero, .content, .utility, .footer { padding-left: 20px; padding-right: 20px; }
         }
@@ -71,9 +71,11 @@
                                 <td class="letterhead-logo">
                                     <table role="presentation" cellpadding="0" cellspacing="0">
                                         <tr>
-                                            <td style="vertical-align:middle;"><span style="display:inline-block;background:#ffffff;border-radius:3px;padding:2px 5px;"><img src="{{ $lolcLogo }}" alt="LOLC Microfinance Bank" style="max-height:38px;max-width:124px;"></span></td>
-                                            <td style="padding:0 5px;vertical-align:middle;color:rgba(255,255,255,.65);font-size:7px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.2;">In<br>partnership<br>with</td>
-                                            <td style="vertical-align:middle;"><span style="display:inline-block;background:#ffffff;border-radius:3px;padding:2px 5px;"><img src="{{ $micLogo }}" alt="MIC Global Risks Limited" style="max-height:32px;max-width:118px;"></span></td>
+                                            <td colspan="2" style="text-align:center;padding-bottom:4px;"><span style="display:inline-block;background:#ffffff;border-radius:3px;padding:2px 5px;"><img src="{{ $lolcLogo }}" alt="LOLC Microfinance Bank" style="width:180px;max-width:100%;height:auto;"></span></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:0 5px;vertical-align:middle;color:rgba(255,255,255,.65);font-size:7px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.2;text-align:right;">In partnership with</td>
+                                            <td style="vertical-align:middle;"><span style="display:inline-block;background:#ffffff;border-radius:3px;padding:2px 5px;"><img src="{{ $micLogo }}" alt="MIC Global Risks Limited" style="width:120px;max-width:100%;height:auto;"></span></td>
                                         </tr>
                                     </table>
                                 </td>
@@ -112,9 +114,9 @@
                                 <td align="right" style="width:220px;vertical-align:top;">
                                     <table role="presentation" cellpadding="0" cellspacing="0">
                                         <tr>
-                                            <td style="vertical-align:middle;"><span style="display:inline-block;background:#ffffff;border-radius:3px;padding:2px 5px;"><img src="{{ $lolcLogo }}" alt="LOLC Microfinance Bank" style="max-height:30px;max-width:112px;"></span></td>
+                                            <td style="vertical-align:middle;"><span style="display:inline-block;background:#ffffff;border-radius:3px;padding:2px 5px;"><img src="{{ $lolcLogo }}" alt="LOLC Microfinance Bank" style="width:120px;max-width:100%;height:auto;"></span></td>
                                             <td style="padding:0 5px;vertical-align:middle;color:rgba(255,255,255,.65);font-size:7px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">In partnership with</td>
-                                            <td style="vertical-align:middle;"><span style="display:inline-block;background:#ffffff;border-radius:3px;padding:2px 5px;"><img src="{{ $micLogo }}" alt="MIC Global Risks Limited" style="max-height:24px;max-width:96px;"></span></td>
+                                            <td style="vertical-align:middle;"><span style="display:inline-block;background:#ffffff;border-radius:3px;padding:2px 5px;"><img src="{{ $micLogo }}" alt="MIC Global Risks Limited" style="width:80px;max-width:100%;height:auto;"></span></td>
                                         </tr>
                                     </table>
                                 </td>

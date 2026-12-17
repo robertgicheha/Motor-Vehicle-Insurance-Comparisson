@@ -86,7 +86,7 @@
             </tr>
             <tr>
                 <td style="font-weight:bold;background:#f8f9fb">Model No</td><td>{{ $quotation->car_model ?: '—' }}</td>
-                <td style="font-weight:bold;background:#f8f9fb">Chassis No</td><td>{{ $quotation->chassis_number ?: '—' }}</td>
+                <td style="font-weight:bold;background:#f8f9fb">Chassis No</td><td>{{ $quotation->resolved_chassis_number ?: '—' }}</td>
             </tr>
             <tr>
                 <td style="font-weight:bold;background:#f8f9fb">Engine No</td><td>{{ $quotation->engine_number ?: '—' }}</td>

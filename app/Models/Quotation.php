@@ -55,6 +55,46 @@ class Quotation extends Model
      * personal data is never stored, so the vehicle is the record's
      * human-readable identity everywhere a "customer" used to be shown.
      */
+    public function getResolvedChassisNumberAttribute(): ?string
+    {
+        if ($this->chassis_number) {
+            return $this->chassis_number;
+        }
+
+        $stickerChassis = $this->stickers()
+            ->whereNotNull('chassis_number')
+            ->where('chassis_number', '!=', '')
+            ->value('chassis_number');
+
+        if ($stickerChassis) {
+            return $stickerChassis;
+        }
+
+        if ($this->car_registration) {
+            $stickerChassis = Sticker::query()
+                ->where('vehicle_registration', $this->car_registration)
+                ->whereNotNull('chassis_number')
+                ->where('chassis_number', '!=', '')
+                ->value('chassis_number');
+
+            if ($stickerChassis) {
+                return $stickerChassis;
+            }
+
+            $claim = Claim::query()
+                ->where('registration_number', $this->car_registration)
+                ->latest()
+                ->first();
+
+            $claimChassis = $claim?->vehicle_details['chassis_number'] ?? null;
+            if ($claimChassis) {
+                return $claimChassis;
+            }
+        }
+
+        return null;
+    }
+
     public function getVehicleDescriptionAttribute(): string
     {
         $description = trim(collect([$this->car_make, $this->car_model])->filter()->implode(' '));

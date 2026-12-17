@@ -26,7 +26,7 @@ class Stickers extends Dataset
     public function columns(): array
     {
         return [
-            ['Sticker #'], ['Underwriter Ref'], ['Underwriter'], ['Registration'], ['Vehicle'],
+            ['Sticker #'], ['Underwriter Ref'], ['Underwriter'], ['Registration'], ['Chassis No'], ['Vehicle'],
             ['Cover Start'], ['Cover End'], ['Premium (KES)', 'right', 'money'], ['Status'], ['Issued'],
         ];
     }
@@ -59,11 +59,12 @@ class Stickers extends Dataset
             $s->underwriter_sticker_no ?? '—',
             $s->company?->name ?? 'N/A',
             $s->vehicle_registration ?? '—',
+            $s->chassis_number ?? '—',
             trim("{$s->car_make} {$s->car_model} ({$s->car_year})"),
             $s->cover_start_date?->format('d M Y') ?? '—',
             $s->cover_end_date?->format('d M Y') ?? '—',
             (float) $s->premium,
-            ucfirst((string) $s->status),
+            $s->display_status,
             $s->created_at?->format('d M Y'),
         ])->all();
 
@@ -78,7 +79,7 @@ class Stickers extends Dataset
             ['Certificates', number_format($total)],
             ['Total Premium (KES)', number_format((float) (clone $q)->sum('premium'), 2)],
             ['Completed', number_format((clone $q)->where('status', 'completed')->count())],
-            ['Pending / Issued', number_format((clone $q)->whereIn('status', ['pending', 'issued'])->count())],
+            ['Pending / Issued', number_format((clone $q)->whereIn('status', ['pending', 'issued', 'processing'])->count())],
         ];
     }
 

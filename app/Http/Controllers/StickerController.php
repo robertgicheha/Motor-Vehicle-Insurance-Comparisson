@@ -634,7 +634,7 @@ class StickerController extends Controller
             'success' => true,
             'message' => 'Sticker request submitted successfully! The underwriter has been notified.',
             'sticker_number' => $sticker->sticker_number,
-            'redirect_url' => route('stickers.show', $sticker),
+            'redirect_url' => route('stickers.issue'),
         ]);
     }
 

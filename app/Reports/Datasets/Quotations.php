@@ -26,7 +26,7 @@ class Quotations extends Dataset
     public function columns(): array
     {
         return [
-            ['Quotation #'], ['Username'], ['Underwriter'], ['Registration'], ['Vehicle'],
+            ['Quotation #'], ['Username'], ['Underwriter'], ['Registration'], ['Chassis No'], ['Vehicle'],
             ['Valuation (KES)', 'right', 'money'], ['Total Premium (KES)', 'right', 'money'], ['Status'], ['Date'],
         ];
     }
@@ -55,11 +55,12 @@ class Quotations extends Dataset
         $query = $this->query($request);
         $total = (clone $query)->count();
 
-        $rows = $query->with(['user:id,username', 'company:id,name'])->latest()->limit($limit)->get()->map(fn ($q) => [
+        $rows = $query->with(['user:id,username', 'company:id,name', 'stickers:id,quotation_id,chassis_number'])->latest()->limit($limit)->get()->map(fn ($q) => [
             $q->quotation_number,
             $q->user?->username ?? 'N/A',
             $q->company?->name ?? 'N/A',
-            $q->car_registration ?? '—',
+            $q->car_registration ?? '�?"',
+            $q->resolved_chassis_number ?: '�?"',
             trim("{$q->car_make} {$q->car_model} ({$q->car_year})"),
             (float) $q->car_valuation,
             (float) $q->total_premium,

@@ -11,7 +11,7 @@
 
 <nav>
   <div class="nav-top">
-    <a href="#">About Us</a><a href="#">Contact Us</a><a href="#">Affiliates</a><a href="#">Careers</a>
+    <a href="https://www.micglobalrisks.com/about-us/" target="_blank" rel="noopener">About Us</a><a href="https://www.micglobalrisks.com/contact/" target="_blank" rel="noopener">Contact Us</a><a href="https://www.micglobalrisks.com/#" target="_blank" rel="noopener">Affiliates</a><a href="https://www.micglobalrisks.com/careers/" target="_blank" rel="noopener">Careers</a>
   </div>
   <div class="nav-main">
     <a href="{{ url('/') }}"><x-brand-lockup :height="30" :mic-height="26" /></a>
@@ -269,7 +269,7 @@
     </div>
     <div class="footer-col">
       <h5>Company</h5>
-      <a href="#">About Us</a><a href="#">Our Team</a><a href="#">Careers</a><a href="#">Affiliates</a>
+      <a href="https://www.micglobalrisks.com/about-us/" target="_blank" rel="noopener">About Us</a><a href="#">Our Team</a><a href="https://www.micglobalrisks.com/careers/" target="_blank" rel="noopener">Careers</a><a href="https://www.micglobalrisks.com/#" target="_blank" rel="noopener">Affiliates</a>
     </div>
     <div class="footer-col">
       <h5>Services</h5>
@@ -282,7 +282,7 @@
   </div>
   <div class="footer-bottom">
     <span>&copy; 2026 LOLC Microfinance Bank</span>
-    <div><a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a><a href="#">Contact Us</a></div>
+    <div><a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a><a href="https://www.micglobalrisks.com/contact/" target="_blank" rel="noopener">Contact Us</a></div>
   </div>
 </footer>
 

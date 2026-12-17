@@ -912,7 +912,7 @@ window.MIC_QUOTE_COMPANY_DATA_PSV = @json($quoteCompanyDataPsv ?? []);
           last_name: data.lastName || data.last || '',
           phone: data.phone || '',
           email: data.email || '',
-          chassis_number: data.chassis || '',
+          chassis_number: data.chassis || data.chassis_number || '',
           engine_number: data.engine || '',
           body_type: data.body || '',
           color: data.color || '',

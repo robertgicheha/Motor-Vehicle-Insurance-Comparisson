@@ -111,7 +111,7 @@
                 <div class="flex justify-between items-start gap-2">
                     <span class="text-gray-400 shrink-0">Chassis No</span>
                     <span class="font-medium text-gray-800 dark:text-white text-right">
-                        {{ $quotation->chassis_number ?: '—' }}
+                        {{ $quotation->resolved_chassis_number ?: '—' }}
                     </span>
                 </div>
 

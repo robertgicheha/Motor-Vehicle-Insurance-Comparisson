@@ -6,10 +6,10 @@
 
 <nav class="bg-white border-b border-gray-200 sticky top-0 z-200 shadow-sm">
   <div class="bg-[#263B8B] flex flex-wrap gap-x-5 gap-y-1 justify-end px-4 sm:px-10 py-1.5 text-[11px]">
-    <a href="#" class="text-white/75 hover:text-white no-underline py-1 inline-block">About Us</a>
-    <a href="{{ route('contact') }}" class="text-white/75 hover:text-white no-underline py-1 inline-block">Contact Us</a>
-    <a href="#" class="text-white/75 hover:text-white no-underline py-1 inline-block">Affiliates</a>
-    <a href="#" class="text-white/75 hover:text-white no-underline py-1 inline-block">Careers</a>
+    <a href="https://www.micglobalrisks.com/about-us/" target="_blank" rel="noopener" class="text-white/75 hover:text-white no-underline py-1 inline-block">About Us</a>
+    <a href="https://www.micglobalrisks.com/contact/" target="_blank" rel="noopener" class="text-white/75 hover:text-white no-underline py-1 inline-block">Contact Us</a>
+    <a href="https://www.micglobalrisks.com/#" target="_blank" rel="noopener" class="text-white/75 hover:text-white no-underline py-1 inline-block">Affiliates</a>
+    <a href="https://www.micglobalrisks.com/careers/" target="_blank" rel="noopener" class="text-white/75 hover:text-white no-underline py-1 inline-block">Careers</a>
   </div>
   <div class="flex items-center justify-between px-4 sm:px-10 py-3.5">
     <a href="{{ url('/') }}">

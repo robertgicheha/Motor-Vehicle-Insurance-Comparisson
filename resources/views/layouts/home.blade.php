@@ -1537,7 +1537,7 @@
 </section>
 
 <!-- WHY CHOOSE US -->
-<section class="section" style="background:#fff">
+<section class="section why-choose-section" style="background:#fff">
   <div class="section-head" style="text-align:center;margin-bottom:40px">
     <div class="section-title">Why Choose Us?</div>
     <div class="section-sub">We make getting motor insurance simple, transparent, and tailored to your needs.</div>

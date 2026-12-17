@@ -60,7 +60,7 @@
                         </div>
                         <div class="flex justify-between items-start gap-3">
                             <span class="text-gray-400 shrink-0">Chassis No.</span>
-                            <span class="font-medium text-gray-800 dark:text-white text-right" x-text="data.chassis || '—'"></span>
+                            <span class="font-medium text-gray-800 dark:text-white text-right" x-text="data.chassis || data.chassis_number || '—'"></span>
                         </div>
                         <div class="flex justify-between items-start gap-3">
                             <span class="text-gray-400 shrink-0">Engine No.</span>
@@ -303,7 +303,7 @@ function compareAllApp() {
                 car_valuation: this.vehicleValue,
                 num_passengers: Number(d.numPassengers || d.num_passengers) || 1,
                 car_registration: d.reg || '',
-                chassis_number: d.chassis || '',
+                chassis_number: d.chassis || d.chassis_number || '',
                 engine_number: d.engine || '',
                 car_make: d.make || '',
                 car_model: d.model || '',

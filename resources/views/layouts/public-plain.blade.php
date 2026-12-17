@@ -7,7 +7,7 @@
     <meta name="description" content="@yield('description', 'LOLC Microfinance Bank — motor insurance quotations, comparisons, claims, and sticker issuance.')">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon-lolc.png') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-lolc.png') }}">
-    <link rel="stylesheet" href="{{ asset('css/home.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
       .page-hero{position:relative;min-height:280px;display:flex;align-items:center;overflow:hidden;background:linear-gradient(105deg,rgba(0,30,80,.85),rgba(0,60,130,.6)),url('{{ asset('images/hero/vehicle.jpg') }}') center/cover}

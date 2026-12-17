@@ -1,0 +1,24 @@
+{
+    "name": "LOLC Motor Vehicle Insurance",
+    "short_name": "LOLC Insurance",
+    "description": "Motor vehicle insurance quotations, stickers, claims, and support from LOLC Microfinance Bank in partnership with MIC Global Risks Limited.",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#263B8B",
+    "icons": [
+        {
+            "src": "/favicon-lolc-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/favicon-lolc-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

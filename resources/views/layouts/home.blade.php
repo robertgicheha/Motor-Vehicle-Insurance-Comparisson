@@ -194,7 +194,7 @@
 <meta name="msapplication-TileImage"   content="{{ asset('favicon-lolc.png') }}">
 <meta name="msapplication-config"      content="{{ asset('browserconfig.xml') }}">
 
-<link rel="stylesheet" href="{{ asset('css/home.css') }}">
+<link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
 
 
 <!-- ═══════════════════════════════════════
@@ -212,7 +212,7 @@
 
 <!-- Stylesheet -->
 
-<link rel="stylesheet" href="{{ asset('css/home.css') }}">
+<link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
 @vite(['resources/css/app.css'])
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 

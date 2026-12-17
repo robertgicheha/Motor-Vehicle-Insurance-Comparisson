@@ -108,7 +108,7 @@
         </div>
 
         <div id="dash-premium-preview" class="mt-4" style="display:none">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="dash-company-cards"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3" id="dash-company-cards"></div>
         </div>
 
         <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">

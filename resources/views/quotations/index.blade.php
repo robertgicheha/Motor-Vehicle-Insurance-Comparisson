@@ -414,7 +414,7 @@
                 </div>
 
                 <div x-show="qf.value" class="space-y-4">
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                         <template x-for="company in companies" :key="company.slug">
                             <div @click="selectedInsurers = selectedInsurers.includes('ALL') ? [company.slug] : (selectedInsurers.includes(company.slug) ? selectedInsurers.filter(s => s !== company.slug) : selectedInsurers.concat(company.slug))"
                                 :class="selectedInsurers.includes(company.slug) ? 'ring-2 ring-[#263B8B] shadow-md' : ''"

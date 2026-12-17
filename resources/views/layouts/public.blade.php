@@ -7,7 +7,7 @@
     <meta name="description" content="@yield('description', 'Compare motor vehicle insurance quotes from Kenya\'s leading underwriters with LOLC Microfinance Bank.')">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon-lolc.png') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-lolc.png') }}">
-    <link rel="stylesheet" href="{{ asset('css/home.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>

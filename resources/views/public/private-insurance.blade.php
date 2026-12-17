@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/home.css') }}">
+<link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
 @vite(['resources/css/app.css'])
 <style>
   .page-hero{position:relative;min-height:380px;display:flex;align-items:center;overflow:hidden;background:linear-gradient(105deg,rgba(0,30,80,.85),rgba(0,60,130,.6)),url('{{ asset('images/hero/vehicle.jpg') }}') center/cover}
@@ -92,7 +92,7 @@
   .company-name{font-size:14px;font-weight:700;margin-bottom:4px}
   .company-rate{font-size:12px;color:var(--text-muted);margin-bottom:12px}
   .no-underline{text-decoration:none;color:inherit}
-  @media(max-width:768px){.benefits-grid,.company-cards,.form-grid.three{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.page-hero-content{padding:40px 24px}.page-section{padding:40px 20px}.form-container{padding:24px 16px}.company-cards{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:768px){.benefits-grid,.form-grid.three{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.page-hero-content{padding:40px 24px}.page-section{padding:40px 20px}.form-container{padding:24px 16px}.company-cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>

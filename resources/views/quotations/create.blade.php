@@ -292,7 +292,7 @@
 
             {{-- Quote cards --}}
             <div id="premium-preview" style="display:none" class="space-y-4">
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="companyCardsContainer">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3" id="companyCardsContainer">
                     @foreach($companies as $company)
                     @php
                         $rate = $rates[$company->id]->first() ?? null;

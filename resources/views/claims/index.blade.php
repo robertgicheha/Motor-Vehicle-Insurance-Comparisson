@@ -59,15 +59,7 @@
                                 &middot; {{ $claim->incident_date ? $claim->incident_date->format('d M Y') : 'No date' }}
                             </p>
                             <div class="flex items-center gap-2 mt-2">
-                                @php
-                                    $statusColor = match($claim->status) {
-                                        \App\Models\Claim::STATUS_REPORTED => 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400',
-                                        default => 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400',
-                                    };
-                                @endphp
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium {{ $statusColor }}">
-                                    {{ \App\Models\Claim::statuses()[$claim->status] ?? ucfirst($claim->status) }}
-                                </span>
+                                <x-claim-status-badge :status="$claim->status" />
                                 @if($claim->vehicle_assessment_done)
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
                                         Assessment Done

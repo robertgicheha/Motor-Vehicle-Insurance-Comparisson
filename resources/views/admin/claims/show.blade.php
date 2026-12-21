@@ -9,6 +9,11 @@
                     @php
                         $statusColor = match($claim->status) {
                             \App\Models\Claim::STATUS_REPORTED => 'bg-gray-500/20 text-gray-300',
+                            \App\Models\Claim::STATUS_ACKNOWLEDGED => 'bg-blue-500/20 text-blue-300',
+                            \App\Models\Claim::STATUS_UNDER_REVIEW => 'bg-amber-500/20 text-amber-300',
+                            \App\Models\Claim::STATUS_APPROVED => 'bg-emerald-500/20 text-emerald-300',
+                            \App\Models\Claim::STATUS_SETTLED => 'bg-green-500/20 text-green-300',
+                            \App\Models\Claim::STATUS_DECLINED => 'bg-red-500/20 text-red-300',
                             default => 'bg-gray-500/20 text-gray-300',
                         };
                     @endphp
@@ -173,20 +178,27 @@
         </div>
 
         <div class="space-y-6">
+            @php
+                $underwriterEmail = $claim->emailLogs
+                    ->where('type', 'outbound_to_underwriter')
+                    ->where('status', 'sent')
+                    ->sortByDesc('sent_at')
+                    ->first();
+            @endphp
+            @if($underwriterEmail?->sent_at)
+                <x-underwriter-countdown
+                    :sent-at="$underwriterEmail->sent_at"
+                    :minutes="config('services.claims.response_minutes', 30)"
+                    :claim-number="$claim->claim_number" />
+            @endif
+
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-5">
                 <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400">Status Timeline</p>
                 <div class="mt-4 space-y-4">
                     @php
                         $currentStatus = $claim->status;
-                        $statusOrder = [
-                            \App\Models\Claim::STATUS_REPORTED,
-                        ];
-                        $statusLabels = [
-                            \App\Models\Claim::STATUS_REPORTED => 'Claim is Reported',
-                        ];
-                        $statusIcons = [
-                            \App\Models\Claim::STATUS_REPORTED => '📢',
-                        ];
+                        $statusOrder = \App\Models\Claim::statusTrail($currentStatus);
+                        $statusLabels = \App\Models\Claim::statuses();
                         $currentIndex = array_search($currentStatus, $statusOrder);
                     @endphp
 
@@ -206,7 +218,7 @@
                                 @if($isCompleted && !$isCurrent)
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                 @else
-                                    {{ $statusIcons[$status] }}
+                                    {{ $loop->iteration }}
                                 @endif
                             </div>
                             <div>

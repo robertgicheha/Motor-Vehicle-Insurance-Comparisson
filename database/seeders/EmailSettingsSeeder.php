@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Mail\ClaimLoggedMail;
 use App\Models\EmailSetting;
 use Illuminate\Database\Seeder;
 
@@ -82,6 +83,7 @@ class EmailSettingsSeeder extends Seeder
                     .'<p style="text-align:center;margin-top:16px"><a href="{{ login_url }}" class="btn">Login to Portal</a></p>',
                 'type' => 'user',
             ],
+            ClaimLoggedMail::TEMPLATE_KEY => ClaimLoggedMail::defaultTemplate(),
             'pending_email_verification' => [
                 'subject' => 'Verify Your New Email Address',
                 'body' => '<h2>Hello {{ user_name }},</h2>'

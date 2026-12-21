@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Imports\ClaimsImport;
 use App\Models\Claim;
 use App\Models\ClaimEmailLog;
 use App\Models\User;
 use App\Notifications\ClaimStatusChanged;
+use App\Services\AuditService;
 use Illuminate\Http\Request;
 
 class ClaimController extends Controller
@@ -29,17 +31,42 @@ class ClaimController extends Controller
 
         $claims = $query->paginate(20);
 
-        $stats = [
-            'total' => Claim::count(),
-            'reported' => Claim::where('status', Claim::STATUS_REPORTED)->count(),
-        ];
+        $stats = ['total' => Claim::count()];
+        foreach (array_keys(Claim::statuses()) as $status) {
+            $stats[$status] = Claim::where('status', $status)->count();
+        }
 
         return view('admin.claims.index', compact('claims', 'stats'));
     }
 
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt,xlsx|max:10240',
+        ]);
+
+        $file = $request->file('file');
+        $type = in_array(strtolower($file->getClientOriginalExtension()), ['csv', 'txt'], true) ? 'csv' : 'xlsx';
+
+        $result = (new ClaimsImport)->import($file->getRealPath(), $type);
+
+        AuditService::activity(
+            'claims_imported',
+            "Imported claim updates from {$file->getClientOriginalName()}: {$result['updated']} updated, {$result['acknowledged']} acknowledged, ".count($result['errors']).' errors'
+        );
+
+        $message = "Import complete: {$result['processed']} rows processed, {$result['updated']} claims updated, {$result['acknowledged']} newly acknowledged, {$result['unchanged']} unchanged.";
+
+        if ($result['errors']) {
+            return back()->with('success', $message)->with('import_result', $result);
+        }
+
+        return back()->with('success', $message);
+    }
+
     public function show(Claim $claim)
     {
-        $claim->load(['user', 'onBehalfOfUser', 'documents']);
+        $claim->load(['user', 'onBehalfOfUser', 'documents', 'emailLogs']);
 
         return view('admin.claims.show', compact('claim'));
     }
@@ -60,10 +87,10 @@ class ClaimController extends Controller
             return back()->with('info', 'Claim status is already '.Claim::statuses()[$newStatus].'.');
         }
 
-        $updateData = [
+        $updateData = array_merge([
             'status' => $newStatus,
             'admin_notes' => $request->admin_notes,
-        ];
+        ], $claim->statusTimestampAttributes($newStatus));
 
         $claim->update($updateData);
 

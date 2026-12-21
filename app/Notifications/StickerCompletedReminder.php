@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Sticker;
 use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notification;
 
 class StickerCompletedReminder extends Notification
@@ -32,5 +33,28 @@ class StickerCompletedReminder extends Notification
             'action_url' => route('admin.stickers.update-form'),
             'icon' => 'bell',
         ];
+    }
+
+    /**
+     * Marks the outstanding reminders for a sticker as read, for every
+     * recipient. Called as soon as the sticker is updated (completed), so the
+     * dashboard alert disappears without anyone having to clear it by hand.
+     */
+    public static function clearFor(Sticker $sticker): int
+    {
+        $cleared = 0;
+
+        DatabaseNotification::query()
+            ->where('type', self::class)
+            ->whereNull('read_at')
+            ->get()
+            ->each(function (DatabaseNotification $notification) use ($sticker, &$cleared) {
+                if ((int) ($notification->data['sticker_id'] ?? 0) === $sticker->id) {
+                    $notification->markAsRead();
+                    $cleared++;
+                }
+            });
+
+        return $cleared;
     }
 }

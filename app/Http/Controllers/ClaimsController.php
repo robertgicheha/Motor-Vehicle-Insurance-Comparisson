@@ -226,6 +226,7 @@ class ClaimsController extends Controller
                     ->all();
 
                 $claimEmailData = [
+                    'claim_id' => $claim->id,
                     'claim_number' => $claim->claim_number,
                     'registration_number' => $claim->registration_number,
                     'vehicle_details' => $claim->vehicle_details,
@@ -246,6 +247,7 @@ class ClaimsController extends Controller
                     $mailer->cc($ccAddress);
                 }
                 $mailer->send($mailable);
+                $underwriterEmailSubject = $mailable->envelope()->subject;
                 AuditService::activity('claim_emailed', "Claim {$claim->claim_number} emailed to underwriter");
             } catch (\Exception $e) {
                 $emailStatus = 'failed';
@@ -257,7 +259,7 @@ class ClaimsController extends Controller
             ClaimEmailLog::create([
                 'claim_id' => $claim->id,
                 'type' => 'outbound_to_underwriter',
-                'subject' => 'New Claim Logged - '.$claim->claim_number,
+                'subject' => $underwriterEmailSubject ?? 'New Claim Logged - '.$claim->claim_number,
                 'status' => $emailStatus,
                 'error_message' => $emailError,
                 'triggered_by' => $user->id,
@@ -516,7 +518,7 @@ class ClaimsController extends Controller
             abort(403);
         }
 
-        $claim->load(['user', 'onBehalfOfUser', 'documents']);
+        $claim->load(['user', 'onBehalfOfUser', 'documents', 'emailLogs']);
 
         return view('claims.show', compact('claim', 'isAdmin'));
     }
@@ -544,10 +546,10 @@ class ClaimsController extends Controller
             return back()->with('info', 'Claim status is already '.Claim::statuses()[$newStatus].'.');
         }
 
-        $updateData = [
+        $updateData = array_merge([
             'status' => $newStatus,
             'admin_notes' => $request->admin_notes,
-        ];
+        ], $claim->statusTimestampAttributes($newStatus));
 
         $claim->update($updateData);
 

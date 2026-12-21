@@ -440,6 +440,9 @@
                 </div>
             </div>
 
+            {{-- A3. INSURANCE COVER CHECK ───────────────────────────────── --}}
+            <x-insurance-cover-check />
+
             {{-- B. COMPANY BREAKDOWN ───────────────────────────────────────── --}}
             @if(isset($quotationsByCompany) && $quotationsByCompany->sum() > 0)
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">

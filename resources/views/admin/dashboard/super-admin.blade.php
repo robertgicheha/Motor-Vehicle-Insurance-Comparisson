@@ -66,7 +66,7 @@
               </div>
               <div>
                   <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">
-                      {{ $stickerNumberReminders->count() }} sticker{{ $stickerNumberReminders->count() > 1 ? 's' : '' }} awaiting the underwriter's sticker number
+                      <span id="sticker-reminder-count">{{ $stickerNumberReminders->count() }} sticker{{ $stickerNumberReminders->count() > 1 ? 's' : '' }}</span> awaiting the underwriter's sticker number
                   </p>
                   <p class="text-xs text-amber-700 dark:text-amber-400 mt-0.5">Download the underwriter's reply attachment, find the sticker number, and enter it under Update Stickers to mark completion.</p>
               </div>
@@ -85,6 +85,26 @@
                   'warning'
               );
           }
+
+          // Keep the banner live: as soon as the reminders are cleared (the
+          // sticker was updated), remove it without a page reload.
+          var banner = document.getElementById('sticker-number-reminder-banner');
+          if (! banner) return;
+          var countEl = document.getElementById('sticker-reminder-count');
+          var timer = setInterval(function () {
+              fetch('{{ route('dashboard.sticker-reminders') }}', { headers: { 'Accept': 'application/json' } })
+                  .then(function (r) { return r.ok ? r.json() : null; })
+                  .then(function (data) {
+                      if (! data) return;
+                      if (data.count <= 0) {
+                          banner.style.display = 'none';
+                          clearInterval(timer);
+                      } else if (countEl) {
+                          countEl.textContent = data.count + ' sticker' + (data.count > 1 ? 's' : '');
+                      }
+                  })
+                  .catch(function () {});
+          }, 30000);
       });
       </script>
       @endif
@@ -218,6 +238,9 @@
           <div class="db-kpi-sub">SMTP &amp; delivery configuration</div>
         </a>
       </div>
+
+      <div class="db-section-label">Insurance Cover Check</div>
+      <div style="max-width:640px;margin-bottom:14px"><x-insurance-cover-check /></div>
 
       <div class="db-section-label">Analytics</div>
       <div class="db-chart-grid-3col">

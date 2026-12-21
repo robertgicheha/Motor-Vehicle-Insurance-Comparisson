@@ -22,11 +22,62 @@
             <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Total</p>
             <p class="text-lg font-bold text-gray-800 dark:text-white mt-1">{{ $stats['total'] }}</p>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Reported</p>
-            <p class="text-lg font-bold text-gray-600 dark:text-gray-400 mt-1">{{ $stats['reported'] }}</p>
+        @php
+            $statusStyles = [
+                \App\Models\Claim::STATUS_REPORTED => 'text-gray-600 dark:text-gray-400',
+                \App\Models\Claim::STATUS_ACKNOWLEDGED => 'text-blue-600 dark:text-blue-400',
+                \App\Models\Claim::STATUS_UNDER_REVIEW => 'text-amber-600 dark:text-amber-400',
+                \App\Models\Claim::STATUS_APPROVED => 'text-emerald-600 dark:text-emerald-400',
+                \App\Models\Claim::STATUS_SETTLED => 'text-green-600 dark:text-green-400',
+                \App\Models\Claim::STATUS_DECLINED => 'text-red-600 dark:text-red-400',
+            ];
+        @endphp
+        @foreach(\App\Models\Claim::statuses() as $value => $label)
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-gray-400">{{ $label }}</p>
+                <p class="text-lg font-bold mt-1 {{ $statusStyles[$value] ?? 'text-gray-600 dark:text-gray-400' }}">{{ $stats[$value] ?? 0 }}</p>
+            </div>
+        @endforeach
+    </div>
+
+    {{-- Import underwriter claim report (Excel / CSV) --}}
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700">
+            <h2 class="text-xs font-semibold text-gray-800 dark:text-white">Import Claim Updates</h2>
+            <p class="text-[10px] text-gray-400 mt-0.5">Upload the underwriter's Excel or CSV report to acknowledge claims and update their status</p>
         </div>
-        
+        <div class="p-5 space-y-3">
+            <form method="POST" action="{{ route('admin.claims.import') }}" enctype="multipart/form-data" class="flex flex-col sm:flex-row sm:items-center gap-3">
+                @csrf
+                <input type="file" name="file" required accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                       class="block w-full sm:max-w-md text-xs text-gray-600 dark:text-gray-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-600 dark:file:bg-blue-900/30 dark:file:text-blue-400 hover:file:bg-blue-100">
+                <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>
+                    Import Report
+                </button>
+            </form>
+            <p class="text-[10px] text-gray-400">
+                Recognised columns (first row = headers, any order):
+                <span class="font-mono text-gray-500 dark:text-gray-400">Claim Number, Underwriter Claim Number, Registration Number, Status, Settlement Amount, Settlement Notes, Acknowledged At</span>.
+                A row is matched by claim number, then underwriter claim number, then registration number.
+            </p>
+
+            @if(session('import_result'))
+                @php $importResult = session('import_result'); @endphp
+                <div class="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-900/20 p-4">
+                    <p class="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                        {{ $importResult['processed'] }} rows processed &middot; {{ $importResult['updated'] }} updated &middot; {{ $importResult['acknowledged'] }} acknowledged &middot; {{ count($importResult['errors']) }} issues
+                    </p>
+                    @if(count($importResult['errors']))
+                        <ul class="mt-2 list-disc list-inside text-[10px] text-amber-700 dark:text-amber-400 space-y-0.5 max-h-40 overflow-y-auto">
+                            @foreach($importResult['errors'] as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            @endif
+        </div>
     </div>
 
     <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -74,15 +125,7 @@
                                 &middot; {{ $claim->incident_date ? $claim->incident_date->format('d M Y') : 'No date' }}
                             </p>
                             <div class="flex items-center gap-2 mt-2">
-                                @php
-                                    $statusColor = match($claim->status) {
-                                        \App\Models\Claim::STATUS_REPORTED => 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400',
-                                        default => 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400',
-                                    };
-                                @endphp
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium {{ $statusColor }}">
-                                    {{ \App\Models\Claim::statuses()[$claim->status] ?? ucfirst($claim->status) }}
-                                </span>
+                                <x-claim-status-badge :status="$claim->status" />
                                 @if($claim->vehicle_assessment_done)
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
                                         Assessment Done

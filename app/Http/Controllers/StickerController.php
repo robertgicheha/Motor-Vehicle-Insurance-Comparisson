@@ -1081,6 +1081,10 @@ class StickerController extends Controller
             'completed_by' => $user->id,
         ]);
 
+        // The sticker now has its number, so the dashboard reminder is stale
+        // and is cleared immediately for every admin who received it.
+        StickerCompletedReminder::clearFor($sticker);
+
         AuditService::log('update', 'Sticker', $sticker->id, [
             'status' => $oldStatus,
             'completed_by' => null,

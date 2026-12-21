@@ -62,6 +62,17 @@ return [
         'mic_cc_email' => env('MIC_CC_EMAIL', config('mail.from.address')),
     ],
 
+    'claims' => [
+        // The acknowledgement window shown as the countdown clock after a
+        // claim has been emailed to the underwriter.
+        'response_minutes' => (int) env('CLAIM_RESPONSE_MINUTES', 30),
+    ],
+
+    'hakki' => [
+        // Hakki is opened inside the portal (dashboard widget) via this URL.
+        'url' => env('HAKKI_URL', 'https://hakki.co.ke/'),
+    ],
+
     'mailtrap' => [
         'api_token' => env('MAILTRAP_API_TOKEN', ''),
     ],

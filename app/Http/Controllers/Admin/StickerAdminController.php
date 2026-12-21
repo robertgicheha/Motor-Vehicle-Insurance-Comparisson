@@ -7,6 +7,7 @@ use App\Models\CertificateDocument;
 use App\Models\Company;
 use App\Models\Sticker;
 use App\Models\StickerEmailLog;
+use App\Notifications\StickerCompletedReminder;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
 
@@ -213,6 +214,10 @@ class StickerAdminController extends Controller
             'generated_at' => now(),
             'completed_by' => $user->id,
         ]);
+
+        // The sticker now has its number, so the dashboard reminder is stale
+        // and is cleared immediately for every admin who received it.
+        StickerCompletedReminder::clearFor($sticker);
 
         AuditService::log('update', 'Sticker', $sticker->id, [
             'status' => $oldStatus,

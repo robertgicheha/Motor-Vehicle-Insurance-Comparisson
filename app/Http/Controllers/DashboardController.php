@@ -436,7 +436,7 @@ class DashboardController extends Controller
             'six_months' => (clone $claimQueryBuilder)->where('created_at', '>=', now()->subMonths(6))->count(),
         ];
         $data['myOpenClaimsCount'] = Claim::where($claimQuery)
-            ->whereIn('status', ['reported'])
+            ->whereIn('status', Claim::openStatuses())
             ->count();
 
         $data['recentMyClaims'] = Claim::with(['user:id,username', 'onBehalfOfUser:id,username'])
@@ -545,6 +545,85 @@ class DashboardController extends Controller
             ->all();
 
         return view('user.dashboard', $data);
+    }
+
+    /**
+     * Live count of sticker-completion reminders for the current user, polled
+     * by the dashboard banner so it disappears as soon as the sticker has been
+     * updated elsewhere (e.g. by another admin or from Update Stickers).
+     */
+    public function stickerReminders()
+    {
+        return response()->json([
+            'count' => auth()->user()->unreadNotifications()
+                ->where('type', StickerCompletedReminder::class)
+                ->count(),
+        ]);
+    }
+
+    /**
+     * Running-cover lookup for the dashboard widget. Reads the issued sticker
+     * (the certificate record) for the vehicle and compares the cover dates
+     * with today. Non-admins only see covers issued on their own quotations.
+     */
+    public function coverStatus(Request $request)
+    {
+        $request->validate([
+            'registration_number' => 'required|string|max:50',
+        ]);
+
+        $user = auth()->user();
+        $isAdmin = $user->hasRole('super-admin') || $user->hasRole('admin');
+        $registration = strtoupper(trim($request->registration_number));
+
+        $query = Sticker::with('company')
+            ->whereRaw('UPPER(vehicle_registration) = ?', [$registration])
+            ->whereNotNull('cover_end_date')
+            ->orderByDesc('cover_end_date');
+
+        if (! $isAdmin) {
+            $query->whereIn('quotation_id', Quotation::where('user_id', $user->id)->select('id'));
+        }
+
+        $sticker = $query->first();
+
+        if (! $sticker) {
+            return response()->json([
+                'found' => false,
+                'covered' => false,
+                'status' => 'none',
+                'registration_number' => $registration,
+                'status_label' => 'No insurance cover found on record for this vehicle.',
+            ]);
+        }
+
+        $today = today();
+        $start = $sticker->cover_start_date;
+        $end = $sticker->cover_end_date;
+
+        $status = match (true) {
+            $start && $start->gt($today) => 'upcoming',
+            $end->lt($today) => 'expired',
+            default => 'genuine',
+        };
+
+        return response()->json([
+            'found' => true,
+            'covered' => $status === 'genuine',
+            'status' => $status,
+            'status_label' => match ($status) {
+                'upcoming' => 'Cover starts on '.$start?->format('d M Y'),
+                'expired' => 'Cover expired on '.$end->format('d M Y'),
+                default => 'Cover is running',
+            },
+            'registration_number' => $sticker->vehicle_registration,
+            'company' => $sticker->company?->name,
+            'cover_type' => $sticker->cover_type,
+            'cover_start_date' => $start?->format('d M Y'),
+            'cover_end_date' => $end->format('d M Y'),
+            'days_remaining' => $status === 'expired' ? 0 : (int) $today->diffInDays($end),
+            'sticker_number' => $sticker->underwriter_sticker_no ?: $sticker->sticker_number,
+        ]);
     }
 
     public function weatherJson(Request $request)

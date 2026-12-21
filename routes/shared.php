@@ -101,4 +101,6 @@ Route::middleware(['auth', 'online'])->group(function () {
 
     Route::get('/dashboard/weather', [DashboardController::class, 'weatherJson'])->name('dashboard.weather');
     Route::get('/dashboard/activity-feed', [DashboardController::class, 'activityFeed'])->name('dashboard.activity-feed');
+    Route::get('/dashboard/cover-status', [DashboardController::class, 'coverStatus'])->name('dashboard.cover-status');
+    Route::get('/dashboard/sticker-reminders', [DashboardController::class, 'stickerReminders'])->name('dashboard.sticker-reminders');
 });

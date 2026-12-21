@@ -169,6 +169,7 @@ Route::middleware(['auth', 'online', 'role:super-admin|admin'])->prefix('admin')
     Route::post('/claims/reports/email', [ClaimReportController::class, 'emailReport'])->name('claims.reports.email')->middleware('throttle:5,1');
     Route::post('/claims/reports/compare', [ClaimReportController::class, 'compare'])->name('claims.reports.compare')->middleware('throttle:10,1');
     Route::post('/claims/reports/compare-pdf', [ClaimReportController::class, 'comparePdf'])->name('claims.reports.compare-pdf')->middleware('throttle:10,1');
+    Route::post('/claims/import', [AdminClaimController::class, 'import'])->name('claims.import')->middleware('throttle:5,1');
 
     Route::resource('claims', AdminClaimController::class)->except(['create', 'store']);
     Route::patch('/claims/{claim}/update-status', [AdminClaimController::class, 'updateStatus'])->name('claims.update-status');

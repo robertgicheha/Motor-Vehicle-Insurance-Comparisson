@@ -93,6 +93,7 @@
                             'quotation' => ['customer_name', 'quotation_number', 'company', 'vehicle', 'valuation', 'premium', 'total_premium', 'view_url', 'app_name'],
                             'sticker' => ['customer_name', 'sticker_number', 'company', 'vehicle', 'valuation', 'premium', 'view_url', 'app_name'],
                             'welcome' => ['user_name', 'user_email', 'login_url', 'dashboard_url', 'profile_url', 'app_name'],
+                            \App\Mail\ClaimLoggedMail::TEMPLATE_KEY => ['claim_number', 'registration_number', 'vehicle', 'company_name', 'claim_type', 'claim_type_other', 'incident_date', 'incident_description', 'police_notified', 'attachment_count', 'customer_name', 'response_minutes', 'view_url', 'app_name'],
                             'pending_email_verification' => ['user_name', 'user_email', 'verify_url', 'app_name'],
                             default => [],
                         };
@@ -271,10 +272,14 @@ function openLetterheadPicker(btn) {
     const sampleValues = {
         user_name: 'John Doe', user_email: 'john@example.com', password: 'P@ssw0rd!',
         login_url: '#', app_name: 'Motor Vehicle Insurance Portal',
-        customer_name: 'Customer', quotation_number: 'Q-2026/0001', company: 'GA Insurance Ltd',
+        customer_name: 'Customer', quotation_number: 'Q-2026/0001', company: 'GA Insurance Ltd', company_name: 'GA Insurance Ltd',
         vehicle: 'Toyota Land Cruiser 2020', valuation: '900,000.00', premium: '58,500.00', total_premium: '62,400.00',
         view_url: '#', sticker_number: 'S-2026/0001', dashboard_url: '#', profile_url: '#',
         verify_url: '#',
+        claim_number: 'CLM-2026/21/12-ABC001', registration_number: 'KDG 123A',
+        vehicle: 'Toyota Land Cruiser 2020', claim_type: 'Own Damage', claim_type_other: '',
+        incident_date: '21 Dec 2026', incident_description: 'Rear bumper damaged in a minor collision.',
+        police_notified: 'Yes', attachment_count: '2', response_minutes: '30',
     };
 
     function renderPreview(panel) {
@@ -292,9 +297,10 @@ function openLetterheadPicker(btn) {
         panel.querySelector('.lh-preview').style.background = color;
         const colorText = panel.querySelector('.lh-color-text');
         if (colorText) colorText.textContent = color;
+        const escapeHtml = (value) => String(value).replace(/</g, '&lt;').replace(/\n/g, '<br>');
         panel.querySelector('.lh-preview-brand').textContent = company;
-        panel.querySelector('.lh-preview-meta').innerHTML = (address + '<br>' + website).replace(/</g, '&lt;');
-        panel.querySelector('.lh-preview-footer-text').innerHTML = (company + '<br>' + website).replace(/</g, '&lt;');
+        panel.querySelector('.lh-preview-meta').innerHTML = escapeHtml(address) + '<br>' + escapeHtml(website);
+        panel.querySelector('.lh-preview-footer-text').innerHTML = escapeHtml(company) + '<br>' + escapeHtml(website);
         panel.querySelector('.body-preview').innerHTML = html;
 
         const applyLogo = (img) => {

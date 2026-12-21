@@ -3,6 +3,10 @@
     title="New Claim Logged"
     :subtitle="'Claim ID ' . ($claim['claim_number'] ?? 'N/A') . ' · ' . config('app.name')"
 >
+    <div style="border:2px solid #dc2626;background:#fef2f2;border-radius:8px;padding:12px 16px;margin-bottom:18px;">
+        <strong style="color:#b91c1c;text-transform:uppercase;letter-spacing:.06em;font-size:12px;">High Importance &mdash; Action Required</strong>
+        <p style="margin:6px 0 0;color:#7f1d1d;font-size:12px;">This is a new motor insurance claim that requires your attention. Please acknowledge it within <strong>{{ (int) config('services.claims.response_minutes', 30) }} minutes</strong>.</p>
+    </div>
     <p>Dear {{ $claim['company_name'] ?? 'Underwriter' }},</p>
     <p>A new motor insurance claim has been logged on the LOLC Motor Vehicle Insurance Portal. The claim details are provided below for your review and action.</p>
 
@@ -58,5 +62,5 @@
         <p>{{ $claim['attachment_count'] }} supporting document(s) are attached to this email for your review.</p>
     @endif
 
-    <p>Please review this claim and respond to this email thread with your decision or any additional requirements.</p>
+    <p><strong>Please review this claim and respond to this email thread with your official claim number and decision within {{ (int) config('services.claims.response_minutes', 30) }} minutes.</strong></p>
 </x-emails.process-notification>
